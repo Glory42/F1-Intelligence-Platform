@@ -234,6 +234,19 @@ the steps below are done, the workflow skips itself and pages keep `/og-image.jp
 5. Set `PUBLIC_OG_IMAGE_URL` to the same public URL in `apps/web/wrangler.toml` and push, so pages start
    pointing at the images.
 
+## Annual season rollover
+
+`season-bootstrap.yml` runs on 1 December and again on 5 January/February (or by hand) and:
+
+1. inserts the season row if it is missing;
+2. runs `sync_schedule` for that year.
+
+The worker only re-syncs when its active race's name changes, so without this step the site can stay
+on an empty current year until the first race weekend. If FastF1 has not published the calendar yet,
+the run fails and the next scheduled attempt retries. A brand-new circuit still needs its
+`circuits` row and `LOCATION_TO_CIRCUIT_KEY` entry first; the job logs a warning and skips it until
+then.
+
 ## First-Time Setup
 
 ### 1. Database
