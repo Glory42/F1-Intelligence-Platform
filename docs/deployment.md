@@ -67,8 +67,13 @@ secret, so it lives directly in this file instead of the dashboard either way.
 | `DATABASE_URL` | Render → Service → Environment → Environment Variables |
 | `DASHBOARD_PASSWORD` | Render → Service → Environment → Environment Variables |
 | `DASHBOARD_USER` | Render → Service → Environment → Environment Variables (optional, defaults to `admin`) |
+| `ALERT_WEBHOOK_URL` | Render → Service → Environment → Environment Variables (optional) |
 
 `DASHBOARD_PASSWORD` gates the live activity dashboard behind a login form at `/login` that sets a signed session cookie (7-day expiry, keyed on `DASHBOARD_PASSWORD`: rotating the password signs everyone out). Without it set, the dashboard returns 503 for everyone. `/healthz` is public and returns 503 once the last successful worker cycle is more than 8 hours old; the `HEAD` liveness endpoint used by UptimeRobot stays open regardless.
+
+`ALERT_WEBHOOK_URL` (optional) receives one JSON message per failing job/race per hour; it accepts the
+`content` field Discord uses and the `text` field Slack uses. A webhook outage is swallowed so it can
+never fail the job itself.
 
 ---
 
