@@ -23,14 +23,30 @@ describe('health and crawler routes (integration)', () => {
     expect(res.status).toBe(503);
   });
 
-  it.each(['/api/health/db', '/api/quality'])(
-    'hides the dev-only %s in production, where each hit would wake Neon uncached',
-    async (path) => {
-      const res = await app.request(path, undefined, { ...brokenDb, ENVIRONMENT: 'production' });
+  it.each([
+    ['/api/health/db', 'production'],
+    ['/api/quality', 'production'],
+    ['/api/health/db', undefined],
+    ['/api/quality', undefined],
+    ['/api/health/db', 'preview'],
+    ['/api/quality', 'preview'],
+  ])('hides the dev-only %s route when ENVIRONMENT is %s', async (path, environment) => {
+    const res = await app.request(path, undefined, { ...brokenDb, ENVIRONMENT: environment });
 
-      expect(res.status).toBe(404);
-    },
-  );
+    expect(res.status).toBe(404);
+  });
+
+  it('does not allow a localhost origin when the environment is unset', async () => {
+    const res = await app.request('/api/health', { headers: { Origin: 'http://localhost:4321' } }, { ...brokenDb, ENVIRONMENT: undefined });
+
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+
+  it('allows a localhost origin only in an explicit local environment', async () => {
+    const res = await app.request('/api/health', { headers: { Origin: 'http://localhost:4321' } }, { ...brokenDb, ENVIRONMENT: 'development' });
+
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:4321');
+  });
 
   it('keeps the data-quality report outside production', async () => {
     const res = await app.request('/api/quality?year=2099', undefined, testEnv);
