@@ -843,7 +843,7 @@ data-engine/
 │       ├── title_odds.py          # Plackett-Luce finishing-order sampling + season simulation → title odds (ADR 0007)
 │       ├── finishing_order.py     # place_probabilities() (Plackett–Luce + Henery discount), podium_probabilities() (PODIUM_DISCOUNT 0.8), podium_updates() for the backfill
 │       ├── storage_guard.py       # storage_tier()/read_storage_tier(): Neon Free 1 GB tiers gating optional writes + backfills
-│       ├── logging_utils.py       # log_job_failure(), log_job_ok(), peak_rss_mb(): structured JSON job logs
+│       ├── logging_utils.py       # log_job_failure(), log_job_ok(), peak_rss_mb(): structured JSON job logs + optional deduped webhook alert
 │       ├── conditional_logit.py   # LogitModel + fit_conditional_logit(): softmax over coef · standardized features, fitted by max likelihood
 │       ├── gp_features_v4.py      # gp_features(history, race_id): weighted-v4's features in real units, from races before this one only;
 │       │                          #   sprint_features(): the same from the sprint's grid sheet (SQ times; qualifying's in 2021–22);
@@ -921,6 +921,7 @@ data-engine/
 │   │                                #   2 h race-event retry, Neon budget watchdog (logs only)
 │   ├── test_neon_usage.py          # month-end projection, over budget on actual usage only
 │   ├── test_server_health.py       # /healthz freshness: ok, stale, starting, unknown
+│   ├── test_logging_alerts.py      # optional webhook: dedupe per job/race, outage swallowed
 │   ├── test_ingest_runner.py       # run_ingest_job + run_qualifying_ingest_job (fake_db + monkeypatched readers); run_openf1_job end to end with fake_openf1 (session lookup, key cache, guards)
 │   ├── test_ingest_fp2.py          # FP2 vs FP1 choice, long_run_rows() (runs split at pit visits, best median per compound)
 │   ├── test_ingest_race_control.py # raw OpenF1 rows through the job's CONFIG reader + row mapper: message shaping, missing optional fields
