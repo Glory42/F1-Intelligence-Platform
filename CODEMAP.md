@@ -23,6 +23,7 @@ f1-intelligence/
 ├── .github/workflows/test.yml # CI: pytest (Python 3.12), api (migration diff + dry-run deploy + test/typecheck/lint), web (build/test/typecheck/lint), e2e (typecheck + Playwright)
 ├── .github/workflows/f1db-import.yml # Weekly (Wed 06:00 UTC) + manual F1DB import; skips without a DATABASE_URL secret
 ├── .github/workflows/neon-backup.yml # Weekly pg_dump to the private R2 snapshot bucket; skips without DB/R2 secrets
+├── .github/workflows/season-bootstrap.yml # Dec/Jan/Feb: ensure the season row and run sync_schedule for the next calendar
 ├── .github/ISSUE_TEMPLATE/ # Issue forms: bug report, data issue, feature request; config.yml disables blank issues
 ├── .github/pull_request_template.md # PR summary, areas touched, CI + critical-constraint checklist
 ├── preview/               # README screenshots
