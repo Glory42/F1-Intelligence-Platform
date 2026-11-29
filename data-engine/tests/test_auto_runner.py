@@ -328,6 +328,25 @@ class TestRunActionSteps:
         )
         assert calls == ["ingest", "features", "title odds"]
 
+    def test_budget_guard_skips_optional_steps_but_keeps_the_core_chain(self, monkeypatch):
+        calls = []
+        logs = []
+        _jobs(
+            monkeypatch,
+            ingest_sprint_qualifying=lambda ctx: calls.append("ingest"),
+            compute_sprint_features=lambda ctx: calls.append("features"),
+            compute_title_odds=lambda ctx: calls.append("title odds"),
+            ingest_qualifying_telemetry_sprint=lambda ctx: calls.append("telemetry"),
+        )
+
+        outcome = auto_runner._run_action_steps(
+            _action(ActionKind.SPRINT_QUALIFYING), _CTX, allow_optional=False, log_func=logs.append,
+        )
+
+        assert outcome.ok is True
+        assert calls == ["ingest", "features"]
+        assert any("skipping optional compute_title_odds" in line for line in logs)
+
     def test_step_failure_returns_last_committed_status_and_failed_step(self, monkeypatch):
         boom = RuntimeError("boom")
         _jobs(
@@ -709,3 +728,15 @@ class TestNeonBudgetWatchdog:
 
     def test_stays_quiet_when_usage_is_unavailable(self, monkeypatch):
         assert self._budget_alerts(monkeypatch, None) == []
+
+    def test_blocks_optional_work_past_or_on_pace_for_the_budget(self):
+        for cu_hours in (85, 60):
+            assert auto_runner._guard_neon_budget(
+                lambda *_: None, lambda usage=self._usage(cu_hours): usage, self.MID_NOVEMBER,
+            ) is False
+
+    def test_allows_optional_work_within_budget_or_without_usage(self):
+        assert auto_runner._guard_neon_budget(
+            lambda *_: None, lambda: self._usage(5), self.MID_NOVEMBER,
+        ) is True
+        assert auto_runner._guard_neon_budget(lambda *_: None, lambda: None, self.MID_NOVEMBER) is True

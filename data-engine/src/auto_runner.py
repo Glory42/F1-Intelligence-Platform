@@ -30,11 +30,16 @@ class StepOutcome:
     error: Optional[Exception]
 
 
-def _run_action_steps(action: Action, ctx: RaceRunContext) -> StepOutcome:
+def _run_action_steps(
+    action: Action, ctx: RaceRunContext, *, allow_optional: bool = True, log_func: Callable[[str], None] = print,
+) -> StepOutcome:
     """Tracks how far the sequence got so revert_race_status can avoid clobbering
     progress a later step failed to build on."""
     last_committed_status: Optional[str] = None
     for step in action.steps:
+        if step.optional and not allow_optional:
+            log_func(f"[auto_runner] Neon budget guard: skipping optional {step.name}")
+            continue
         try:
             step.run(ctx)
         except Exception as e:
@@ -77,7 +82,7 @@ def _read(conn_factory: Callable[[], Any], query: Callable[[Any], T]) -> T:
 
 def _retry_missing_race_events(
     log_func: Callable[[str], None], conn_factory: Callable[[], Any], round_number: int, year: int,
-    memo: Optional["WorkerMemo"] = None,
+    memo: Optional["WorkerMemo"] = None, *, allow_optional: bool = True,
 ) -> bool:
     """Safety net for the chains' optional steps (see JobStep.run), re-checked every
     cycle inside the window's race-weekend window (up to 24h after the race). Each coverage
@@ -86,6 +91,9 @@ def _retry_missing_race_events(
     legitimately empty table never keeps the worker opening Neon every cycle.
 
     Returns False when anything still needs another pass, so the caller keeps re-checking."""
+    if not allow_optional:
+        log_func("[auto_runner] Neon budget guard: skipping optional coverage retries")
+        return False
     rows = _read(conn_factory, lambda conn: read_coverage(conn, year, year, round_number))
     if not rows:
         return True
@@ -172,15 +180,15 @@ def poll_interval_for_window(
 
 def _guard_neon_budget(
     log_func: Callable[[str], None], usage_provider: Callable[[], Optional[NeonUsage]], now_utc: datetime,
-) -> None:
-    """Logs a failure once Neon Free usage passes, or is on pace to pass, the monthly budget."""
+) -> bool:
+    """False past (or on pace to pass) the monthly budget: optional enrichments pause, core steps still run."""
     try:
         usage = usage_provider()
     except requests.RequestException as e:
         log_func(f"[auto_runner] Neon usage unavailable ({e}).")
-        return
+        return True
     if usage is None:
-        return
+        return True
     projection = project_usage(usage, now_utc)
     if projection.over_budget or projection.on_pace_over_budget:
         detail = "past the budget" if projection.over_budget else "on pace to pass the budget"
@@ -190,6 +198,8 @@ def _guard_neon_budget(
             cu_hours_projected=round(projection.cu_hours_projected, 1),
             egress_gb_projected=round(projection.egress_gb_projected, 2),
         )
+        return False
+    return True
 
 
 def run_cycle(
@@ -205,7 +215,7 @@ def run_cycle(
     openf1_client.reset_request_budget()
 
     now_utc = now_utc if now_utc is not None else datetime.now(timezone.utc)
-    _guard_neon_budget(log_func, usage_provider, now_utc)
+    allow_optional = _guard_neon_budget(log_func, usage_provider, now_utc)
     fetch = schedule_provider or (lambda: _default_schedule_fetcher(now_utc))
 
     try:
@@ -241,7 +251,9 @@ def run_cycle(
     # directly on every cycle we're still inside its window (up to 24h post-race-start).
     race_events_settled = True
     if window is not None:
-        race_events_settled = _retry_missing_race_events(log_func, conn_factory, window.round_number, now_utc.year, memo)
+        race_events_settled = _retry_missing_race_events(
+            log_func, conn_factory, window.round_number, now_utc.year, memo, allow_optional=allow_optional,
+        )
 
     race_row = _read(conn_factory, _active_race)
     if not race_row:
@@ -303,7 +315,7 @@ def run_cycle(
             return CycleResult(window=window, schedule_available=schedule_available)
 
         log_func(f"[auto_runner] {action.label} time passed. Attempting ingestion...")
-        outcome = _run_action_steps(action, ctx)
+        outcome = _run_action_steps(action, ctx, allow_optional=allow_optional, log_func=log_func)
         if not outcome.ok:
             log_func(f"[auto_runner] Error during {action.label} sequence: {outcome.error}. Reverting status.")
             revert_race_status(

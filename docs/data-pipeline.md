@@ -242,7 +242,7 @@ picks the chain a status calls for and whether its session is over, `chain(kind)
 CLI's auto-detect, the worker's coverage retries, repair and the backfills all derive from those chains.
 
 ### How `auto_runner.py` works:
-0. Reads Neon Free usage from Neon's control-plane API (`utils/neon_usage.py`, never wakes the DB; needs `NEON_API_KEY` / `NEON_PROJECT_ID`). Past the budget (80 CU-h / 4 GB), or on pace to pass it, it logs a `neon_budget` failure. Then, if FastF1's schedule puts now outside a race-weekend window, the cycle stops without touching the DB. Check usage by hand with `python scripts/neon_usage.py`.
+0. Reads Neon Free usage from Neon's control-plane API (`utils/neon_usage.py`, never wakes the DB; needs `NEON_API_KEY` / `NEON_PROJECT_ID`). Past the budget (80 CU-h / 4 GB), or on pace to pass it, it logs a `neon_budget` failure and sets `allow_optional=False`: core results/features/predictions still run, but telemetry, race-story enrichment, optional coverage retries, title odds and the pre-quali forecast wait for the next cycle. Then, if FastF1's schedule puts now outside a race-weekend window, the cycle stops without touching the DB. Check usage by hand with `python scripts/neon_usage.py`.
 1. Queries the database for the most recent active race (where `status != 'completed'`).
 2. Fetches the official F1 schedule via FastF1 to get exact UTC session times. If the race stored at that round has a different name from FastF1's event there (the calendar changed since the last sync), it re-runs `sync_schedule` with that schedule and stops the cycle instead of ingesting another event's sessions: every job finds its session from the stored race's date and round.
 3. Checks if a session ended recently (`weekend_pipeline.STAGES`):

@@ -779,7 +779,8 @@ data-engine/
 │   │                              # Schedule-gated: skips the DB entirely outside a race-weekend window;
 │   │                              # retries only the (table, session) gaps enrichment_coverage.missing() reports;
 │   │                              # short reads only, never a connection held while jobs run; retries only NOT_READY errors;
-│   │                              # bumps the API cache version after writes; failing race events retried every 2 h; Neon budget watchdog
+│   │                              # bumps the API cache version after writes; failing race events retried every 2 h;
+│   │                              # Neon budget watchdog pauses optional steps when over/on pace for the quota
 │   ├── server.py                  # HTTP server: login-gated live dashboard + HEAD liveness and /healthz for UptimeRobot;
 │   │                              # worker loop polls ~20 min in-window, ~6 h otherwise; closes the DB pool after each cycle
 │   ├── health.py                  # health_state(): 200 while the last successful cycle is fresh, 503 once it is stale
