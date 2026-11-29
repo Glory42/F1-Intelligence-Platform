@@ -5,6 +5,9 @@ on:
     branches: [master]
   pull_request:
 
+env:
+  BUN_VERSION: "1.4.4"
+
 jobs:
   data-engine:
     runs-on: ubuntu-latest
@@ -27,7 +30,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
       - run: bun install
+      # A schema edit without its generated migration must not reach master.
+      - run: bun run db:generate
+      - run: git diff --exit-code -- drizzle/migrations
+      # tsc does not prove the Worker bundles; the dry run does.
+      - run: bunx wrangler deploy --dry-run --outdir /tmp/wrangler-dry-run
       # Local Postgres + Neon HTTP proxy (docker-compose.test.yml): CI never spends Neon Free CU-hours.
       - run: bun run test:db:up
       - run: bun run test
@@ -42,6 +52,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
       - run: bun install
       - run: bun run build
       - run: bun run test
@@ -53,6 +65,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
       - run: bun install
         working-directory: apps/web
       - run: bun install

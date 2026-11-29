@@ -2,6 +2,7 @@
   "name": "f1-intelligence",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.4.4",
   "scripts": {
     "dev": "concurrently -n api,web -c blue,green \"bun run dev:api\" \"bun run dev:web\"",
     "dev:api": "cd apps/api && bun run dev",
