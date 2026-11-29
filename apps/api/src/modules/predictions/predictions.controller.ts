@@ -6,7 +6,7 @@ import { PredictionsService } from './predictions.service';
 import { TitleOddsService } from './title-odds.service';
 import { PreQualiService } from './pre-quali.service';
 import { raceRoute, seasonRoute } from '../../common/route';
-import { CACHE_REFERENCE, cacheControlForActive, cacheControlForStatus } from '../../common/cache';
+import { CACHE_NOT_FOUND, CACHE_REFERENCE, cacheControlForActive, cacheControlForStatus } from '../../common/cache';
 import { GP } from '../../common/session-kind';
 import { findPrediction, findUpcomingPrediction } from '../../common/session-reads';
 
@@ -18,6 +18,7 @@ export const PredictionsController = {
   getUpcoming: readsQuery([], async (c: Context<{ Bindings: Bindings }>) => {
     const data = await findUpcomingPrediction(createDb(c.env.DATABASE_URL), GP);
     if (!data) {
+      c.header('Cache-Control', CACHE_NOT_FOUND);
       return c.json({ data: null, error: { code: 'NOT_FOUND', message: 'No upcoming prediction available' } }, 404);
     }
     c.header('Cache-Control', cacheControlForStatus(data.race.status));
@@ -27,6 +28,7 @@ export const PredictionsController = {
   getUpcomingPreQuali: readsQuery([], async (c: Context<{ Bindings: Bindings }>) => {
     const data = await preQuali.findUpcoming(createDb(c.env.DATABASE_URL));
     if (!data) {
+      c.header('Cache-Control', CACHE_NOT_FOUND);
       return c.json({ data: null, error: { code: 'NOT_FOUND', message: 'No forecast before qualifying' } }, 404);
     }
     c.header('Cache-Control', cacheControlForActive());

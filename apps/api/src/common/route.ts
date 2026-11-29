@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import type { Bindings } from './types';
 import { createDb, type Db } from '../config/database';
 import { circuits, drivers, races, seasons, teams } from '../db/schema';
-import { cacheControlForStatus, cacheControlForYear, cacheIfData } from './cache';
+import { CACHE_NOT_FOUND, cacheControlForStatus, cacheControlForYear, cacheIfData } from './cache';
 import type { SessionParam } from './session';
 import { readsQuery } from './query-params';
 
@@ -56,6 +56,7 @@ export function parseId(value: string | undefined): number | null {
 }
 
 function fail(c: Ctx, { status, code, message }: Failure) {
+  if (status === 404) c.header('Cache-Control', CACHE_NOT_FOUND);
   return c.json({ data: null, error: { code, message } }, status);
 }
 

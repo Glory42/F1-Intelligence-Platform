@@ -92,7 +92,10 @@ describe('snapshotStore', () => {
   });
 
   test('never stores an error or a non-public answer', async () => {
-    await request(() => Response.json({ data: null, error: { code: 'NOT_FOUND', message: '' } }, { status: 404 }));
+    await request(() => Response.json(
+      { data: null, error: { code: 'NOT_FOUND', message: '' } },
+      { status: 404, headers: { 'Cache-Control': CACHE_ACTIVE } },
+    ));
     await request(() => Response.json({ data: 'private', error: null }));
 
     expect(bucket.objects.size).toBe(0);

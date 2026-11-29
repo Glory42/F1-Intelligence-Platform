@@ -48,15 +48,17 @@ describe('edge cache (integration)', () => {
     expect(data.race.name).toBe('Cached Grand Prix');
   });
 
-  it('never caches an error response', async () => {
+  it('caches a public 404 briefly instead of waking Neon on every probe', async () => {
     const missingId = completedRaceId + 1;
     const first = await apiRequest(`/api/races/${missingId}`);
     expect(first.status).toBe(404);
     await createRace(db, seasonId, circuitId, { roundNumber: 2, name: 'Late Grand Prix' });
 
-    const res = await apiRequest(`/api/races/${missingId}`);
+    const cached = await apiRequest(`/api/races/${missingId}`);
+    edge.entries.clear();
+    const refreshed = await apiRequest(`/api/races/${missingId}`);
 
-    expect(res.status).toBe(200);
+    expect([cached.status, refreshed.status]).toEqual([404, 200]);
   });
 
   it('never caches a response without a public Cache-Control', async () => {

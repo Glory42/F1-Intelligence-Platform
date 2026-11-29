@@ -18,6 +18,12 @@ const fresh = (version: string) => () =>
 
 const body = async (res: Response) => ((await res.json()) as { data: string | null }).data;
 
+const missing = () => () =>
+  Response.json({ data: null, error: { code: 'NOT_FOUND', message: 'gone' } }, {
+    status: 404,
+    headers: { 'Cache-Control': 'public, max-age=600' },
+  });
+
 describe('edgeCache', () => {
   let cache: FakeEdgeCache;
   let now: number;
@@ -81,6 +87,30 @@ describe('edgeCache', () => {
     const res = await appWith(cache, clock, () => Response.json({ data: null }, { status: 404 })).request('/data');
 
     expect(res.status).toBe(404);
+  });
+
+  test('a public 404 is cached, so a repeat does not reach the handler', async () => {
+    await appWith(cache, clock, missing()).request('/data');
+
+    const res = await appWith(cache, clock, fresh('v2')).request('/data');
+
+    expect(res.status).toBe(404);
+    expect(cache.entries.size).toBe(1);
+  });
+
+  test('a 404 without public Cache-Control is not cached', async () => {
+    await appWith(cache, clock, () => Response.json({ data: null }, { status: 404 })).request('/data');
+
+    expect(cache.entries.size).toBe(0);
+  });
+
+  test('a cached 404 never substitutes for a later 5xx', async () => {
+    await appWith(cache, clock, missing()).request('/data');
+    now += TEN_MINUTES;
+
+    const res = await appWith(cache, clock, () => { throw new Error('quota exceeded'); }).request('/data');
+
+    expect(res.status).toBe(500);
   });
 
   test('bumping SNAPSHOT_VERSION misses every copy stored under the old version', async () => {

@@ -8,7 +8,7 @@ import { createCircuit } from '../../support/factories/circuit.factory';
 import { createRace } from '../../support/factories/race.factory';
 import { createRacePitStop } from '../../support/factories/racePitStop.factory';
 import { createRaceControlMessage } from '../../support/factories/raceControlMessage.factory';
-import { CACHE_COMPLETED, cacheControlForActive } from '../../../src/common/cache';
+import { CACHE_COMPLETED, CACHE_NOT_FOUND, cacheControlForActive } from '../../../src/common/cache';
 
 const IMMUTABLE = CACHE_COMPLETED;
 // In-progress data is cached briefly on race weekends and for an hour between them.
@@ -152,6 +152,7 @@ describe('route policy (integration)', () => {
     const res = await apiRequest('/api/races/999999/recap');
 
     expect(res.status).toBe(404);
+    expect(res.headers.get('Cache-Control')).toBe(CACHE_NOT_FOUND);
     expect((await res.json()) as ErrorBody).toEqual({ data: null, error: { code: 'NOT_FOUND', message: 'Race 999999 not found' } });
   });
 

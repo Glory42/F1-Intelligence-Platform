@@ -3,7 +3,7 @@ import type { Bindings } from '../../common/types';
 import { readsQuery } from '../../common/query-params';
 import { createDb } from '../../config/database';
 import { SprintService } from './sprint.service';
-import { cacheControlForStatus } from '../../common/cache';
+import { CACHE_NOT_FOUND, cacheControlForStatus } from '../../common/cache';
 import { raceRoute } from '../../common/route';
 import { SPRINT } from '../../common/session-kind';
 import { findPrediction, findUpcomingPrediction } from '../../common/session-reads';
@@ -14,6 +14,7 @@ export const SprintController = {
   getUpcoming: readsQuery([], async (c: Context<{ Bindings: Bindings }>) => {
     const data = await findUpcomingPrediction(createDb(c.env.DATABASE_URL), SPRINT);
     if (!data) {
+      c.header('Cache-Control', CACHE_NOT_FOUND);
       return c.json({ data: null, error: { code: 'NOT_FOUND', message: 'No upcoming sprint prediction available' } }, 404);
     }
     c.header('Cache-Control', cacheControlForStatus(data.race.status));
