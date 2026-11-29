@@ -1,4 +1,4 @@
-import { Hono, type MiddlewareHandler } from 'hono';
+import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { sql } from 'drizzle-orm';
@@ -25,7 +25,25 @@ import { readsQuery } from './common/query-params';
 
 const app = new Hono<{ Bindings: Bindings }>();
 
+const requestIds = new WeakMap<Request, string>();
+
+function applyApiHeaders(c: Context<{ Bindings: Bindings }>, requestId: string): void {
+  c.header('X-Request-Id', requestId);
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('Referrer-Policy', 'no-referrer');
+  c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  c.header('X-Robots-Tag', 'noindex');
+}
+
 app.use('*', logger());
+// Set the id before any handler so the error path can log it too; re-apply after next for cache hits.
+app.use('*', async (c, next) => {
+  const requestId = crypto.randomUUID();
+  requestIds.set(c.req.raw, requestId);
+  applyApiHeaders(c, requestId);
+  await next();
+  applyApiHeaders(c, requestId);
+});
 app.use('*', async (c, next) => {
   if (c.env) {
     if (typeof process !== 'undefined' && process.env) {
@@ -55,10 +73,6 @@ app.use('*', cors({
   allowMethods: ['GET', 'OPTIONS'],
   allowHeaders: ['Content-Type'],
 }));
-app.use('*', async (c, next) => {
-  await next();
-  c.header('X-Content-Type-Options', 'nosniff');
-});
 // Dev tooling that reads Neon uncached on every hit: any deployed visitor could keep it awake.
 const devOnly: MiddlewareHandler<{ Bindings: Bindings }> = async (c, next) =>
   isLocalEnvironment(c.env.ENVIRONMENT) ? next() : c.notFound();
@@ -70,9 +84,13 @@ app.use('/api/*', snapshotStore());
 app.get('/robots.txt', (c) => c.text('User-agent: *\nDisallow: /\n'));
 
 // Uptime checks hit this one: it must not wake Neon (each wake bills at least 5 min of compute).
-app.get('/api/health', readsQuery([], (c) => c.json({ data: { status: 'ok', timestamp: new Date().toISOString() }, error: null })));
+app.get('/api/health', readsQuery([], (c) => {
+  c.header('Cache-Control', 'no-store');
+  return c.json({ data: { status: 'ok', timestamp: new Date().toISOString() }, error: null });
+}));
 
 app.get('/api/health/db', readsQuery([], async (c) => {
+  c.header('Cache-Control', 'no-store');
   try {
     await createDb(c.env.DATABASE_URL).execute(sql`SELECT 1`);
     return c.json({ data: { status: 'ok', db: 'connected', timestamp: new Date().toISOString() }, error: null });
@@ -97,7 +115,15 @@ app.route('/api/search', searchModule);
 app.route('/api/quality', qualityModule);
 
 app.onError((err, c) => {
-  console.error(err.message);
+  console.error(JSON.stringify({
+    level: 'error',
+    request_id: requestIds.get(c.req.raw) ?? null,
+    method: c.req.method,
+    path: new URL(c.req.url).pathname,
+    status: 500,
+    error: err.message,
+    stack: err.stack ?? null,
+  }));
   return c.json({ data: null, error: { code: 'INTERNAL_ERROR', message: 'Internal server error' } }, 500);
 });
 
