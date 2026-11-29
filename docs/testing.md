@@ -43,7 +43,8 @@ cd apps/e2e && bun run test
 ## Data engine (`data-engine/tests/`)
 
 pytest, config in `pyproject.toml` (`pythonpath = ["."]`, `testpaths = ["tests"]`). Dev deps:
-`requirements-dev.txt` (= `requirements.txt` + `pytest`).
+`requirements-dev.txt` (= `requirements.txt` + `pytest`). CI and the weekly F1DB import both run
+Python 3.12, matching `.python-version` and Render's pinned runtime.
 
 - **Pure functions are tested directly**: `math_utils.py` (`normalize_minmax`, `bayesian_win_rate`,
   `clamp`), `finishing_order.py`, the model weight invariants (`test_weights.py`: the committed
