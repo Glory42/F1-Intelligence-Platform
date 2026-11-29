@@ -3,6 +3,8 @@
 // harmless, while a shorter TTL kept Neon awake all day (it sleeps after 5 quiet minutes).
 export const CACHE_COMPLETED = 'public, max-age=86400, immutable';
 export const CACHE_ACTIVE = 'public, max-age=600';
+// A missing record is stable for a request burst; caching it briefly stops id enumeration waking Neon.
+export const CACHE_NOT_FOUND = 'public, max-age=600';
 // Outside race weekends the ETL has nothing to ingest, so in-progress data can sit for an hour.
 export const CACHE_QUIET = 'public, max-age=3600';
 // Seasons, circuits, the search index and the model version change only when the ETL runs: an

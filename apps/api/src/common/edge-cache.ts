@@ -19,8 +19,9 @@ export function defaultEdgeCache(): EdgeCache | undefined {
   return (globalThis as typeof globalThis & { caches?: { default?: EdgeCache } }).caches?.default;
 }
 
+// A public 404 is stable enough to hold briefly: id enumeration must not wake Neon per request.
 function isCacheable(res: Response): boolean {
-  return res.status === 200 && (res.headers.get('Cache-Control') ?? '').includes('public');
+  return (res.status === 200 || res.status === 404) && (res.headers.get('Cache-Control') ?? '').includes('public');
 }
 
 // Entries stored before the stale window existed carry no marker: the Cache API already expires them.
@@ -66,7 +67,8 @@ export function edgeCache(
     if (hit && isFresh(hit, clock())) return forClient(hit);
 
     await next();
-    if (hit && c.res.status >= 500) {
+    // A cached 404 is not a data snapshot: a later outage must surface as 5xx, not as "not found".
+    if (hit && hit.status === 200 && c.res.status >= 500) {
       c.res = forClient(hit);
       return;
     }
