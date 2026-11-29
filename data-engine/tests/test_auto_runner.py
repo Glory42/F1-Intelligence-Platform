@@ -191,7 +191,7 @@ class TestRunScheduleGate:
         calls = []
         monkeypatch.setattr(
             auto_runner, "_retry_missing_race_events",
-            lambda log_func, conn, round_number, year, memo=None: calls.append((round_number, year))
+            lambda log_func, conn, round_number, year, memo=None, allow_optional=True: calls.append((round_number, year))
         )
         race = _utc(2026, 3, 8, 4, 0)
         now = race - timedelta(hours=6)
