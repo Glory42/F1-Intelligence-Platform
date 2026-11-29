@@ -17,6 +17,16 @@ describe('health and crawler routes (integration)', () => {
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
   });
 
+  it('adds a request id and the API hardening headers', async () => {
+    const res = await app.request('/api/health', undefined, brokenDb);
+
+    expect(res.headers.get('X-Request-Id')).toMatch(/^[0-9a-f-]{36}$/);
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
+    expect(res.headers.get('Strict-Transport-Security')).toContain('max-age=31536000');
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex');
+  });
+
   it('reports a database outage on the explicit database check', async () => {
     const res = await app.request('/api/health/db', undefined, brokenDb);
 
