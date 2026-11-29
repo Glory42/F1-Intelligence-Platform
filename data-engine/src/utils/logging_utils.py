@@ -20,7 +20,8 @@ def _send_alert(payload: dict) -> None:
         return
     key = _alert_key(payload)
     now = time.monotonic()
-    if now - _last_alert_at.get(key, 0.0) < ALERT_COOLDOWN_SECONDS:
+    last = _last_alert_at.get(key)
+    if last is not None and now - last < ALERT_COOLDOWN_SECONDS:
         return
     _last_alert_at[key] = now
     message = f"F1 data engine: {payload['job']} failed — {payload['error']}"
