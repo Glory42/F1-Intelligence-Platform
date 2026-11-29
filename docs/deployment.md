@@ -85,8 +85,8 @@ Configured in `apps/api/src/main.ts`. Only `GET` and `OPTIONS` methods are allow
 ### Response headers
 
 - **Site** (`apps/web/src/lib/securityHeaders.ts`, applied in `src/middleware.ts` to every SSR response,
-  edge-cache hits and redirects included): HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`,
-  `Permissions-Policy`, and an enforced `Content-Security-Policy` (script, style, font, image, connect,
+  edge-cache hits and redirects included): HSTS, `nosniff`, `X-Frame-Options: DENY`, COOP/CORP
+  `same-origin`, `Referrer-Policy`, `Permissions-Policy`, and an enforced `Content-Security-Policy` (script, style, font, image, connect,
   framing, `base-uri`, `object-src`, `form-action`). It ran report-only for a week first; the only violation
   was Astro's ClientRouter inserting an empty `data:` module script on client-side navigation, so
   `script-src` allows `data:`. A new third-party origin (fonts, analytics, an API host) must be added to
