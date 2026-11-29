@@ -26,10 +26,17 @@ order: 6
 | Variable | How to set | Notes |
 |----------|-----------|-------|
 | `DATABASE_URL` | Workers → Settings → Variables and Secrets → **Secret** | Neon connection string |
+| `ENVIRONMENT` | `[vars]` in `apps/api/wrangler.toml` | `production`; `.dev.vars` overrides it locally |
+| `SNAPSHOT_VERSION` | `[vars]` in `apps/api/wrangler.toml` | Bump after a manual Neon write; part of every cache key |
+| `R2_PUBLIC_URL` | `[vars]` in `apps/api/wrangler.toml` | Public base for circuit images, e.g. `https://f1.bucket.gorkemkaryol.dev` |
+| `SNAPSHOTS` | `[[r2_buckets]]` binding in `apps/api/wrangler.toml` | Private snapshot bucket |
+| `NEON_FETCH_ENDPOINT` | `.dev.vars` / `.env.test` only | Local Neon HTTP proxy; never set in production |
 
 `keep_vars = true` is set in `apps/api/wrangler.toml` so deploys never erase dashboard-set variables.
 
-Set this as a **Secret** (not plaintext) so it's encrypted at rest.
+Set `DATABASE_URL` as a **Secret** (not plaintext) so it's encrypted at rest. The first production
+request logs one structured `config` error listing any of the required values above that are missing;
+it does not fail the request, so a partially configured deploy still serves what it can.
 
 ### Frontend: `apps/web/wrangler.toml` (not the Pages dashboard)
 
@@ -67,7 +74,7 @@ secret, so it lives directly in this file instead of the dashboard either way.
 
 ## CORS
 
-The API allows requests only from `https://f1.gorkemkaryol.dev` in production. `http://localhost:4321` and `http://localhost:8787` are only allowed when the `ENVIRONMENT` var is not `"production"`, `wrangler.toml` sets `ENVIRONMENT = "production"` for the deployed Worker, and `.dev.vars` overrides it to `"development"` for local `wrangler dev`.
+The API allows requests only from `https://f1.gorkemkaryol.dev` in production. `http://localhost:4321` and `http://localhost:8787` are allowed only when `ENVIRONMENT` is explicitly `development` or `test`; `wrangler.toml` sets `production` for the deployed Worker, and `.dev.vars` overrides it to `development` for local `wrangler dev`. A preview or missing value is treated as deployed, not local.
 
 Configured in `apps/api/src/main.ts`. Only `GET` and `OPTIONS` methods are allowed.
 

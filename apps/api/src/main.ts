@@ -25,6 +25,20 @@ import { readsQuery } from './common/query-params';
 
 const app = new Hono<{ Bindings: Bindings }>();
 
+const REQUIRED_PRODUCTION_VARS = ['DATABASE_URL', 'SNAPSHOT_VERSION', 'R2_PUBLIC_URL'] as const;
+let productionConfigChecked = false;
+
+// One clear log per isolate beats discovering a missing var from a broken image or a cold cache.
+function checkProductionConfig(env: Bindings): void {
+  if (productionConfigChecked || env.ENVIRONMENT !== 'production') return;
+  productionConfigChecked = true;
+  const missing: string[] = REQUIRED_PRODUCTION_VARS.filter((name) => !env[name]);
+  if (!env.SNAPSHOTS) missing.push('SNAPSHOTS');
+  if (missing.length > 0) {
+    console.error(JSON.stringify({ level: 'error', job: 'config', status: 'failed', missing }));
+  }
+}
+
 const requestIds = new WeakMap<Request, string>();
 
 function applyApiHeaders(c: Context<{ Bindings: Bindings }>, requestId: string): void {
@@ -46,6 +60,7 @@ app.use('*', async (c, next) => {
 });
 app.use('*', async (c, next) => {
   if (c.env) {
+    checkProductionConfig(c.env);
     if (typeof process !== 'undefined' && process.env) {
       for (const [key, value] of Object.entries(c.env)) {
         if (typeof value === 'string') {
