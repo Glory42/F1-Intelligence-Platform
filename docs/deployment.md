@@ -182,6 +182,23 @@ The site's own server-side fetches come from Cloudflare's network, not a visitor
 analytics after a race weekend and raise the rate if SSR fetches are ever blocked. Bot Fight Mode is left
 off: it can challenge those same Worker-to-Worker requests.
 
+### Operator dashboard access (Cloudflare Access, recommended)
+
+The Render service is reachable on its public `*.onrender.com` URL, and the login form is the only gate.
+To put SSO in front of it without another service:
+
+1. In Render, add a custom domain such as `ops.f1.gorkemkaryol.dev` and verify the DNS record it asks for.
+2. In Cloudflare DNS, proxy that hostname to Render (orange cloud). Access only works on proxied hostnames.
+3. Zero Trust → Access → Applications → Add a self-hosted application for `ops.f1.gorkemkaryol.dev`;
+   add an Allow policy for the owner's email (or a one-time PIN).
+4. Keep UptimeRobot pointed at the **direct Render URL**, not the Access-protected hostname: `HEAD /`
+   stays public, and `/healthz` works without a session.
+5. Never put the website or API behind Access: the browser and the Pages renderer must reach them.
+
+The dashboard login is still rate-limited and body-capped (`data-engine/src/server.py`); Access is the
+second layer, not a replacement. If the custom-domain step is not possible on the current Render plan,
+keep the long random `DASHBOARD_PASSWORD` and rotate it after sharing the URL with anyone.
+
 ---
 
 ### Share images (R2 + GitHub Action, one-time)
