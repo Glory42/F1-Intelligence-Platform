@@ -122,6 +122,22 @@ race weekends, the Wednesday F1DB import) need nothing: copies only hold until t
 R2 bills past its free allowance (1M writes, 10M reads, 10 GB a month) instead of refusing, so check
 R2 → Overview after the first weeks. Answers from the store carry `x-snapshot: hit`.
 
+### Database backups
+
+`neon-backup.yml` runs every Monday at 04:00 UTC (or by hand) and writes a compressed custom-format
+`pg_dump` to `f1-api-snapshots/backups/neon/`. It needs the existing `DATABASE_URL`,
+`CLOUDFLARE_API_TOKEN` (R2 edit) and `CLOUDFLARE_ACCOUNT_ID` secrets; without them it skips cleanly.
+The bucket's 90-day lifecycle rule keeps roughly the last twelve weekly dumps. The dump is verified
+with `pg_restore --list` before upload and never touches Neon's write path.
+
+Restore into a **scratch** database, never production:
+
+```bash
+pg_restore --clean --if-exists --no-owner --no-acl -d "$SCRATCH_DATABASE_URL" backup.dump
+```
+
+Run the API integration suite or a read-only sanity query against the restore before considering it valid.
+
 ### API reads from the site
 
 Every `fetch` from the site's Pages Functions to `f1-api.gorkemkaryol.dev` is a billed Worker request (Workers

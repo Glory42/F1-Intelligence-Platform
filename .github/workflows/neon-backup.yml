@@ -1,0 +1,48 @@
+name: neon-backup
+
+# Neon Free keeps a six-hour restore window. This weekly read-only dump is the longer-term copy.
+# It writes to the private R2 snapshot bucket, whose 90-day lifecycle rule keeps the last few weeks.
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: neon-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BACKUP_BUCKET: ${{ vars.NEON_BACKUP_BUCKET || 'f1-api-snapshots' }}
+    steps:
+      - name: Skip until the database and R2 credentials are configured
+        id: ready
+        run: |
+          echo "ok=$([ -n "$DATABASE_URL" ] && [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@v2
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          bun-version: "1.4.4"
+      - name: Install pg_dump
+        if: steps.ready.outputs.ok == 'true'
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Dump and verify
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          pg_dump --format=custom --compress=9 --no-owner --no-acl "$DATABASE_URL" > backup.dump
+          pg_restore --list backup.dump > /dev/null
+          ls -lh backup.dump
+      - name: Upload to R2
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          key="backups/neon/neon-$(date -u +%Y%m%dT%H%M%SZ).dump"
+          bunx wrangler@4 r2 object put "$BACKUP_BUCKET/$key" --file backup.dump \
+            --content-type application/octet-stream --remote
+          echo "uploaded $BACKUP_BUCKET/$key"
