@@ -42,9 +42,14 @@ app.use('*', async (c, next) => {
 const PROD_ORIGINS = ['https://f1.gorkemkaryol.dev'];
 const DEV_ORIGINS = ['http://localhost:4321', 'http://localhost:8787'];
 
+// Only an explicit local value opens dev tooling: a preview or misconfigured Worker must not.
+function isLocalEnvironment(environment: string | undefined): boolean {
+  return environment === 'development' || environment === 'test';
+}
+
 app.use('*', cors({
   origin: (origin, c) => {
-    const allowed = c.env.ENVIRONMENT === 'production' ? PROD_ORIGINS : [...PROD_ORIGINS, ...DEV_ORIGINS];
+    const allowed = isLocalEnvironment(c.env.ENVIRONMENT) ? [...PROD_ORIGINS, ...DEV_ORIGINS] : PROD_ORIGINS;
     return allowed.includes(origin) ? origin : null;
   },
   allowMethods: ['GET', 'OPTIONS'],
@@ -54,9 +59,9 @@ app.use('*', async (c, next) => {
   await next();
   c.header('X-Content-Type-Options', 'nosniff');
 });
-// Dev tooling that reads Neon uncached on every hit: in production any visitor could keep it awake.
+// Dev tooling that reads Neon uncached on every hit: any deployed visitor could keep it awake.
 const devOnly: MiddlewareHandler<{ Bindings: Bindings }> = async (c, next) =>
-  c.env.ENVIRONMENT === 'production' ? c.notFound() : next();
+  isLocalEnvironment(c.env.ENVIRONMENT) ? next() : c.notFound();
 app.use('/api/quality', devOnly);
 app.use('/api/health/db', devOnly);
 app.use('/api/*', edgeCache());
