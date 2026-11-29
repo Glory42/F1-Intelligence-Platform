@@ -592,6 +592,7 @@ apps/web/
 │   │   └── globals.css            # Tailwind base + CSS custom properties
 │   └── env.d.ts                   # Astro env type declarations
 ├── public/
+│   ├── _headers                   # HSTS/CSP/etc. for prerendered docs and static assets (Pages bypasses middleware)
 │   ├── favicon.svg
 │   ├── robots.txt
 │   ├── og-image.jpg               # 1200×630 link-preview image (og:image / twitter:image)

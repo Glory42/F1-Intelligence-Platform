@@ -83,8 +83,11 @@ Configured in `apps/api/src/main.ts`. Only `GET` and `OPTIONS` methods are allow
   framing, `base-uri`, `object-src`, `form-action`). It ran report-only for a week first; the only violation
   was Astro's ClientRouter inserting an empty `data:` module script on client-side navigation, so
   `script-src` allows `data:`. A new third-party origin (fonts, analytics, an API host) must be added to
-  `securityHeaders.ts` or the browser blocks it. Prerendered `/docs` pages and static assets are served by Pages directly and don't get these headers.
-- **API** (`apps/api/src/main.ts`): `X-Content-Type-Options: nosniff` on every response.
+  `securityHeaders.ts` or the browser blocks it. Prerendered `/docs` pages and static assets are served by
+  Pages directly, so the same policy is mirrored in `apps/web/public/_headers`; a unit test keeps the two
+  copies in step.
+- **API** (`apps/api/src/main.ts`): `X-Request-Id`, `nosniff`, `Referrer-Policy`, HSTS and
+  `X-Robots-Tag: noindex` on every response, including errors and cache hits.
 
 ### Cache keys
 
