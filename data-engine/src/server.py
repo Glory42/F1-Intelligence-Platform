@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import json
 import os
 import secrets
 import time
@@ -13,6 +14,7 @@ from src import auto_runner
 from src.auto_runner import run_cycle as auto_runner_run_cycle
 from src.dashboard import render_dashboard, render_login
 from src.db.client import close_pool
+from src.health import health_state
 from src.utils.logging_utils import log_job_failure
 
 DASHBOARD_USER = os.environ.get("DASHBOARD_USER", "admin")
@@ -48,6 +50,7 @@ def _session_valid(token: str) -> bool:
 STATE = {
     "status": "Starting up...",
     "last_check": None,
+    "last_success": None,
     "last_error": None,
     "logs": []
 }
@@ -57,6 +60,7 @@ def log_update(msg):
     STATE["logs"].append({"time": datetime.now(timezone.utc).isoformat(), "msg": msg})
     if len(STATE["logs"]) > 50:
         STATE["logs"].pop(0)
+
 
 class HealthCheckHandler(BaseHTTPRequestHandler):
     def do_HEAD(self):
@@ -83,6 +87,15 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(encoded)
 
+    def _send_json(self, payload: dict, status: int = 200):
+        encoded = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(encoded)))
+        self.end_headers()
+        self.wfile.write(encoded)
+
     def _redirect(self, location: str, set_cookie: str | None = None):
         self.send_response(303)
         self.send_header("Location", location)
@@ -93,6 +106,11 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         route = urlparse(self.path)
         path = route.path
+
+        if path == "/healthz":
+            status, payload = health_state(STATE)
+            self._send_json(payload, status)
+            return
 
         if not DASHBOARD_PASSWORD:
             self._send_html(render_login(error="Dashboard password is not configured."), status=503)
@@ -168,6 +186,7 @@ def start_worker():
             result = auto_runner_run_cycle(log_func=log_update, memo=memo)
 
             STATE["status"] = "Sleeping (Idle)"
+            STATE["last_success"] = datetime.now(timezone.utc).isoformat()
             STATE["last_error"] = None
         except Exception as e:
             log_update(f"[worker] Worker caught error from auto_runner: {e}")
