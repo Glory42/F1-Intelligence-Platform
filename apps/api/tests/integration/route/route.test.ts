@@ -71,6 +71,30 @@ describe('route policy (integration)', () => {
     expect(body).toEqual({ data: null, error: { code: 'INVALID_YEAR', message: 'year must be a number' } });
   });
 
+  it.each(['0000', '9999'])('rejects the out-of-range year %s with 400 INVALID_YEAR', async (year) => {
+    const res = await apiRequest(`/api/drivers/standings?year=${year}`);
+    const body = (await res.json()) as ErrorBody;
+
+    expect(res.status).toBe(400);
+    expect(body.error.code).toBe('INVALID_YEAR');
+  });
+
+  it('rejects a non-numeric team_id with 400 INVALID_TEAM', async () => {
+    const res = await apiRequest('/api/drivers?year=2020&team_id=abc');
+    const body = (await res.json()) as ErrorBody;
+
+    expect(res.status).toBe(400);
+    expect(body.error.code).toBe('INVALID_TEAM');
+  });
+
+  it('rejects an oversized telemetry driver code with 400 INVALID_DRIVER', async () => {
+    const res = await apiRequest(`/api/races/${ids.sprintWeekend}/telemetry?session=Q&a=${'X'.repeat(50)}`);
+    const body = (await res.json()) as ErrorBody;
+
+    expect(res.status).toBe(400);
+    expect(body.error.code).toBe('INVALID_DRIVER');
+  });
+
   it('caches a race sub-resource by the race status, so a weekend in progress is cached briefly', async () => {
     const res = await apiRequest(`/api/races/${ids.sprintWeekend}/race-control?session=sprint`);
     const { data } = (await res.json()) as { data: unknown[] };

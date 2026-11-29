@@ -1,7 +1,7 @@
 import { DriversService } from './drivers.service';
 import { TeammateBattleService } from './teammate-battle.service';
 import { RacecraftService } from './racecraft.service';
-import { driverRoute, newestSeason, seasonRoute } from '../../common/route';
+import { driverRoute, newestSeason, parseId, seasonRoute } from '../../common/route';
 
 const service = new DriversService();
 const teammateBattles = new TeammateBattleService();
@@ -18,6 +18,12 @@ export const DriversController = {
 
   getAll: seasonRoute({
     query: ['team_id'],
+    invalid: ({ query }) => {
+      const teamId = query('team_id');
+      return teamId !== undefined && parseId(teamId) == null
+        ? { status: 400, code: 'INVALID_TEAM', message: 'team_id must be a number' }
+        : null;
+    },
     load: ({ db, year, query }) => {
       const teamId = query('team_id');
       return service.findAll(db, year, teamId ? Number(teamId) : undefined);

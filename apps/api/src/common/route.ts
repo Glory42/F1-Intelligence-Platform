@@ -17,6 +17,8 @@ type Failure = { status: 400 | 404; code: string; message: string };
 
 interface Spec<Req, T, Q extends string = never> {
   load: (req: Req) => Promise<T | null>;
+  // A request that is syntactically invalid before any query runs: the factory answers 400.
+  invalid?: (req: Req) => Failure | null;
   // Query params `load` reads beyond the factory's own (year, session): the edge cache keys on them.
   query?: readonly Q[];
   // Empty answers are cached briefly so a later backfill shows up; default: an empty array is empty.
@@ -68,6 +70,8 @@ function isNonEmpty(data: unknown): boolean {
 async function respond<Req, T, Q extends string>(
   c: Ctx, spec: Spec<Req, T, Q>, req: Req, missing: string, cacheFor: (data: T) => string,
 ) {
+  const invalid = spec.invalid?.(req);
+  if (invalid) return fail(c, invalid);
   const data = await spec.load(req);
   if (data == null) return fail(c, notFound(missing));
   c.header('Cache-Control', cacheIfData(cacheFor(data), (spec.hasData ?? isNonEmpty)(data)));
@@ -100,9 +104,15 @@ export function raceRoute<T, S = undefined, const Q extends string = never>(spec
   });
 }
 
+const MIN_YEAR = 1950;
+// Above any fixture sentinel the integration suite uses; still rejects obviously bogus years.
+const MAX_YEAR = 2100;
+
 function parseYear(value: string | undefined): number | null {
   if (value === undefined) return new Date().getFullYear();
-  return /^\d{4}$/.test(value) ? Number(value) : null;
+  if (!/^\d{4}$/.test(value)) return null;
+  const year = Number(value);
+  return year >= MIN_YEAR && year <= MAX_YEAR ? year : null;
 }
 
 // The answer is that season's data, so the requested season is the data's own season.
