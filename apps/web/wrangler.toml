@@ -15,4 +15,4 @@ PUBLIC_OG_IMAGE_URL = "https://og.f1.gorkemkaryol.dev"
 # crashes resolving the vitest peer graph with no lockfile) and let the
 # dashboard build command run `bun install --frozen-lockfile` instead.
 SKIP_DEPENDENCY_INSTALL = "1"
-BUN_VERSION = "1.4.0"
+BUN_VERSION = "1.4.4"

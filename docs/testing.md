@@ -40,6 +40,11 @@ cd apps/web && bun run test          # vitest run
 cd apps/e2e && bun run test
 ```
 
+CI also runs `drizzle-kit generate` and fails on an uncommitted migration diff, and runs
+`wrangler deploy --dry-run` so a Worker bundling failure cannot reach master. Bun is pinned to
+`.bun-version` (1.4.4) in CI and the Pages build, and the test Postgres image is digest-pinned in
+`docker-compose.test.yml`.
+
 ## Data engine (`data-engine/tests/`)
 
 pytest, config in `pyproject.toml` (`pythonpath = ["."]`, `testpaths = ["tests"]`). Dev deps:
