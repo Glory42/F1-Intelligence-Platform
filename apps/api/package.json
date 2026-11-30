@@ -21,21 +21,21 @@
     "db:seed": "bun run src/db/seed.ts"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260529.1",
+    "@cloudflare/workers-types": "^5.20261127.1",
     "@types/bun": "latest",
-    "@types/node": "^25.9.1",
-    "drizzle-kit": "^0.31.10",
-    "eslint": "^10.9.1",
-    "typescript-eslint": "^8.68.0",
-    "wrangler": "^4.95.0"
+    "@types/node": "^26.6.11",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.15.0",
+    "typescript-eslint": "^8.74.0",
+    "wrangler": "^4.168.0"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.1.0",
-    "drizzle-orm": "^0.45.2",
-    "hono": "^4.12.23",
-    "zod": "^4.4.3"
+    "@neondatabase/serverless": "^1.2.1",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
   }
 }
