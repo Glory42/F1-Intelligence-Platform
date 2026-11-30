@@ -16,8 +16,8 @@ interface Props {
 
 // Phones get tighter cells, smaller times and no full-name column (the code still names the driver),
 // so three session times fit in 375 px without sideways scrolling.
-const CELL = 'px-2 sm:px-4';
-const TIME = 'text-right font-mono text-xs sm:text-sm';
+const CELL = 'px-1 sm:px-4';
+const TIME = 'whitespace-nowrap text-right font-mono text-[10px] sm:text-sm';
 
 export function QualifyingGrid({ qualifying, year, labelPrefix = 'Q' }: Props) {
   const hasQ2 = qualifying.some((q) => q.q2TimeMs);
@@ -29,8 +29,8 @@ export function QualifyingGrid({ qualifying, year, labelPrefix = 'Q' }: Props) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className={`w-10 ${CELL}`}>Grid</TableHead>
-            <TableHead className={`w-14 ${CELL}`}>Code</TableHead>
+            <TableHead className={`w-8 ${CELL}`}>Grid</TableHead>
+            <TableHead className={`w-10 ${CELL}`}>Code</TableHead>
             <TableHead className="hidden sm:table-cell">Driver</TableHead>
             <TableHead className={`text-right ${CELL}`}>{labelPrefix}1</TableHead>
             {hasQ2 && <TableHead className={`text-right ${CELL}`}>{labelPrefix}2</TableHead>}
