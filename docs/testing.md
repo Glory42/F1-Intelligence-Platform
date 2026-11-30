@@ -45,6 +45,11 @@ CI also runs `drizzle-kit generate` and fails on an uncommitted migration diff, 
 `.bun-version` (1.4.4) in CI and the Pages build, and the test Postgres image is digest-pinned in
 `docker-compose.test.yml`.
 
+Coverage floors: Python 80% (`pytest --cov=src`), API unit `src/` lines 50%
+(`bun run test:coverage`, parsed from lcov), and web lines/statements 70%, functions 65%, branches
+55% (`bun run test:coverage`). The floors are deliberately below the current numbers so they ratchet
+up rather than fail on day one.
+
 ## Data engine (`data-engine/tests/`)
 
 pytest, config in `pyproject.toml` (`pythonpath = ["."]`, `testpaths = ["tests"]`). Dev deps:

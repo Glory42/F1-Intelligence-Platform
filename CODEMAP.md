@@ -194,6 +194,7 @@ apps/api/
 │       │                                #   weighted-v4 (v3 score columns dropped, features JSONB), podium probability,
 │       │                                #   sprint-v3 features JSONB (v2 score columns nullable), pre-quali forecasts
 │       └── meta/                        # Drizzle migration metadata (_journal.json, snapshots)
+├── scripts/check-coverage.ts      # Parses coverage/lcov.info and fails when src/ line coverage is below 50%
 ├── tests/
 │   ├── unit/                      # bun test: mirrors src/, one *.test.ts per file
 │   │   ├── modules/
