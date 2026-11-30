@@ -229,9 +229,11 @@ To put SSO in front of it without another service:
    stays public, and `/healthz` works without a session.
 5. Never put the website or API behind Access: the browser and the Pages renderer must reach them.
 
-The dashboard login is still rate-limited and body-capped (`data-engine/src/server.py`); Access is the
-second layer, not a replacement. If the custom-domain step is not possible on the current Render plan,
-keep the long random `DASHBOARD_PASSWORD` and rotate it after sharing the URL with anyone.
+The dashboard login still locks a client out for 5 minutes after 5 failures, caps POST bodies at 4 KB,
+and sets `X-Frame-Options: DENY`, a strict CSP, nosniff, no-referrer and no-store. Passwords under
+16 characters log a startup warning. Access is the second layer, not a replacement. If the custom-domain
+step is not possible on the current Render plan, keep the long random `DASHBOARD_PASSWORD` and rotate it
+after sharing the URL with anyone.
 
 ---
 
