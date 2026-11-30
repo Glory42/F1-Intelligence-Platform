@@ -28,7 +28,7 @@ jobs:
         continue-on-error: true
       - run: ruff check src tests scripts
       - run: mypy
-      - run: pytest -v
+      - run: pytest -v --cov=src --cov-report=term --cov-fail-under=80
 
   api:
     runs-on: ubuntu-latest
@@ -50,6 +50,7 @@ jobs:
       - run: bunx wrangler deploy --dry-run --outdir /tmp/wrangler-dry-run
       # Local Postgres + Neon HTTP proxy (docker-compose.test.yml): CI never spends Neon Free CU-hours.
       - run: bun run test:db:up
+      - run: bun run test:coverage
       - run: bun run test
       - run: bun run typecheck
       - run: bun run lint
@@ -68,7 +69,7 @@ jobs:
       - run: bun audit --audit-level=high
         continue-on-error: true
       - run: bun run build
-      - run: bun run test
+      - run: bun run test:coverage
       - run: bun run typecheck
       - run: bun run lint
 

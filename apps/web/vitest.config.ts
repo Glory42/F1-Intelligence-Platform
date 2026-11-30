@@ -9,6 +9,18 @@ export default defineConfig({
     include: ['tests/unit/**/*.test.{ts,tsx}'],
     environment: 'node',
     setupFiles: ['./tests/support/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov'],
+      include: ['src/**/*.{ts,tsx,astro}'],
+      exclude: ['src/types/**', 'src/env.d.ts'],
+      thresholds: {
+        lines: 70,
+        statements: 70,
+        functions: 65,
+        branches: 55,
+      },
+    },
   },
   resolve: {
     alias: {

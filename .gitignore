@@ -53,6 +53,10 @@ data-engine/cache/
 .DS_Store
 Thumbs.db
 
+# Coverage
+coverage/
+.coverage
+
 # Logs
 *.log
 logs/
