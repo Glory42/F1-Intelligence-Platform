@@ -8,6 +8,9 @@ on:
 env:
   BUN_VERSION: "1.4.4"
 
+permissions:
+  contents: read
+
 jobs:
   data-engine:
     runs-on: ubuntu-latest
@@ -15,11 +18,14 @@ jobs:
       run:
         working-directory: data-engine
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
+      - run: pip install pip-audit
+      - run: pip-audit -r requirements.txt
+        continue-on-error: true
       - run: pytest -v
 
   api:
@@ -28,11 +34,13 @@ jobs:
       run:
         working-directory: apps/api
     steps:
-      - uses: actions/checkout@v5
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install
+      - run: bun audit --audit-level=high
+        continue-on-error: true
       # A schema edit without its generated migration must not reach master.
       - run: bun run db:generate
       - run: git diff --exit-code -- drizzle/migrations
@@ -50,11 +58,13 @@ jobs:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v5
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install
+      - run: bun audit --audit-level=high
+        continue-on-error: true
       - run: bun run build
       - run: bun run test
       - run: bun run typecheck
@@ -63,8 +73,8 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install
@@ -82,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       # Codex reads .agents/skills, Claude Code/opencode read .claude/skills. They are copies, not
       # symlinks, so Windows checkouts keep both trees: this catches the copies drifting apart.
       - run: diff -r .claude/skills .agents/skills
