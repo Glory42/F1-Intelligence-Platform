@@ -20,7 +20,6 @@ f1-intelligence/
 ├── .husky/pre-commit      # Runs lint-staged
 ├── docker-compose.test.yml# Local Postgres 16 + Neon HTTP proxy (:4445) for apps/api integration tests
 ├── docker-compose.dev.yml # Local Postgres 17 (:5435) + Neon HTTP proxy (:4446) for day-to-day dev, filled by data-engine/scripts/dev_snapshot.py
-├── .github/dependabot.yml # Weekly grouped Bun/pip/Actions/docker-compose updates
 ├── .github/workflows/test.yml # CI: pytest (Python 3.12), api (migration diff + dry-run deploy + test/typecheck/lint), web (build/test/typecheck/lint), e2e (typecheck + Playwright); audits report without blocking
 ├── .github/workflows/codeql.yml # CodeQL for javascript-typescript + python on PRs, master and weekly
 ├── .github/workflows/f1db-import.yml # Weekly (Wed 06:00 UTC) + manual F1DB import; skips without a DATABASE_URL secret

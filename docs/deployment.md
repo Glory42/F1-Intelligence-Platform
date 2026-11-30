@@ -106,7 +106,8 @@ Configured in `apps/api/src/main.ts`. Only `GET` and `OPTIONS` methods are allow
 
 ### Supply chain
 
-- Dependabot opens grouped weekly Bun, pip, Actions and docker-compose updates (`.github/dependabot.yml`).
+- Dependency updates are manual by project choice: Dependabot is intentionally disabled, including
+  security-update PRs. CodeQL and the audit steps still report known issues.
 - CodeQL runs on PRs, master and weekly for JavaScript/TypeScript and Python.
 - CI pins Actions to commit SHAs and every workflow defaults to `contents: read`; CodeQL alone gets
   `security-events: write`.
