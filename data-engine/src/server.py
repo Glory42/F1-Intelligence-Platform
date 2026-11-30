@@ -21,6 +21,23 @@ DASHBOARD_USER = os.environ.get("DASHBOARD_USER", "admin")
 DASHBOARD_PASSWORD = os.environ.get("DASHBOARD_PASSWORD")
 SESSION_COOKIE = "de_session"
 SESSION_TTL_SECONDS = 7 * 24 * 60 * 60
+MAX_LOGIN_BODY_BYTES = 4 * 1024
+LOGIN_MAX_ATTEMPTS = 5
+LOGIN_LOCKOUT_SECONDS = 5 * 60
+
+if DASHBOARD_PASSWORD is not None and len(DASHBOARD_PASSWORD) < 16:
+    print("[server] WARNING: DASHBOARD_PASSWORD is shorter than 16 characters")
+
+_login_failures: dict[str, list[float]] = {}
+
+
+def login_locked(failures: list[float], now: float) -> bool:
+    recent = [at for at in failures if now - at < LOGIN_LOCKOUT_SECONDS]
+    return len(recent) >= LOGIN_MAX_ATTEMPTS
+
+
+def record_failure(failures: list[float], now: float) -> list[float]:
+    return [at for at in failures if now - at < LOGIN_LOCKOUT_SECONDS] + [now]
 
 
 def _session_key() -> bytes:
@@ -69,6 +86,10 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
         self.send_header("Content-type", "text/html")
         self.end_headers()
 
+    def _client_ip(self) -> str:
+        forwarded = self.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        return forwarded or self.client_address[0]
+
     def _authed(self) -> bool:
         if not DASHBOARD_PASSWORD:
             return False
@@ -79,10 +100,24 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
         morsel = jar.get(SESSION_COOKIE)
         return bool(morsel and _session_valid(morsel.value))
 
+    def _security_headers(self, *, html: bool = False):
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cache-Control", "no-store")
+        if html:
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; "
+                "font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src data:; "
+                "form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+            )
+
     def _send_html(self, body: str, status: int = 200):
         encoded = body.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-type", "text/html; charset=utf-8")
+        self._security_headers(html=True)
         self.send_header("Content-Length", str(len(encoded)))
         self.end_headers()
         self.wfile.write(encoded)
@@ -91,7 +126,7 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
         encoded = json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-type", "application/json; charset=utf-8")
-        self.send_header("Cache-Control", "no-store")
+        self._security_headers()
         self.send_header("Content-Length", str(len(encoded)))
         self.end_headers()
         self.wfile.write(encoded)
@@ -99,6 +134,7 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
     def _redirect(self, location: str, set_cookie: str | None = None):
         self.send_response(303)
         self.send_header("Location", location)
+        self._security_headers()
         if set_cookie:
             self.send_header("Set-Cookie", set_cookie)
         self.end_headers()
@@ -137,11 +173,25 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path != "/login" or not DASHBOARD_PASSWORD:
-            self.send_response(404)
-            self.end_headers()
+            self._send_json({"error": "not found"}, 404)
             return
 
-        length = int(self.headers.get("Content-Length") or 0)
+        ip = self._client_ip()
+        now = time.time()
+        if login_locked(_login_failures.get(ip, []), now):
+            self.close_connection = True
+            self._send_json({"error": "too many login attempts"}, 429)
+            return
+
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = 0
+        if length < 0 or length > MAX_LOGIN_BODY_BYTES:
+            self.close_connection = True
+            self._send_json({"error": "request too large"}, 413)
+            return
+
         form = parse_qs(self.rfile.read(length).decode("utf-8"))
         user = form.get("username", [""])[0]
         password = form.get("password", [""])[0]
@@ -153,9 +203,11 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
             ok = False
 
         if not ok:
+            _login_failures[ip] = record_failure(_login_failures.get(ip, []), now)
             self._redirect("/login?error=1")
             return
 
+        _login_failures.pop(ip, None)
         flags = f"Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_TTL_SECONDS}"
         if self.headers.get("X-Forwarded-Proto", "http") == "https":
             flags += "; Secure"

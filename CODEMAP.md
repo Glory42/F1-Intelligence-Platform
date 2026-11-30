@@ -789,7 +789,7 @@ data-engine/
 │   │                              # short reads only, never a connection held while jobs run; retries only NOT_READY errors;
 │   │                              # bumps the API cache version after writes; failing race events retried every 2 h;
 │   │                              # Neon budget watchdog pauses optional steps when over/on pace for the quota
-│   ├── server.py                  # HTTP server: login-gated live dashboard + HEAD liveness and /healthz for UptimeRobot;
+│   ├── server.py                  # HTTP server: login-gated dashboard (rate limit, 4 KB body cap, security headers) + HEAD liveness and /healthz;
 │   │                              # worker loop polls ~20 min in-window, ~6 h otherwise; closes the DB pool after each cycle
 │   ├── health.py                  # health_state(): 200 while the last successful cycle is fresh, 503 once it is stale
 │   ├── dashboard.py               # Renders the /login and status-dashboard HTML (styled to match apps/web)
@@ -930,6 +930,7 @@ data-engine/
 │   │                                #   2 h race-event retry, Neon budget watchdog (logs only)
 │   ├── test_neon_usage.py          # month-end projection, over budget on actual usage only
 │   ├── test_server_health.py       # /healthz freshness: ok, stale, starting, unknown
+│   ├── test_server_auth.py         # login lockout after five failures, old attempts pruned
 │   ├── test_logging_alerts.py      # optional webhook: dedupe per job/race, outage swallowed
 │   ├── test_ingest_runner.py       # run_ingest_job + run_qualifying_ingest_job (fake_db + monkeypatched readers); run_openf1_job end to end with fake_openf1 (session lookup, key cache, guards)
 │   ├── test_ingest_fp2.py          # FP2 vs FP1 choice, long_run_rows() (runs split at pit visits, best median per compound)
