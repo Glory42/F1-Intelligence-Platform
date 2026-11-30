@@ -27,6 +27,14 @@ describe('securityHeaders', () => {
   it('lets the client-fetch islands reach the API', () => {
     expect(headers['Content-Security-Policy']).toMatch(new RegExp(`connect-src [^;]*${API}`));
   });
+
+  it('allows media and headshots only from known hosts', () => {
+    const csp = headers['Content-Security-Policy'];
+    expect(csp).toContain('img-src \'self\' data: https://*.formula1.com https://f1.bucket.gorkemkaryol.dev');
+    expect(csp).toContain('media-src \'self\' https://*.formula1.com');
+    expect(csp).not.toMatch(/img-src[^;]* https:(?: |;|$)/);
+    expect(csp).not.toMatch(/media-src[^;]* https:(?: |;|$)/);
+  });
 });
 
 describe('withSecurityHeaders', () => {

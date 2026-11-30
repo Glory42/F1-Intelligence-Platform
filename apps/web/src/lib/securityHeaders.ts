@@ -9,8 +9,9 @@ export function securityHeaders(apiOrigin: string): SecurityHeaders {
     "script-src 'self' 'unsafe-inline' data: https://static.cloudflareinsights.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: https:",
-    "media-src 'self' https:",
+    // Headshots/circuit photos and team radio come from known hosts; no arbitrary https origin.
+    "img-src 'self' data: https://*.formula1.com https://f1.bucket.gorkemkaryol.dev",
+    "media-src 'self' https://*.formula1.com",
     `connect-src 'self' ${apiOrigin} https://cloudflareinsights.com`,
     "frame-src 'none'",
     "frame-ancestors 'none'",
