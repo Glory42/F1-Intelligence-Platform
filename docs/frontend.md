@@ -132,7 +132,9 @@ second unrelated feature needs it.
 - **Compare layout**: `CompareLayout.tsx`: head-to-head stats on the left, a sticky panel on the right with
   the two pickers, season/career controls and both entity cards (A/B badges match the stat columns, so
   team-mates with the same colour stay tellable apart). Stacks panel-first below `lg`.
-- **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL, default current season.
+- **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. Without it, pages use
+  `activeSeasonYear()` (`lib/activeSeason.ts`): the current year once it has a completed race, otherwise the
+  latest completed season. January therefore keeps showing the previous finale instead of an empty calendar.
   Tabbed pages pass `hrefFor` built with `seasonTabHref`, so switching season keeps the open tab and the default
   tab keeps the plain URL.
 - **Retired URLs**: `/prediction/recap[/year]` 301s to the Predictions Scorecard tab; `/compare`, `/drivers/compare`,

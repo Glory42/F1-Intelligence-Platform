@@ -180,7 +180,7 @@ apps/api/
 │       │   ├── history.controller.ts  # Also serves /api/drivers/:id/history + /api/teams/:id/history; validates date=MM-DD
 │       │   └── history.module.ts      # GET /records, /milestones, /lineages, /on-this-day
 │       ├── seasons/
-│       │   └── seasons.ts         # One file: GET /, season list. Too small for a service/controller/module split
+│       │   └── seasons.ts         # One file: GET /, season list with raceCount + completedCount. Too small for a service/controller/module split
 │       ├── search/
 │       │   └── search.ts          # One file: GET /, global search query (unique drivers, teams, circuits)
 │       └── quality/
@@ -229,7 +229,7 @@ apps/api/
 │   │   ├── teams/teams.test.ts     # list/standings/detail
 │   │   ├── teams/pit-stops.test.ts # crews ranked by median stationary time, stops without one ignored
 │   │   ├── teams/team-pit-stops.test.ts # one team's timed GP stops, in round and lap order
-│   │   ├── seasons/seasons.test.ts # race-count aggregation
+│   │   ├── seasons/seasons.test.ts # race and completed counts
 │   │   ├── search/search.test.ts   # cross-season dedup
 │   │   ├── predictions/predictions.test.ts # upcoming/by-id/history/standings/accuracy/model-info, pre-quali upcoming + preQualiProbability
 │   │   ├── predictions/title-odds.test.ts  # latest-round odds ranked + history, expected-points tiebreak, finish counts
@@ -612,7 +612,7 @@ apps/web/
 │   │   ├── components/
 │   │   │   ├── layout/navLinks.test.ts       # pure: sidebar groups, utilities, active-destination matching
 │   │   │   └── data/                         # chartScale, labelLayout, chartText
-│   │   ├── lib/                              # pure, `node` env: pageTabs / sidebarState / legacyRedirects / canonicalHost / pageCache / apiCache / pageQuery / securityHeaders / sitemap / icalendar / localTime (jsdom) / shareImage / utils
+│   │   ├── lib/                              # pure, `node` env: pageTabs / activeSeason / sidebarState / legacyRedirects / canonicalHost / pageCache / apiCache / pageQuery / securityHeaders / sitemap / icalendar / localTime (jsdom) / shareImage / utils
 │   │   │   └── f1/                           # predictionMath (all exports), predictionTerms, championshipMath, teamColors, teamLogos, tyres
 │   │   ├── features/races/ · features/telemetry/  # calendar, raceCalendarFeed, raceView + raceEventTabs, gridPenalties, weatherSpells, raceEventDisplay, tyreDegradation, pitBattles · telemetryCompare, trackMap
 │   │   ├── features/predictions/
@@ -686,6 +686,7 @@ apps/web/
 | `features/history/f1dbCountries.ts` | `f1dbCountryFlag()` / `f1dbCountryName()`: F1DB kebab-case country ids → flag emoji (via ISO 3166 codes) and display name; used by the history leaderboards, record tiles and chases. |
 | `lib/f1/championshipMath.ts` | Title contention (who is mathematically out given remaining GPs + sprints and the era's points) and title-odds formatting. |
 | `components/data/chartScale.ts` / `labelLayout.ts` | Scale + tick + label-spreading primitives behind the plain-SVG `LineChart` and `StintChart` (no chart library). |
+| `lib/activeSeason.ts` | `activeSeasonYear(seasons, now)`: current year when it has a completed race, else the latest completed season. Keeps the home/standings/calendar pages on last season during the off-season. |
 | `lib/pageTabs.ts` | `resolveTab(url, tabs)` picks the open `?tab=` (first tab when absent/unknown); `tabHref()` builds a tab link that keeps `year` etc. and drops `tab` for the default. Pages fetch only the open tab's data. |
 | `lib/sidebarState.ts` | Writes the `sidebar` cookie: a cookie (not localStorage) so `BaseLayout`'s head script applies the width before first paint, while the server renders one cookie-free copy for the edge cache. |
 | `lib/utils.ts` | `cn()`: combines `clsx` and `tailwind-merge` for conditional class names. `unwrapSettled(result, fallback)`: one-line `PromiseSettledResult` unwrap, used wherever a page fans out `Promise.allSettled()` calls. Plus `format*` display helpers. |

@@ -11,6 +11,7 @@ import TitleFight from '@/features/standings/components/TitleFight.astro';
 import RacecraftTable from '@/features/standings/components/RacecraftTable.astro';
 import { resolveTab, seasonTabHref } from '@/lib/pageTabs';
 import { missingPageStatus } from '@/lib/renderHealth';
+import { activeSeasonYear } from '@/lib/activeSeason';
 
 const TABS = [
   { id: 'standings', label: 'Standings' },
@@ -18,18 +19,20 @@ const TABS = [
   { id: 'racecraft', label: 'Racecraft' },
 ] as const;
 
-const year = Number(Astro.url.searchParams.get('year') ?? new Date().getFullYear());
+const requestedYear = Astro.url.searchParams.get('year');
 const tab = resolveTab(Astro.url, TABS);
 
 let seasons: SeasonSummary[] = [];
+try { seasons = await api.getSeasons(); } catch {}
+const year = requestedYear ? Number(requestedYear) : activeSeasonYear(seasons);
+
 let standings: DriverStanding[] = [];
 let titleOdds: TitleOddsResponse | null = null;
 let races: Race[] = [];
 let racecraft: RacecraftRow[] = [];
 let error: string | null = null;
 try {
-  [seasons, standings, titleOdds, races, racecraft] = await Promise.all([
-    api.getSeasons(),
+  [standings, titleOdds, races, racecraft] = await Promise.all([
     tab === 'racecraft' ? [] : api.getDriverStandings(year),
     tab === 'title-fight' ? api.getTitleOdds(year).catch(() => null) : null,
     tab === 'title-fight' ? api.getRaces(year).catch(() => []) : [],

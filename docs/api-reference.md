@@ -78,13 +78,13 @@ Dev only: 404 in production.
 
 ### `GET /api/seasons`
 
-Returns every season, newest first, with its number of races.
+Returns every season, newest first, with its number of races and completed races.
 
 ```json
 {
   "data": [
-    { "year": 2026, "raceCount": 24 },
-    { "year": 1980, "raceCount": 14 }
+    { "year": 2026, "raceCount": 24, "completedCount": 22 },
+    { "year": 1980, "raceCount": 14, "completedCount": 14 }
   ]
 }
 ```

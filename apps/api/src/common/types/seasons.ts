@@ -1,1 +1,1 @@
-export type SeasonSummary = { year: number; raceCount: number };
+export type SeasonSummary = { year: number; raceCount: number; completedCount: number };
