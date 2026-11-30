@@ -206,6 +206,9 @@ smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own 
 - `mobile.spec.ts` loads the main pages at 375 px and fails if any of them scrolls sideways. It also
   checks that wide charts keep their labels legible in their own scroller and that the scorecard's
   season column stays put.
+- `tests/visual/visual.spec.ts` takes full-page Chromium screenshots of home, race, driver,
+  prediction and circuit pages at desktop and 375 px. Countdowns and local times are masked.
+  Update baselines with `--project=chromium --update-snapshots`; WebKit/Firefox skip the pixel diff.
 - `reuseExistingServer` is on outside CI, so a developer's own `astro dev` on `:4321` would be
   silently reused: against real data. Set `E2E_WEB_PORT` / `E2E_API_PORT` (e.g. `4329` / `4319`)
   to run against fresh fixture-backed servers while your dev servers are up.

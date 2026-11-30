@@ -715,6 +715,8 @@ apps/e2e/
 │   ├── data.ts                    # Fixture objects typed against the API's response types (type-checked in CI)
 │   └── server.ts                  # Bun.serve(): serves { data, error: null } + CORS headers for the routes under test
 ├── tests/
+│   ├── visual/
+│   │   └── visual.spec.ts          # Chromium full-page snapshots: home/race/driver/prediction/circuit, desktop + 375 px
 │   └── smoke/
 │       ├── branding.spec.ts        # /: dashboard title carries the brand exactly once
 │       ├── sidebar.spec.ts         # Season/Explore groups, active destination, collapse persists across reloads
