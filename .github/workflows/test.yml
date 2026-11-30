@@ -26,6 +26,8 @@ jobs:
       - run: pip install pip-audit
       - run: pip-audit -r requirements.txt
         continue-on-error: true
+      - run: ruff check src tests scripts
+      - run: mypy
       - run: pytest -v
 
   api:

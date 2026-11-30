@@ -1,3 +1,28 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts set sys.path before importing the package, and use small named lambdas for CLI defaults.
+"scripts/*.py" = ["E402", "E731"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+# Start with the modules that are already clean; widen this list as the pandas/psycopg2-heavy
+# modules are typed. follow_imports=skip keeps the gate fast and avoids third-party stub noise.
+follow_imports = "skip"
+files = [
+  "src/health.py",
+  "src/utils/logging_utils.py",
+  "src/enrichment_coverage.py",
+  "src/session_kind.py",
+  "src/utils/math_utils.py",
+]

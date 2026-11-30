@@ -6,8 +6,9 @@ import sys
 import traceback
 
 sys.path.insert(0, ".")
-import src.config  # noqa: triggers FastF1 cache setup
 
+# Side effect: configures the FastF1 cache and loads .env.
+import src.config  # noqa: F401
 from src.db.client import get_conn
 from src.jobs.sync_schedule import run as sync_schedule
 from src.jobs.sync_season import run as sync_season

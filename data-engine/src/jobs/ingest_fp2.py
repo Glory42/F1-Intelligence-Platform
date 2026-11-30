@@ -33,7 +33,7 @@ def long_run_rows(laps: list[PracticeLap], drivers: SeasonDrivers, race_id: int,
     laps_by_run: dict[tuple[int, int], list[tuple[int, int, str]]] = {}
     session_best: dict[int, int] = {}
     runs: dict[int, int] = {}
-    for lap in sorted(laps, key=lambda l: (l.driver_number, l.lap_number)):
+    for lap in sorted(laps, key=lambda lap: (lap.driver_number, lap.lap_number)):
         number = lap.driver_number
         # A run ends at every pit visit, tyres changed or not, as FastF1 numbered its stints.
         runs[number] = runs.get(number, 0) + (1 if lap.is_pit_out_lap or number not in runs else 0)

@@ -8,8 +8,9 @@ import argparse
 import sys
 
 sys.path.insert(0, ".")
-import src.config as _config  # triggers FastF1 cache + env setup
 
+# Side effect: configures the FastF1 cache and loads .env.
+import src.config  # noqa: F401
 from src.db.client import get_conn
 from src.session_kind import ResultsIngest, is_sprint_weekend, results_ingest_for
 from src.weekend_pipeline import RaceRunContext, prediction_steps
