@@ -175,7 +175,9 @@ Vitest, config in `vitest.config.ts` (include `tests/unit/**/*.test.{ts,tsx}`, `
 
 ## Web e2e (`apps/e2e/`)
 
-Playwright, its own `package.json` and `playwright.config.ts` (see
+Playwright runs Chromium and WebKit across the full smoke suite, Firefox across the cross-page
+smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own `package.json` and
+`playwright.config.ts` (see
 `docs/adr/0001-apps-layout-scoped-to-js-bun.md` for why it isn't nested under `apps/web/`).
 
 - `webServer` starts two processes: the **fixture API server** (`fixtures/server.ts`, `Bun.serve`
