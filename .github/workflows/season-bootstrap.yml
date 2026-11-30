@@ -29,11 +29,11 @@ jobs:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       INPUT_YEAR: ${{ inputs.year }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Skip without a DATABASE_URL secret
         id: secret
         run: echo "present=$([ -n "$DATABASE_URL" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: steps.secret.outputs.present == 'true'
         with:
           python-version: "3.12"

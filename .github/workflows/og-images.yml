@@ -39,7 +39,7 @@ jobs:
       OG_FORCE: ${{ inputs.force }}
     steps:
       # Checkout first: the run defaults point into apps/og, which only exists after it.
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Skip until the bucket and token are set up
         id: setup
         run: echo "ready=$([ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$OG_PUBLIC_URL" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
