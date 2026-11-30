@@ -16,6 +16,14 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    // Firefox gets the cross-page smoke set; WebKit also covers a phone viewport below.
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+      testMatch: /(home-hub|race-detail|race-calendar|prediction|global-search|security)\.spec\.ts/,
+    },
+    { name: 'webkit-mobile', use: { ...devices['iPhone 13'] }, testMatch: /mobile\.spec\.ts/ },
   ],
   webServer: [
     {

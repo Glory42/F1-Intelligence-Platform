@@ -73,7 +73,7 @@ jobs:
         working-directory: apps/e2e
       - run: bun run typecheck
         working-directory: apps/e2e
-      - run: bunx playwright install --with-deps chromium
+      - run: bunx playwright install --with-deps chromium webkit firefox
         working-directory: apps/e2e
       - run: bun run test
         working-directory: apps/e2e
