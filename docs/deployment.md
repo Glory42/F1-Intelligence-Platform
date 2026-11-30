@@ -100,6 +100,9 @@ Configured in `apps/api/src/main.ts`. Only `GET` and `OPTIONS` methods are allow
   copies in step.
 - **API** (`apps/api/src/main.ts`): `X-Request-Id`, `nosniff`, `Referrer-Policy`, HSTS and
   `X-Robots-Tag: noindex` on every response, including errors and cache hits.
+- **CSP image/media sources** are host-specific: headshots and circuit photos from
+  `*.formula1.com` / the circuit bucket, team radio from `*.formula1.com`. A new image or audio
+  host must be added to both `securityHeaders.ts` and `public/_headers`.
 
 ### Cache keys
 
