@@ -46,6 +46,8 @@ jobs:
       # A schema edit without its generated migration must not reach master.
       - run: bun run db:generate
       - run: git diff --exit-code -- drizzle/migrations
+      - run: bun run openapi:generate
+      - run: git diff --exit-code -- openapi.json
       # tsc does not prove the Worker bundles; the dry run does.
       - run: bunx wrangler deploy --dry-run --outdir /tmp/wrangler-dry-run
       # Local Postgres + Neon HTTP proxy (docker-compose.test.yml): CI never spends Neon Free CU-hours.

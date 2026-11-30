@@ -11,6 +11,7 @@
     "test": "bun test --timeout 30000",
     "test:unit": "bun test tests/unit",
     "test:coverage": "bun test tests/unit --coverage --coverage-reporter=lcov --coverage-dir=coverage && bun run scripts/check-coverage.ts",
+    "openapi:generate": "bun run scripts/generate-openapi.ts",
     "test:integration": "bun test tests/integration --timeout 30000",
     "test:db:up": "docker compose -f ../../docker-compose.test.yml up -d --wait && NODE_ENV=test DATABASE_URL=postgres://f1:f1@localhost:4445/f1_test bun --env-file=.env.test run src/db/migrate.ts",
     "test:db:down": "docker compose -f ../../docker-compose.test.yml down",

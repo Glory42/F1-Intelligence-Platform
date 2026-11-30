@@ -9,7 +9,8 @@ order: 5
 The F1 Intelligence Platform's read-only API: Hono on Cloudflare Workers (`apps/api/`).
 
 **Base URL:** `https://f1-api.gorkemkaryol.dev`  
-**Local dev:** `http://localhost:8787`
+**Local dev:** `http://localhost:8787`  
+**Machine-readable contract:** [`apps/api/openapi.json`](../apps/api/openapi.json), generated from the Hono route table by `bun run openapi:generate`.
 
 All responses follow this envelope:
 

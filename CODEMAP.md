@@ -49,6 +49,7 @@ Must use `@neondatabase/serverless` (HTTP driver): no TCP in Workers.
 
 ```
 apps/api/
+├── openapi.json                  # Generated OpenAPI 3.1 contract: every mounted GET /api route, query schemas, envelope
 ├── src/
 │   ├── main.ts                    # Entry point: logger, CORS, nosniff, dev-only gate (/api/quality, /api/health/db 404 in production), edgeCache() then snapshotStore() on /api/*, /robots.txt, /api/health (no DB), mounts every module
 │   ├── common/                    # Only what several modules share: module-only logic lives in that module's *.helpers.ts
@@ -194,6 +195,7 @@ apps/api/
 │       │                                #   sprint-v3 features JSONB (v2 score columns nullable), pre-quali forecasts
 │       └── meta/                        # Drizzle migration metadata (_journal.json, snapshots)
 ├── scripts/check-coverage.ts      # Parses coverage/lcov.info and fails when src/ line coverage is below 50%
+├── scripts/generate-openapi.ts    # Builds openapi.json from the live Hono route table
 ├── tests/
 │   ├── unit/                      # bun test: mirrors src/, one *.test.ts per file
 │   │   ├── modules/
