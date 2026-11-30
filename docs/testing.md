@@ -48,8 +48,11 @@ CI also runs `drizzle-kit generate` and fails on an uncommitted migration diff, 
 ## Data engine (`data-engine/tests/`)
 
 pytest, config in `pyproject.toml` (`pythonpath = ["."]`, `testpaths = ["tests"]`). Dev deps:
-`requirements-dev.txt` (= `requirements.txt` + `pytest`). CI and the weekly F1DB import both run
-Python 3.12, matching `.python-version` and Render's pinned runtime.
+`requirements-dev.txt` (= `requirements.txt` + `pytest`, `ruff`, `mypy`). CI and the weekly F1DB
+import both run Python 3.12, matching `.python-version` and Render's pinned runtime.
+`ruff check src tests scripts` enforces the E/F baseline; `mypy` starts with an explicit allowlist
+of already-clean modules (see `[tool.mypy] files` in `pyproject.toml`) and widens as the
+pandas/psycopg2-heavy modules are typed.
 
 - **Pure functions are tested directly**: `math_utils.py` (`normalize_minmax`, `bayesian_win_rate`,
   `clamp`), `finishing_order.py`, the model weight invariants (`test_weights.py`: the committed

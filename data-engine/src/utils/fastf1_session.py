@@ -97,8 +97,8 @@ def stints(laps: list[dict]) -> list[Stint]:
         by_driver.setdefault(lap["Driver"], []).append(lap)
     out = []
     for code, driver_laps in by_driver.items():
-        ordered = sorted(driver_laps, key=lambda l: l["LapNumber"])
-        first_stint = next((_int_or_none(l.get("Stint")) for l in ordered if _present(l.get("Stint"))), None)
+        ordered = sorted(driver_laps, key=lambda lap: lap["LapNumber"])
+        first_stint = next((_int_or_none(lap.get("Stint")) for lap in ordered if _present(lap.get("Stint"))), None)
         if first_stint is None:
             continue
         found: dict[int, dict] = {}
@@ -132,7 +132,7 @@ def pit_stops(laps: list[dict]) -> list[PitStop]:
         by_driver.setdefault(lap["Driver"], []).append(lap)
     out = []
     for code, driver_laps in by_driver.items():
-        ordered = sorted(driver_laps, key=lambda l: l["LapNumber"])
+        ordered = sorted(driver_laps, key=lambda lap: lap["LapNumber"])
         for lap, out_lap in zip(ordered, ordered[1:]):
             pit_in, pit_out = lap.get("PitInTime"), out_lap.get("PitOutTime")
             if not _present(pit_in) or not _present(pit_out):

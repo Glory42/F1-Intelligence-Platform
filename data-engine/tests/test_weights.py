@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-import pytest
 
 from src.utils.gp_features_v4 import GP_V4_FEATURES
 from src.utils.gp_model_v4 import importance_percentages, load_committed

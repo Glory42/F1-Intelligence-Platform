@@ -2,7 +2,8 @@ import argparse
 import sys
 from datetime import date
 
-import src.config as _config  # triggers FastF1 cache setup
+# Side effect: configures the FastF1 cache and loads .env.
+import src.config  # noqa: F401
 from src import weekend_pipeline
 from src.db.client import get_conn
 from src.enrichment_coverage import step_name

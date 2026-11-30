@@ -1,4 +1,3 @@
-import pytest
 
 import src.jobs.compute_title_odds as compute_title_odds
 from tests.support.fake_db import FakeConnection

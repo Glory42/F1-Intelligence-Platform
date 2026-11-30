@@ -55,8 +55,8 @@ cd apps/web && bun run build && bun run typecheck && bun run lint && bun run tes
 cd apps/e2e && bun run test   # Playwright smoke tests against a fixture API
 ```
 
-**Python**: `cd data-engine && pytest`, and run any affected jobs locally against the local snapshot
-(never Neon). See [`docs/testing.md`](docs/testing.md).
+**Python**: `cd data-engine && ruff check src tests scripts && mypy && pytest`, and run any affected
+jobs locally against the local snapshot (never Neon). See [`docs/testing.md`](docs/testing.md).
 
 ## Code Style
 

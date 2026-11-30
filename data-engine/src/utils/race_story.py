@@ -18,7 +18,7 @@ def build_lap_traces(laps: list[dict]) -> dict[str, LapTrace]:
     leader_lap_ends = sorted(t for (_, position), t in time_at.items() if position == 1)
 
     traces: dict[str, LapTrace] = defaultdict(LapTrace)
-    for lap in sorted(laps, key=lambda l: (l["driver"], l["lap"])):
+    for lap in sorted(laps, key=lambda lap: (lap["driver"], lap["lap"])):
         trace = traces[lap["driver"]]
         trace.positions.append(lap["position"])
         # Laps the leader had completed by the time this car crossed the line, beyond its own.
