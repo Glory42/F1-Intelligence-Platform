@@ -20,6 +20,15 @@ test('the season menu opens on every page the client router swaps in', async ({ 
   await expect(page.getByRole('link', { name: '2024', exact: true })).toBeVisible();
 });
 
+test('an invalid year falls back to the active season', async ({ page }) => {
+  await page.goto('/drivers?year=abc');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('2026 Drivers');
+  await expect(seasonButton(page)).toHaveAccessibleName(/Season 2026/);
+
+  await page.goto('/prediction?tab=scorecard&year=9999');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('2026 Scorecard');
+});
+
 test('a click outside closes the season menu', async ({ page }) => {
   await page.goto('/drivers?year=2025');
   await seasonButton(page).click();

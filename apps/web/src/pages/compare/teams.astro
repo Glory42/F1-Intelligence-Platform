@@ -6,20 +6,19 @@ import PageHeader from '@/components/page/PageHeader.astro';
 import PageTabs from '@/components/page/PageTabs.astro';
 import { COMPARE_TABS } from '@/features/compare/compareTabs';
 import type { Team, SeasonSummary } from '@/types';
-
-const year = Number(Astro.url.searchParams.get('year') ?? new Date().getFullYear());
+import { seasonYearFrom } from '@/lib/activeSeason';
 
 let seasons: SeasonSummary[] = [];
+try { seasons = await api.getSeasons(); } catch {}
+const year = seasonYearFrom(Astro.url, seasons);
 let initialTeams: Team[] = [];
 let allTeams: Team[] = [];
 let error: string | null = null;
 try {
-  const [seasonsData, teamsData, searchData] = await Promise.all([
-    api.getSeasons(),
+  const [teamsData, searchData] = await Promise.all([
     api.getTeams(year),
     api.getGlobalSearch()
   ]);
-  seasons = seasonsData;
   initialTeams = teamsData;
   allTeams = searchData.teams;
 } catch (e) {

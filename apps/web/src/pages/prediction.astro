@@ -12,19 +12,18 @@ import ModelRatingsTable from '@/features/predictions/components/ModelRatingsTab
 import Scorecard from '@/features/predictions/components/Scorecard.astro';
 import { resolveTab, seasonTabHref } from '@/lib/pageTabs';
 import { unwrapSettled } from '@/lib/utils';
-import { activeSeasonYear } from '@/lib/activeSeason';
+import { seasonYearFrom } from '@/lib/activeSeason';
 
 const TABS = [
   { id: 'upcoming', label: 'Upcoming' },
   { id: 'scorecard', label: 'Scorecard' },
 ] as const;
 
-const requestedYear = Astro.url.searchParams.get('year');
 const tab = resolveTab(Astro.url, TABS);
 
 let seasons: SeasonSummary[] = [];
 try { seasons = await api.getSeasons(); } catch {}
-const year = requestedYear ? Number(requestedYear) : activeSeasonYear(seasons);
+const year = seasonYearFrom(Astro.url, seasons);
 
 let upcoming: PredictionResponse | null = null;
 let upcomingSprint: SprintPredictionResponse | null = null;
