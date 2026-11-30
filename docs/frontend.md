@@ -135,6 +135,7 @@ second unrelated feature needs it.
 - **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. Without it, pages use
   `activeSeasonYear()` (`lib/activeSeason.ts`): the current year once it has a completed race, otherwise the
   latest completed season. January therefore keeps showing the previous finale instead of an empty calendar.
+  A malformed or out-of-range `?year=` falls back to the same resolver.
   Tabbed pages pass `hrefFor` built with `seasonTabHref`, so switching season keeps the open tab and the default
   tab keeps the plain URL.
 - **Retired URLs**: `/prediction/recap[/year]` 301s to the Predictions Scorecard tab; `/compare`, `/drivers/compare`,

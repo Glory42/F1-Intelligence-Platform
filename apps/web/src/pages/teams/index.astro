@@ -11,7 +11,7 @@ import ConstructorTitleOdds from '@/features/standings/components/ConstructorTit
 import PitCrewRankingTable from '@/features/teams/components/PitCrewRankingTable.astro';
 import { resolveTab, seasonTabHref } from '@/lib/pageTabs';
 import { missingPageStatus } from '@/lib/renderHealth';
-import { activeSeasonYear } from '@/lib/activeSeason';
+import { seasonYearFrom } from '@/lib/activeSeason';
 
 const TABS = [
   { id: 'standings', label: 'Standings' },
@@ -19,12 +19,11 @@ const TABS = [
   { id: 'pit-crews', label: 'Pit crews' },
 ] as const;
 
-const requestedYear = Astro.url.searchParams.get('year');
 const tab = resolveTab(Astro.url, TABS);
 
 let seasons: SeasonSummary[] = [];
 try { seasons = await api.getSeasons(); } catch {}
-const year = requestedYear ? Number(requestedYear) : activeSeasonYear(seasons);
+const year = seasonYearFrom(Astro.url, seasons);
 
 let standings: TeamStanding[] = [];
 let titleOdds: TitleOddsResponse | null = null;

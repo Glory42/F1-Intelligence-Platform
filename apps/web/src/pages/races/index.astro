@@ -10,9 +10,8 @@ import {
   calendarEntries, calendarQuery, calendarSummary, parseCalendarFilter, parseCalendarSort, type CalendarFilter,
 } from '@/features/races/calendar';
 import { missingPageStatus } from '@/lib/renderHealth';
-import { activeSeasonYear } from '@/lib/activeSeason';
+import { seasonYearFrom } from '@/lib/activeSeason';
 
-const requestedYear = Astro.url.searchParams.get('year');
 const filter = parseCalendarFilter(Astro.url.searchParams.get('filter'));
 const sort = parseCalendarSort(Astro.url.searchParams.get('sort'));
 
@@ -20,7 +19,7 @@ let races: Race[] = [];
 let seasons: SeasonSummary[] = [];
 let error: string | null = null;
 try { seasons = await api.getSeasons(); } catch {}
-const year = requestedYear ? Number(requestedYear) : activeSeasonYear(seasons);
+const year = seasonYearFrom(Astro.url, seasons);
 try {
   races = await api.getRaces(year);
 } catch (e) {
