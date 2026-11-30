@@ -11,7 +11,7 @@ import EmptyState from '@/components/page/EmptyState.astro';
 import CircuitWinnersTable from '@/features/circuits/components/CircuitWinnersTable.astro';
 import CircuitWinningFacts from '@/features/circuits/components/CircuitWinningFacts.astro';
 import DominanceCard from '@/features/circuits/components/DominanceCard.astro';
-import { getWeatherForecast, type ForecastDay } from '@/features/circuits/weather';
+import { getWeatherForecast, sessionLabelsForRace, type ForecastDay } from '@/features/circuits/weather';
 import PageTabs from '@/components/page/PageTabs.astro';
 import { resolveTab } from '@/lib/pageTabs';
 
@@ -41,6 +41,10 @@ const showForecast = racesResult.status === 'fulfilled' && isRaceWeekCircuit(rac
 const forecast: ForecastDay[] | null = showForecast && lat !== 0 && lng !== 0
   ? await getWeatherForecast(lat, lng).catch(() => null)
   : null;
+const upcomingRace = racesResult.status === 'fulfilled'
+  ? racesResult.value.find((r) => r.circuit.circuitKey === circuit.circuitKey && r.status !== 'completed')
+  : undefined;
+const forecastLabels = sessionLabelsForRace(upcomingRace);
 ---
 
 <BaseLayout title={`${circuit.name} - Circuit Details`}>
@@ -58,7 +62,7 @@ const forecast: ForecastDay[] | null = showForecast && lat !== 0 && lng !== 0
     <PageTabs tabs={TABS} active={tab} label="Circuit views" />
 
     {tab === 'overview' ? (
-      <CircuitOverview details={details} lat={lat} lng={lng} showForecast={showForecast} forecast={forecast} />
+      <CircuitOverview details={details} lat={lat} lng={lng} showForecast={showForecast} forecast={forecast} forecastLabels={forecastLabels} />
     ) : tab === 'winners' ? (
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div class="lg:col-span-2">

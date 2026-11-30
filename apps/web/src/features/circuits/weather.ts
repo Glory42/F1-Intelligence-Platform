@@ -1,3 +1,5 @@
+import type { Race } from '@/types';
+
 export interface ForecastDay {
   date: string;
   tempMax: number;
@@ -6,19 +8,22 @@ export interface ForecastDay {
   weatherCode: number;
 }
 
-// Only surfaces the upcoming Fri/Sat/Sun (FP, quali, race): skips any other days
-export async function getWeatherForecast(lat: number, lng: number): Promise<ForecastDay[]> {
+// Only surfaces the upcoming Fri/Sat/Sun (FP, quali, race): skips any other days and past days.
+export async function getWeatherForecast(lat: number, lng: number, now: Date = new Date()): Promise<ForecastDay[]> {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode&timezone=auto&forecast_days=16`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
   const data = await res.json();
 
+  const today = now.toISOString().slice(0, 10);
   const days: ForecastDay[] = [];
   for (let i = 0; i < data.daily.time.length; i++) {
-    const weekday = new Date(data.daily.time[i]).getDay();
+    const date = data.daily.time[i];
+    if (date < today) continue;
+    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
     if (weekday !== 5 && weekday !== 6 && weekday !== 0) continue;
     days.push({
-      date: data.daily.time[i],
+      date,
       tempMax: Math.round(data.daily.temperature_2m_max[i]),
       tempMin: Math.round(data.daily.temperature_2m_min[i]),
       rainProb: Math.round(data.daily.precipitation_probability_max[i] ?? 0),
@@ -27,4 +32,22 @@ export async function getWeatherForecast(lat: number, lng: number): Promise<Fore
     if (days.length === 3) break;
   }
   return days;
+}
+
+type RaceSessionDates = Pick<Race, 'sprintQualifyingDate' | 'sprintDate' | 'qualifyingDate' | 'raceDate'>;
+
+// The rows come back date-only; map the race's own sessions onto those dates.
+export function sessionLabelsForRace(race: RaceSessionDates | undefined): Record<string, string> {
+  const labels: Record<string, string> = {};
+  if (!race) return labels;
+  const add = (date: string | null | undefined, label: string) => {
+    if (!date) return;
+    const day = date.slice(0, 10);
+    labels[day] = labels[day] ? `${labels[day]} · ${label}` : label;
+  };
+  add(race.sprintQualifyingDate, 'SQ');
+  add(race.sprintDate, 'SPRINT');
+  add(race.qualifyingDate, 'QUALI');
+  add(race.raceDate, 'RACE');
+  return labels;
 }

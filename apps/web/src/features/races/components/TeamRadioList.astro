@@ -25,7 +25,7 @@ const { clips, driverMap } = Astro.props;
             <span class="size-2 rounded-full shrink-0" style={`background:${dotColor(driver)}`} />
             <span class="font-bold truncate">{driver?.code ?? '???'}</span>
           </div>
-          <button type="button" class="radio-play-btn shrink-0 text-[#a855f7] hover:text-[#c084fc] transition-colors" aria-label="Play clip">
+          <button type="button" class="radio-play-btn shrink-0 text-[#a855f7] hover:text-[#c084fc] transition-colors" aria-label={`Play ${driver?.code ?? 'driver'} clip`}>
             <Play size={14} className="radio-icon-play" />
             <Pause size={14} className="radio-icon-pause hidden" />
           </button>
@@ -33,6 +33,7 @@ const { clips, driverMap } = Astro.props;
             <div class="radio-progress-fill absolute inset-y-0 left-0 bg-[#a855f7]" style="width:0%" />
           </div>
           <span class="radio-time font-mono text-[9px] text-muted-foreground w-20 text-right shrink-0">0:00</span>
+          <span class="radio-error hidden font-mono text-[9px] text-destructive shrink-0">unavailable</span>
           <audio class="radio-audio hidden" preload="metadata">
             <source src={clip.recordingUrl} type="audio/mpeg" />
           </audio>
@@ -64,6 +65,13 @@ const { clips, driverMap } = Astro.props;
       const progress = clip.querySelector<HTMLElement>('.radio-progress')!;
       const fill = clip.querySelector<HTMLElement>('.radio-progress-fill')!;
       const timeLabel = clip.querySelector<HTMLElement>('.radio-time')!;
+      const errorLabel = clip.querySelector<HTMLElement>('.radio-error')!;
+
+      const fail = () => {
+        btn.disabled = true;
+        btn.classList.add('opacity-40');
+        errorLabel.classList.remove('hidden');
+      };
 
       const setPlayingState = (playing: boolean) => {
         iconPlay.classList.toggle('hidden', playing);
@@ -73,12 +81,13 @@ const { clips, driverMap } = Astro.props;
       btn.addEventListener('click', () => {
         if (audio.paused) {
           audios.forEach((other) => { if (other !== audio) other.pause(); });
-          audio.play();
+          audio.play().catch(fail);
         } else {
           audio.pause();
         }
       });
 
+      audio.addEventListener('error', fail);
       audio.addEventListener('play', () => setPlayingState(true));
       audio.addEventListener('pause', () => setPlayingState(false));
       audio.addEventListener('ended', () => setPlayingState(false));
