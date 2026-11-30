@@ -10,7 +10,7 @@ import EmptyState from '@/components/page/EmptyState.astro';
 import { getTeamColor } from '@/lib/f1/teamColors';
 import { getTeamLogo } from '@/lib/f1/teamLogos';
 import { TEAM_TABS, loadTeamPageData } from '@/features/teams/loadTeamPageData';
-import { missingPageStatus } from '@/lib/renderHealth';
+import { errorDetail, errorTitle, missingPageStatus } from '@/lib/renderHealth';
 
 const {
   tab, year, yearLinks, error, career, detail: data, headToHead, pitCrewRankings, teamPitStops, hasPitCrewData, teamHistory,
@@ -34,7 +34,8 @@ const team = data?.team;
 
     {error ? (
       <div class="border border-destructive/40 bg-destructive/10 p-8 text-center">
-        <p class="font-mono text-[10px] text-destructive tracking-widest uppercase">Team not found</p>
+        <p class="font-mono text-[10px] text-destructive tracking-widest uppercase">{errorTitle('Team not found')}</p>
+        <p class="mt-2 font-mono text-[9px] text-muted-foreground">{errorDetail('No team with that id.')}</p>
       </div>
     ) : data && team ? (
       <div class="space-y-8">

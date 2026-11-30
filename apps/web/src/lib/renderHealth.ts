@@ -27,3 +27,11 @@ export function missingPageStatus(found: boolean): number {
   if (found) return 200;
   return isRenderDegraded() ? 503 : 404;
 }
+
+export function errorTitle(fallback: string): string {
+  return isRenderDegraded() ? 'Temporarily unavailable' : fallback;
+}
+
+export function errorDetail(fallback: string): string {
+  return isRenderDegraded() ? 'The data service is unavailable. Try again in a moment.' : fallback;
+}

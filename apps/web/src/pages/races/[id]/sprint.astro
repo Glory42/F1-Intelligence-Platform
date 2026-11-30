@@ -13,7 +13,7 @@ import CircuitStatsGrid from '@/features/races/components/CircuitStatsGrid.astro
 import { loadRacePageData } from '@/features/races/loadRacePageData';
 import { Zap } from 'lucide-react';
 import { SPRINT_ACCENT } from '@/features/predictions/types';
-import { missingPageStatus } from '@/lib/renderHealth';
+import { errorDetail, errorTitle, missingPageStatus } from '@/lib/renderHealth';
 
 const {
   error, race, results, qualifying: sqGrid, laps, driverMap, events, eventTabs, raceYear, prediction, podium, confidence,
@@ -35,7 +35,8 @@ Astro.response.status = missingPageStatus(!error);
 
     {error ? (
       <div class="border border-destructive/40 bg-destructive/10 p-8 text-center">
-        <p class="font-mono text-[10px] text-destructive tracking-widest uppercase">Sprint data not found</p>
+        <p class="font-mono text-[10px] text-destructive tracking-widest uppercase">{errorTitle('Sprint data not found')}</p>
+        <p class="mt-2 font-mono text-[9px] text-muted-foreground">{errorDetail('No sprint data for that race.')}</p>
       </div>
     ) : race ? (
       <>

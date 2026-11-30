@@ -9,8 +9,8 @@ import CalendarSubscribe from '@/features/races/components/CalendarSubscribe.ast
 import {
   calendarEntries, calendarQuery, calendarSummary, parseCalendarFilter, parseCalendarSort, type CalendarFilter,
 } from '@/features/races/calendar';
-import { missingPageStatus } from '@/lib/renderHealth';
 import { seasonYearFrom } from '@/lib/activeSeason';
+import { errorDetail, errorTitle, missingPageStatus } from '@/lib/renderHealth';
 
 const filter = parseCalendarFilter(Astro.url.searchParams.get('filter'));
 const sort = parseCalendarSort(Astro.url.searchParams.get('sort'));
@@ -87,8 +87,8 @@ const yearExtraParams = calendarQuery(year, filter, sort).replace(`?year=${year}
     </div>
     {error ? (
       <div class="border border-destructive/40 bg-destructive/10 p-8 text-center">
-        <p class="font-mono text-[10px] text-destructive tracking-widest uppercase">Error loading races</p>
-        <p class="mt-2 font-mono text-[9px] text-muted-foreground">{error}</p>
+        <p class="font-mono text-[10px] text-destructive tracking-widest uppercase">{errorTitle("Couldn't load races")}</p>
+        <p class="mt-2 font-mono text-[9px] text-muted-foreground">{errorDetail('The data service did not answer. Try again in a moment.')}</p>
       </div>
     ) : races.length === 0 ? (
       <div class="border border-white/[0.06] p-10 text-center">

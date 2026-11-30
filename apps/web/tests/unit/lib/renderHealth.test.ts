@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { missingPageStatus, trackRenderHealth } from '@/lib/renderHealth';
+import { errorDetail, errorTitle, missingPageStatus, trackRenderHealth } from '@/lib/renderHealth';
 import { isTransientApiStatus, reportApiFailure } from '@/lib/apiFailure';
 
 describe('render health', () => {
@@ -37,6 +37,24 @@ describe('render health', () => {
 
   it('answers 200 when the record is there', async () => {
     expect(await trackRenderHealth(async () => missingPageStatus(true))).toBe(200);
+  });
+
+  it('uses friendly unavailable copy for a degraded render, not a fake 404', async () => {
+    const copy = await trackRenderHealth(async () => {
+      reportApiFailure();
+      return [errorTitle('Driver not found'), errorDetail('No driver with that id.')];
+    });
+
+    expect(copy).toEqual(['Temporarily unavailable', 'The data service is unavailable. Try again in a moment.']);
+  });
+
+  it('keeps the specific copy for a real missing record', async () => {
+    const copy = await trackRenderHealth(async () => [
+      errorTitle('Driver not found'),
+      errorDetail('No driver with that id.'),
+    ]);
+
+    expect(copy).toEqual(['Driver not found', 'No driver with that id.']);
   });
 
   it.each([
