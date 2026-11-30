@@ -101,6 +101,15 @@ Configured in `apps/api/src/main.ts`. Only `GET` and `OPTIONS` methods are allow
 - **API** (`apps/api/src/main.ts`): `X-Request-Id`, `nosniff`, `Referrer-Policy`, HSTS and
   `X-Robots-Tag: noindex` on every response, including errors and cache hits.
 
+### Supply chain
+
+- Dependabot opens grouped weekly Bun, pip, Actions and docker-compose updates (`.github/dependabot.yml`).
+- CodeQL runs on PRs, master and weekly for JavaScript/TypeScript and Python.
+- CI pins Actions to commit SHAs and every workflow defaults to `contents: read`; CodeQL alone gets
+  `security-events: write`.
+- `bun audit` and `pip-audit` report in CI but are non-blocking for now; the current transitive
+  advisories are listed in the job output and should be driven down before the checks are made blocking.
+
 ### Cache keys
 
 Neither cache keys on the raw URL, so padding a URL with extra params can't multiply Neon wakes or renders:

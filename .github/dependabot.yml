@@ -1,0 +1,62 @@
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      root:
+        patterns: ["*"]
+
+  - package-ecosystem: bun
+    directory: "/apps/api"
+    schedule:
+      interval: weekly
+    groups:
+      api:
+        patterns: ["*"]
+
+  - package-ecosystem: bun
+    directory: "/apps/web"
+    schedule:
+      interval: weekly
+    groups:
+      web:
+        patterns: ["*"]
+
+  - package-ecosystem: bun
+    directory: "/apps/e2e"
+    schedule:
+      interval: weekly
+    groups:
+      e2e:
+        patterns: ["*"]
+
+  - package-ecosystem: bun
+    directory: "/apps/og"
+    schedule:
+      interval: weekly
+    groups:
+      og:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: "/data-engine"
+    schedule:
+      interval: weekly
+    groups:
+      python:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker-compose
+    directory: "/"
+    schedule:
+      interval: weekly

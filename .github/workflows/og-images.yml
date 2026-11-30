@@ -17,6 +17,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 concurrency:
   group: og-images
   cancel-in-progress: false
@@ -36,11 +39,11 @@ jobs:
       OG_FORCE: ${{ inputs.force }}
     steps:
       # Checkout first: the run defaults point into apps/og, which only exists after it.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Skip until the bucket and token are set up
         id: setup
         run: echo "ready=$([ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$OG_PUBLIC_URL" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         if: steps.setup.outputs.ready == 'true'
       - if: steps.setup.outputs.ready == 'true'
         run: bun install --frozen-lockfile
