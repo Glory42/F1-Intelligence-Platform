@@ -10,16 +10,19 @@ import {
   calendarEntries, calendarQuery, calendarSummary, parseCalendarFilter, parseCalendarSort, type CalendarFilter,
 } from '@/features/races/calendar';
 import { missingPageStatus } from '@/lib/renderHealth';
+import { activeSeasonYear } from '@/lib/activeSeason';
 
-const year = Number(Astro.url.searchParams.get('year') ?? new Date().getFullYear());
+const requestedYear = Astro.url.searchParams.get('year');
 const filter = parseCalendarFilter(Astro.url.searchParams.get('filter'));
 const sort = parseCalendarSort(Astro.url.searchParams.get('sort'));
 
 let races: Race[] = [];
 let seasons: SeasonSummary[] = [];
 let error: string | null = null;
+try { seasons = await api.getSeasons(); } catch {}
+const year = requestedYear ? Number(requestedYear) : activeSeasonYear(seasons);
 try {
-  [races, seasons] = await Promise.all([api.getRaces(year), api.getSeasons()]);
+  races = await api.getRaces(year);
 } catch (e) {
   error = e instanceof Error ? e.message : 'Failed to load races';
 }

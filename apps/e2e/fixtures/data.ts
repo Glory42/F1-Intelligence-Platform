@@ -192,8 +192,9 @@ export const intelStandings: IntelStandingRow[] = [
 ];
 
 export const seasons: SeasonSummary[] = [
-  { year: 2025, raceCount: 16 },
-  { year: 2024, raceCount: 24 },
+  { year: 2026, raceCount: 24, completedCount: 19 },
+  { year: 2025, raceCount: 16, completedCount: 16 },
+  { year: 2024, raceCount: 24, completedCount: 24 },
 ];
 
 export const modelInfo: ModelInfo = { gpVersion: 'weighted-v4', sprintVersion: 'sprint-v3' };

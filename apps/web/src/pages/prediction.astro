@@ -12,14 +12,19 @@ import ModelRatingsTable from '@/features/predictions/components/ModelRatingsTab
 import Scorecard from '@/features/predictions/components/Scorecard.astro';
 import { resolveTab, seasonTabHref } from '@/lib/pageTabs';
 import { unwrapSettled } from '@/lib/utils';
+import { activeSeasonYear } from '@/lib/activeSeason';
 
 const TABS = [
   { id: 'upcoming', label: 'Upcoming' },
   { id: 'scorecard', label: 'Scorecard' },
 ] as const;
 
-const year = Number(Astro.url.searchParams.get('year') ?? new Date().getFullYear());
+const requestedYear = Astro.url.searchParams.get('year');
 const tab = resolveTab(Astro.url, TABS);
+
+let seasons: SeasonSummary[] = [];
+try { seasons = await api.getSeasons(); } catch {}
+const year = requestedYear ? Number(requestedYear) : activeSeasonYear(seasons);
 
 let upcoming: PredictionResponse | null = null;
 let upcomingSprint: SprintPredictionResponse | null = null;
@@ -27,7 +32,6 @@ let preQuali: PreQualiForecast | null = null;
 let standings: IntelStandingRow[] = [];
 let modelInfo: ModelInfo | null = null;
 let history: PredictionHistoryItem[] = [];
-let seasons: SeasonSummary[] = [];
 let seasonAccuracy: SeasonAccuracy[] = [];
 
 if (tab === 'upcoming') {
@@ -50,13 +54,11 @@ if (tab === 'upcoming') {
     try { upcomingSprint = await api.getSprintUpcoming(); } catch {}
   }
 } else {
-  const [historyResult, seasonsResult, accuracyResult] = await Promise.allSettled([
+  const [historyResult, accuracyResult] = await Promise.allSettled([
     api.getPredictionHistory(year),
-    api.getSeasons(),
     api.getPredictionAccuracy(),
   ]);
   history = unwrapSettled(historyResult, []);
-  seasons = unwrapSettled(seasonsResult, []);
   seasonAccuracy = unwrapSettled(accuracyResult, []);
 }
 

@@ -2,7 +2,8 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { CircuitsGrid } from '@/features/circuits/components/CircuitsGrid';
 import { api } from '@/lib/api';
-import type { Circuit, Race } from '@/types';
+import type { Circuit, Race, SeasonSummary } from '@/types';
+import { activeSeasonYear } from '@/lib/activeSeason';
 import PageHeader from '@/components/page/PageHeader.astro';
 import PageTabs from '@/components/page/PageTabs.astro';
 import EmptyState from '@/components/page/EmptyState.astro';
@@ -14,8 +15,10 @@ const TABS = [
   { id: 'all', label: 'All circuits' },
 ] as const;
 
-const year = new Date().getFullYear();
 const tab = resolveTab(Astro.url, TABS);
+let seasons: SeasonSummary[] = [];
+try { seasons = await api.getSeasons(); } catch {}
+const year = activeSeasonYear(seasons);
 
 let circuits: Circuit[] = [];
 let seasonRaces: Race[] = [];
