@@ -12,9 +12,10 @@ interface Props {
   lng: number;
   showForecast: boolean;
   forecast: ForecastDay[] | null;
+  forecastLabels?: Record<string, string>;
 }
 
-const { details, lat, lng, showForecast, forecast } = Astro.props;
+const { details, lat, lng, showForecast, forecast, forecastLabels = {} } = Astro.props;
 const { circuit, outlinePath, safetyCarStats } = details;
 const split = weatherSplit(details.weatherStats);
 ---
@@ -78,7 +79,7 @@ const split = weatherSplit(details.weatherStats);
 
     <!-- Live Weather Forecast Widget -->
     {showForecast && (
-      <WeatherForecast lat={lat} lng={lng} cityName={circuit.city} forecast={forecast} />
+      <WeatherForecast lat={lat} lng={lng} cityName={circuit.city} forecast={forecast} labels={forecastLabels} />
     )}
 
 

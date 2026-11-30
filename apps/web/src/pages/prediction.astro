@@ -47,9 +47,9 @@ if (tab === 'upcoming') {
   modelInfo = unwrapSettled(modelInfoResult, null);
 
   if (upcoming?.race.hasSprint) {
+    // Never substitute another weekend's sprint when this one has no prediction yet.
     try { upcomingSprint = await api.getSprintByRaceId(upcoming.race.id); } catch {}
-  }
-  if (!upcomingSprint) {
+  } else {
     try { upcomingSprint = await api.getSprintUpcoming(); } catch {}
   }
 } else {

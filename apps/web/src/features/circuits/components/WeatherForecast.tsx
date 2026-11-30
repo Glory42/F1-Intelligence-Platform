@@ -6,9 +6,10 @@ interface WeatherForecastProps {
   lng: number;
   cityName: string;
   forecast: ForecastDay[] | null;
+  labels?: Record<string, string>;
 }
 
-export function WeatherForecast({ lat, lng, cityName, forecast }: WeatherForecastProps) {
+export function WeatherForecast({ lat, lng, cityName, forecast, labels = {} }: WeatherForecastProps) {
   function getWeatherIcon(code: number) {
     if (code === 0) return <Sun size={14} className="text-yellow-400" />;
     if ([1, 2, 3].includes(code)) return <Cloud size={14} className="text-muted-foreground" />;
@@ -18,15 +19,11 @@ export function WeatherForecast({ lat, lng, cityName, forecast }: WeatherForecas
     return <Cloud size={14} className="text-muted-foreground" />;
   }
 
-  function formatDateLabel(dateStr: string, index: number) {
-    const date = new Date(dateStr);
-    const options: Intl.DateTimeFormatOptions = { weekday: 'short' };
-    const dayName = date.toLocaleDateString('en-US', options);
-
-    // Label as FP (Friday), QUALI (Saturday), RACE (Sunday) if index matches typical weekend
-    if (index === 0) return `${dayName} // FP`;
-    if (index === 1) return `${dayName} // QUALI`;
-    return `${dayName} // RACE`;
+  function formatDateLabel(dateStr: string) {
+    const date = new Date(`${dateStr}T00:00:00Z`);
+    const dayName = date.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+    const fallback = dayName === 'Fri' ? 'FP' : dayName === 'Sat' ? 'QUALI' : 'RACE';
+    return `${dayName} // ${labels[dateStr] ?? fallback}`;
   }
 
   if (lat === 0 && lng === 0) {
@@ -50,15 +47,15 @@ export function WeatherForecast({ lat, lng, cityName, forecast }: WeatherForecas
 
       {!forecast || forecast.length === 0 ? (
         <p className="text-[10px] text-muted-foreground">
-          Failed to fetch live weather data. Using historical weather model predictions.
+          No forecast available for this weekend.
         </p>
       ) : (
         <div className="space-y-3">
-          {forecast.map((day, idx) => (
+          {forecast.map((day) => (
             <div key={day.date} className="flex items-center justify-between p-2 bg-white/[0.01] border border-white/[0.04]">
               <div className="flex items-center gap-3">
                 <span className="font-mono text-[9px] tracking-wider text-muted-foreground">
-                  {formatDateLabel(day.date, idx)}
+                  {formatDateLabel(day.date)}
                 </span>
               </div>
               <div className="flex items-center gap-4">
