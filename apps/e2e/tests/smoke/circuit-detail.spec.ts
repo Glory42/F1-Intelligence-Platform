@@ -6,6 +6,13 @@ test('draws the circuit from real pole-lap telemetry when there is no track imag
   await expect(page.getByRole('img', { name: 'Autodromo Nazionale Monza layout from pole-lap telemetry' })).toBeVisible();
 });
 
+test('an unknown circuit answers 404 instead of redirecting', async ({ page }) => {
+  const res = await page.goto('/circuits/not-a-circuit');
+
+  expect(res?.status()).toBe(404);
+  await expect(page.getByText('Circuit not found')).toBeVisible();
+});
+
 test('the circuit page leads with an overview and keeps the rest in tabs', async ({ page }) => {
   await page.goto('/circuits/monza');
 

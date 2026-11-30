@@ -7,6 +7,7 @@ import PageTabs from '@/components/page/PageTabs.astro';
 import { COMPARE_TABS } from '@/features/compare/compareTabs';
 import type { Driver, SeasonSummary } from '@/types';
 import { seasonYearFrom } from '@/lib/activeSeason';
+import { errorDetail, errorTitle, missingPageStatus } from '@/lib/renderHealth';
 
 let seasons: SeasonSummary[] = [];
 try { seasons = await api.getSeasons(); } catch {}
@@ -24,6 +25,7 @@ try {
 } catch (e) {
   error = e instanceof Error ? e.message : 'Failed to initialize comparison';
 }
+Astro.response.status = missingPageStatus(!error);
 ---
 
 <BaseLayout title="Driver Head-to-Head Comparison">
@@ -35,8 +37,8 @@ try {
 
     {error ? (
       <div class="border border-destructive/40 bg-destructive/10 p-8 text-center">
-        <p class="font-mono text-[10px] text-destructive tracking-widest uppercase">Failed to initialize compare page</p>
-        <p class="mt-2 font-mono text-[9px] text-muted-foreground">{error}</p>
+        <p class="font-mono text-[10px] text-destructive tracking-widest uppercase">{errorTitle('Failed to initialize compare page')}</p>
+        <p class="mt-2 font-mono text-[9px] text-muted-foreground">{errorDetail('The data service did not answer. Try again in a moment.')}</p>
       </div>
     ) : (
       <div><DriverCompareTool allSeasons={seasons} initialDrivers={initialDrivers} allDrivers={allDrivers} client:load /></div>

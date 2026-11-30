@@ -14,6 +14,7 @@ import DominanceCard from '@/features/circuits/components/DominanceCard.astro';
 import { getWeatherForecast, sessionLabelsForRace, type ForecastDay } from '@/features/circuits/weather';
 import PageTabs from '@/components/page/PageTabs.astro';
 import { resolveTab } from '@/lib/pageTabs';
+import { errorDetail, errorTitle, missingPageStatus } from '@/lib/renderHealth';
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -31,56 +32,70 @@ const [detailsResult, racesResult, telemetryResult] = await Promise.allSettled([
   tab === 'overview' ? api.getRaces(new Date().getFullYear()) : Promise.resolve([]),
   tab === 'telemetry' ? api.getCircuitTelemetry(key) : Promise.resolve(null),
 ]);
-if (detailsResult.status === 'rejected') return Astro.redirect('/races');
+const details = detailsResult.status === 'fulfilled' ? detailsResult.value : null;
+if (!details) Astro.response.status = missingPageStatus(false);
 
-const details = detailsResult.value;
-const { circuit, history, fastestLap, dominance, qualifyingImpact } = details;
+const circuit = details?.circuit;
+const history = details?.history ?? [];
+const fastestLap = details?.fastestLap ?? null;
+const dominance = details?.dominance;
+const qualifyingImpact = details?.qualifyingImpact;
 const telemetry = telemetryResult.status === 'fulfilled' ? telemetryResult.value : null;
-const { lat, lng } = getCircuitCoordinates(circuit.circuitKey);
-const showForecast = racesResult.status === 'fulfilled' && isRaceWeekCircuit(racesResult.value, circuit.circuitKey);
+const { lat, lng } = circuit ? getCircuitCoordinates(circuit.circuitKey) : { lat: 0, lng: 0 };
+const showForecast = !!circuit && racesResult.status === 'fulfilled' && isRaceWeekCircuit(racesResult.value, circuit.circuitKey);
 const forecast: ForecastDay[] | null = showForecast && lat !== 0 && lng !== 0
   ? await getWeatherForecast(lat, lng).catch(() => null)
   : null;
-const upcomingRace = racesResult.status === 'fulfilled'
+const upcomingRace = circuit && racesResult.status === 'fulfilled'
   ? racesResult.value.find((r) => r.circuit.circuitKey === circuit.circuitKey && r.status !== 'completed')
   : undefined;
 const forecastLabels = sessionLabelsForRace(upcomingRace);
 ---
 
-<BaseLayout title={`${circuit.name} - Circuit Details`}>
-  <div class="space-y-6">
-    <div>
+<BaseLayout title={circuit ? `${circuit.name} - Circuit Details` : 'Circuit'}>
+  {details && circuit && dominance && qualifyingImpact ? (
+    <div class="space-y-6">
+      <div>
+        <a href="/circuits" class="font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors duration-150">← all circuits</a>
+        <h1 class="mt-4 text-2xl font-bold">
+          {circuit.name} <span class="text-xl ml-1.5 align-middle select-none">{getCountryFlag(circuit.country)}</span>
+        </h1>
+        <div class="flex items-center gap-2 mt-1 font-mono text-[10px] text-muted-foreground tracking-widest uppercase">
+          <MapPin size={10} /> {circuit.city}, {circuit.country}
+        </div>
+      </div>
+
+      <PageTabs tabs={TABS} active={tab} label="Circuit views" />
+
+      {tab === 'overview' ? (
+        <CircuitOverview details={details} lat={lat} lng={lng} showForecast={showForecast} forecast={forecast} forecastLabels={forecastLabels} />
+      ) : tab === 'winners' ? (
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <div class="lg:col-span-2">
+            <CircuitWinnersTable history={history} />
+          </div>
+          <CircuitWinningFacts
+            history={history}
+            poleToWinRate={qualifyingImpact.poleToWinRate}
+            avgWinnerGridPos={qualifyingImpact.avgWinnerGridPos}
+            fastestLap={fastestLap}
+          />
+        </div>
+      ) : tab === 'dominance' ? (
+        <DominanceCard dominance={dominance} />
+      ) : (
+        telemetry
+          ? <CircuitTelemetryProfile telemetry={telemetry} />
+          : <EmptyState message="No qualifying telemetry here yet. Car data starts in 2018." />
+      )}
+    </div>
+  ) : (
+    <div class="space-y-6">
       <a href="/circuits" class="font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors duration-150">← all circuits</a>
-      <h1 class="mt-4 text-2xl font-bold">
-        {circuit.name} <span class="text-xl ml-1.5 align-middle select-none">{getCountryFlag(circuit.country)}</span>
-      </h1>
-      <div class="flex items-center gap-2 mt-1 font-mono text-[10px] text-muted-foreground tracking-widest uppercase">
-        <MapPin size={10} /> {circuit.city}, {circuit.country}
+      <div class="border border-destructive/40 bg-destructive/10 p-8 text-center">
+        <p class="font-mono text-[10px] text-destructive tracking-widest uppercase">{errorTitle('Circuit not found')}</p>
+        <p class="mt-2 font-mono text-[9px] text-muted-foreground">{errorDetail('No circuit with that key.')}</p>
       </div>
     </div>
-
-    <PageTabs tabs={TABS} active={tab} label="Circuit views" />
-
-    {tab === 'overview' ? (
-      <CircuitOverview details={details} lat={lat} lng={lng} showForecast={showForecast} forecast={forecast} forecastLabels={forecastLabels} />
-    ) : tab === 'winners' ? (
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div class="lg:col-span-2">
-          <CircuitWinnersTable history={history} />
-        </div>
-        <CircuitWinningFacts
-          history={history}
-          poleToWinRate={qualifyingImpact.poleToWinRate}
-          avgWinnerGridPos={qualifyingImpact.avgWinnerGridPos}
-          fastestLap={fastestLap}
-        />
-      </div>
-    ) : tab === 'dominance' ? (
-      <DominanceCard dominance={dominance} />
-    ) : (
-      telemetry
-        ? <CircuitTelemetryProfile telemetry={telemetry} />
-        : <EmptyState message="No qualifying telemetry here yet. Car data starts in 2018." />
-    )}
-  </div>
+  )}
 </BaseLayout>
