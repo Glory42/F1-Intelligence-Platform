@@ -79,6 +79,46 @@ describe('page cache', () => {
     expect(renders).toBe(2);
   });
 
+  it('answers while the page is still streaming and fills the edge copy behind it', async () => {
+    let body!: ReadableStreamDefaultController<Uint8Array>;
+    const stream = new ReadableStream<Uint8Array>({ start: (controller) => { body = controller; } });
+    const streamed = async () => new Response(stream, { headers: { 'Content-Type': 'text/html' } });
+
+    const res = await Promise.race([
+      servePageCached(new Request('https://f1.example/drivers'), streamed, cache, { runInBackground }),
+      new Promise<'buffered'>((resolve) => setTimeout(() => resolve('buffered'), 200)),
+    ]);
+
+    expect(res).not.toBe('buffered');
+    expect(cache.entries.size).toBe(0);
+
+    body.enqueue(new TextEncoder().encode('render 1'));
+    body.close();
+    await Promise.all(pending);
+
+    expect(cache.entries.size).toBe(1);
+  });
+
+  it('never keeps a render whose body degraded while streaming', async () => {
+    let down = false;
+    let body!: ReadableStreamDefaultController<Uint8Array>;
+    const stream = new ReadableStream<Uint8Array>({ start: (controller) => { body = controller; } });
+    const res = await servePageCached(
+      new Request('https://f1.example/drivers'),
+      async () => new Response(stream, { headers: { 'Content-Type': 'text/html' } }),
+      cache,
+      { runInBackground, degraded: () => down },
+    );
+    expect(res).toBeInstanceOf(Response);
+
+    body.enqueue(new TextEncoder().encode('fallback'));
+    down = true;
+    body.close();
+    await Promise.all(pending);
+
+    expect(cache.entries.size).toBe(0);
+  });
+
   it('starts a fresh set of copies with every build', () => {
     const url = new URL('https://f1.example/drivers');
 
