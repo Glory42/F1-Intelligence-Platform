@@ -89,6 +89,10 @@ calls a named method: never a raw `fetch`. `get<T>()` unwraps the `{ data, error
 throws on `error` or a non-2xx status, so callers get `T` directly. Response types come from
 `@/types`.
 
+Every request carries a 5 s `AbortSignal`; a timeout marks the render degraded (it is never cached),
+two concurrent reads of the same URL share one request, and `lib/apiCache.ts` hands its Cache API
+write to `ctx.waitUntil` through `lib/backgroundWork.ts` instead of holding the response open.
+
 ## Directory layout
 
 ```

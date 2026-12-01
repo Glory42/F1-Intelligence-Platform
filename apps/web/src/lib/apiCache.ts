@@ -1,6 +1,7 @@
 import { defaultPageCache, type PageCache } from '@/lib/pageCache';
 import { BUILD_ID } from '@/lib/buildId';
 import { isWriteWindow, pageHoldSeconds } from '@/lib/pageHold';
+import { deferToBackground, type RunInBackground } from '@/lib/backgroundWork';
 
 // Each fetch to the API's public URL is a billed Worker request (100k/day on Workers Free, shared
 // with every Worker on the account), even when the API answers from its own edge cache.
@@ -33,6 +34,7 @@ export async function fetchApiCached(
   cache: PageCache | undefined,
   load: (url: string) => Promise<Response> = fetch,
   now: Date = new Date(),
+  background: RunInBackground = deferToBackground,
 ): Promise<Response> {
   if (!cache) return load(url);
   const key = cacheKey(url);
@@ -44,6 +46,7 @@ export async function fetchApiCached(
   if (!cacheControl) return res;
   const body = await res.text();
   const headers = { 'Content-Type': res.headers.get('Content-Type') ?? 'application/json', 'Cache-Control': cacheControl };
-  await cache.put(key, new Response(body, { status: 200, headers })).catch(() => undefined);
+  // The visitor never waits for the cache: the write is handed to ctx.waitUntil.
+  background(cache.put(key, new Response(body, { status: 200, headers })).catch(() => undefined));
   return new Response(body, { status: 200, headers });
 }

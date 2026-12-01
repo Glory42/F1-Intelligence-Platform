@@ -12,17 +12,34 @@ import { defaultApiCache, fetchApiCached } from '@/lib/apiCache';
 import { isTransientApiStatus, reportApiFailure } from '@/lib/apiFailure';
 
 const API_URL = import.meta.env.PUBLIC_API_URL ?? 'http://localhost:8787';
+// A Worker that never answers would hold the render open; timing out degrades the page instead.
+const API_TIMEOUT_MS = 5000;
+
+function fetchWithTimeout(url: string): Promise<Response> {
+  return fetch(url, { signal: AbortSignal.timeout(API_TIMEOUT_MS) });
+}
 
 async function load(path: string): Promise<Response> {
   try {
-    return await fetchApiCached(`${API_URL}${path}`, defaultApiCache());
+    return await fetchApiCached(`${API_URL}${path}`, defaultApiCache(), fetchWithTimeout);
   } catch (e) {
     reportApiFailure();
     throw e;
   }
 }
 
+// Concurrent reads of the same URL in one render share a request; the entry clears once it settles.
+const inFlight = new Map<string, Promise<unknown>>();
+
 async function get<T>(path: string): Promise<T> {
+  const pending = inFlight.get(path);
+  if (pending) return pending as Promise<T>;
+  const request = loadJson<T>(path).finally(() => inFlight.delete(path));
+  inFlight.set(path, request);
+  return request;
+}
+
+async function loadJson<T>(path: string): Promise<T> {
   const res = await load(path);
   if (!res.ok) {
     if (isTransientApiStatus(res.status)) reportApiFailure();

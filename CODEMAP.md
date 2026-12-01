@@ -577,7 +577,8 @@ apps/web/
 │   │   ├── localTime.ts           # formatUtc() / formatLocal() / localiseTimes(): the session/datetime/date formats LocalTime renders
 │   │   ├── sitemap.ts             # loadSitemapSources(year) + sitemapPaths() + renderUrlset(): the dynamic sitemap
 │   │   ├── shareImage.ts          # shareImageKey/Url(), raceShareImage(), predictionShareImage(), race/predictionShareCard(): shared with apps/og (ADR 0016)
-│   │   ├── apiCache.ts            # fetchApiCached(): API answers kept in the site's edge Cache API (held as long as a page; the API's shorter max-age wins inside a write window): each site→API fetch is a billed Worker request
+│   │   ├── apiCache.ts            # fetchApiCached(): API answers kept in the site's edge Cache API (held as long as a page; the API's shorter max-age wins inside a write window): each site→API fetch is a billed Worker request; writes handed to ctx.waitUntil
+│   │   ├── backgroundWork.ts      # deferToBackground(): browser-safe hook for work that outlives a response; renderHealth routes it to the render's ctx.waitUntil
 │   │   ├── pageCache.ts           # servePageCached(): rendered HTML (and the XML/calendar feeds) kept in the edge Cache API for pageHold.ts's hold (10 min in a write window, else until the next one or 00:00 UTC), keyed by path + sorted page params + build id; 200/404 kept, degraded renders never (Workers Free: 10 ms CPU)
 │   │   ├── pageQuery.ts           # PAGE_QUERY_PARAMS (every ?param a page reads) + strayQueryRedirect(): unknown params 301 away
 │   │   ├── securityHeaders.ts     # securityHeaders(apiOrigin) + withSecurityHeaders(): HSTS, nosniff, frame/CSP (script sources report-only)
