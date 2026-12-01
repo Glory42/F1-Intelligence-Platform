@@ -28,6 +28,13 @@ describe('securityHeaders', () => {
     expect(headers['Content-Security-Policy']).toMatch(new RegExp(`connect-src [^;]*${API}`));
   });
 
+  it('loads every font from this origin', () => {
+    const csp = headers['Content-Security-Policy'];
+    expect(csp).toContain("font-src 'self';");
+    expect(csp).toContain("style-src 'self' 'unsafe-inline';");
+    expect(csp).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+  });
+
   it('allows media and headshots only from known hosts', () => {
     const csp = headers['Content-Security-Policy'];
     expect(csp).toContain('img-src \'self\' data: https://*.formula1.com https://f1.bucket.gorkemkaryol.dev');
