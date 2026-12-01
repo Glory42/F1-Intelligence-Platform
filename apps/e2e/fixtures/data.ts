@@ -9,7 +9,7 @@ import type {
   StrategyResponse, StrategyInsightsResponse, LongRunRow, PitCrewRanking, TeamStanding, TitleOddsResponse,
   RacecraftRow, TeammateBattle, RaceStoryResponse, TelemetryResponse, LapTelemetrySamples,
   HistoryRecords, HistoryMilestones, ConstructorLineage, DriverHistory, TeamHistory, RaceRecap, OnThisDay, TeamPitStop, CircuitTelemetry,
-  GlobalSearchResponse,
+  GlobalSearchResponse, HomeResponse,
 } from '../../web/src/types';
 
 export const circuit: Circuit = {
@@ -617,3 +617,19 @@ export function onThisDay(requested: string): OnThisDay {
     races: [{ raceId: 1, year: 2019, name: 'Italian Grand Prix', winner: driverB }],
   };
 }
+
+export const homeResponse: HomeResponse = {
+  year: 2026,
+  seasons,
+  races: races2026,
+  nextRace: predictionResponse.race,
+  lastRace: races2026[0],
+  prediction: predictionResponse,
+  preQuali: null,
+  drivers: driverStandingsResponse,
+  teams: teamStandingsResponse,
+  titleOdds: titleOddsResponse,
+  history: predictionHistory2026,
+  recap: lastRaceRecap,
+  detail: lastRaceDetailResponse,
+};

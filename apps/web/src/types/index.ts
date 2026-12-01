@@ -12,3 +12,4 @@ export type * from './sprint';
 export type * from './history';
 export type * from './quality';
 export type * from './search';
+export type * from './home';
