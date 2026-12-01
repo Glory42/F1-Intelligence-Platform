@@ -100,7 +100,7 @@ No React, Vue, or client-side JS for data fetching.
 
 **Deliberate exception: on-demand/combinatorial UI that can't be pre-fetched:**
 `GlobalSearch.tsx`, `DriverCompareTool.tsx`, and `TeamCompareTool.tsx` fetch client-side
-(`client:idle`/`client:load`) because their data depends on arbitrary user input at view time
+(loaded on first open / `client:load`) because their data depends on arbitrary user input at view time
 (a live search query; an arbitrary driver/team pair × year selected on demand): the combinatorial
 space can't be pre-rendered into frontmatter for every possible interaction. This is the only
 sanctioned exception to this rule. Any *new* client-side fetch must fit this same shape (data that
@@ -245,10 +245,11 @@ Every page, its layout and the data it fetches per `?tab=`: `docs/frontend.md` �
 - No heavy animation libraries
 - Tailwind for all styling
 - `.astro` components for display; `.tsx` for interactive Shadcn islands
-- `client:load`/`client:idle` only when interactivity is strictly needed: currently: `GlobalSearch`,
+- `client:load`/`client:idle` only when interactivity is strictly needed: currently:
   `DriverCompareTool`, `TeamCompareTool` (see the client-fetch exception under Critical Constraints §3),
   `CircuitsGrid` (filters/sorts a list passed as a prop: no fetch) and `TitleWhatIf` (`client:idle` on the
-  title-fight tab: re-scores the standings from picked places, all data passed as props: no fetch)
+  title-fight tab: re-scores the standings from picked places, all data passed as props: no fetch).
+  `GlobalSearch` carries no directive: `GlobalSearchLoader.astro` mounts it on first open.
 
 ---
 

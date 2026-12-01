@@ -1,0 +1,10 @@
+---
+// The palette (React + cmdk) loads on first open instead of on every page load.
+---
+<div id="global-search-root" transition:persist="global-search"></div>
+
+<script>
+  import { globalSearchLoader } from '@/features/search/loadGlobalSearch';
+
+  globalSearchLoader.bind();
+</script>

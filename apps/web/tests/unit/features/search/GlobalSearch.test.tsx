@@ -16,4 +16,11 @@ describe('GlobalSearch', () => {
     expect(screen.getByText('Ferrari')).toBeInTheDocument();
     expect(screen.getByText('Autodromo Nazionale Monza')).toBeInTheDocument();
   });
+
+  it('renders straight into the open state for the lazy loader', async () => {
+    render(<GlobalSearch initiallyOpen />);
+
+    expect(screen.getByPlaceholderText(/search drivers/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Max Verstappen')).toBeInTheDocument());
+  });
 });

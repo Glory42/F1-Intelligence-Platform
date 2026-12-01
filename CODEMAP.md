@@ -557,7 +557,9 @@ apps/web/
 │   │   │   └── OnThisPage.astro       # Sticky right-rail TOC of a doc's h2 sections; scrollspy via IntersectionObserver
 │   │   └── search/
 │   │       ├── components/
-│   │       │   └── GlobalSearch.tsx   # React global search palette (cmdk): render only
+│   │       │   ├── GlobalSearch.tsx   # React global search palette (cmdk): render only
+│   │       │   └── GlobalSearchLoader.astro # #global-search-root host (persisted) + binds the loader: no client:* directive
+│   │       ├── loadGlobalSearch.ts    # Imports React/cmdk on first open; Cmd/Ctrl+K and open-global-search triggers
 │   │       └── useGlobalSearch.ts     # Search-open state hook (keyboard shortcut, sidebar/top-bar search button bridge, fetch-on-open, close animation)
 │   ├── lib/                       # App plumbing + shared F1 reference data (single-feature logic lives in its feature)
 │   │   ├── api.ts                 # Typed API client: all fetch calls, uses PUBLIC_API_URL

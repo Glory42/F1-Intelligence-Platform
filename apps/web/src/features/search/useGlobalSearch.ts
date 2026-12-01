@@ -4,8 +4,12 @@ import type { GlobalSearchResponse } from "@/types";
 
 const EMPTY_RESULTS: GlobalSearchResponse = { drivers: [], teams: [], circuits: [] };
 
-export function useGlobalSearch() {
-  const [open, setOpen] = useState(false);
+export interface GlobalSearchOptions {
+  initiallyOpen?: boolean;
+}
+
+export function useGlobalSearch({ initiallyOpen = false }: GlobalSearchOptions = {}) {
+  const [open, setOpen] = useState(initiallyOpen);
   const [closing, setClosing] = useState(false);
   const [results, setResults] = useState<GlobalSearchResponse>(EMPTY_RESULTS);
   const [loading, setLoading] = useState(false);
