@@ -65,13 +65,25 @@ export async function servePageCached(
   if (hit) return forVisitor(hit);
 
   const res = await render();
-  if (!isCacheablePage(res)) return res;
-  // Astro streams the page, so whether a fetch failed is only known once the whole body is out.
-  const body = await res.text();
-  const page = new Response(body, { status: res.status, headers: res.headers });
-  if (degraded()) return page;
-  const stored = new Response(body, { status: res.status, headers: new Headers(res.headers) });
+  if (!isCacheablePage(res) || degraded()) return res;
+  // The visitor gets the page as it streams: a clone fills the edge copy behind the response.
+  // Astro only knows a fetch failed once the whole body is out, so the health check runs after.
+  const copy = res.clone();
+  runInBackground(storePage(cache, key, copy, res.status, now, degraded));
+  return res;
+}
+
+async function storePage(
+  cache: PageCache,
+  key: Request,
+  copy: Response,
+  status: number,
+  now: Date,
+  degraded: () => boolean,
+): Promise<void> {
+  const body = await copy.text().catch(() => undefined);
+  if (body === undefined || degraded()) return;
+  const stored = new Response(body, { status, headers: new Headers(copy.headers) });
   stored.headers.set('Cache-Control', pageCacheControl(now));
-  runInBackground(cache.put(key, stored).catch(() => undefined));
-  return page;
+  await cache.put(key, stored).catch(() => undefined);
 }
