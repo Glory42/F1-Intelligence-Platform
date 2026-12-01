@@ -75,6 +75,38 @@ Dev only: 404 in production.
 
 ---
 
+## Dashboard
+
+### `GET /api/home`
+
+The dashboard in one answer: it composes the active season's races, the upcoming prediction and
+pre-qualifying forecast, standings, title odds, prediction history, and the last completed race's
+recap and detail. The season is the newest one with a completed race (January keeps the old season
+until the new one has results), so the page needs no `?year=` and makes one request.
+
+```json
+{
+  "data": {
+    "year": 2026,
+    "seasons": [{ "year": 2026, "raceCount": 24, "completedCount": 22 }],
+    "races": [{ "id": 30, "roundNumber": 19, "status": "completed" }],
+    "nextRace": { "id": 30 },
+    "lastRace": { "id": 30 },
+    "prediction": { "predictedWinner": {}, "drivers": [] },
+    "preQuali": null,
+    "drivers": [],
+    "teams": [],
+    "titleOdds": null,
+    "history": [],
+    "recap": null,
+    "detail": null
+  }
+}
+```
+
+Every section is the same shape as its standalone route; the standalone routes remain for the other
+pages. Cached with the in-progress lifetime (10 min in a write window, 1 h otherwise).
+
 ## Seasons
 
 ### `GET /api/seasons`

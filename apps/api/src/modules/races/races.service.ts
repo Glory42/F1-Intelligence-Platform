@@ -27,6 +27,16 @@ export class RacesService {
     return rows.map((r) => toRace(r.races, r.circuits));
   }
 
+  async findDetailById(db: Db, raceId: number): Promise<RaceDetailResponse | null> {
+    const [found] = await db
+      .select({ race: races, circuit: circuits })
+      .from(races)
+      .innerJoin(circuits, eq(races.circuitId, circuits.id))
+      .where(eq(races.id, raceId))
+      .limit(1);
+    return found ? this.findDetail(db, found.race, found.circuit) : null;
+  }
+
   async findDetail(
     db: Db,
     race: typeof races.$inferSelect,

@@ -1,9 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { api } from '@/lib/api';
-import { unwrapSettled } from '@/lib/utils';
-import type { Race, SeasonSummary } from '@/types';
-import { activeSeasonYear } from '@/lib/activeSeason';
+import type { HomeResponse } from '@/types';
 import PageHeader from '@/components/page/PageHeader.astro';
 import SeasonProgress from '@/features/hub/components/SeasonProgress.astro';
 import NextRaceBlock from '@/features/hub/components/NextRaceBlock.astro';
@@ -11,56 +9,39 @@ import LastRaceBlock from '@/features/hub/components/LastRaceBlock.astro';
 import ChampionshipBlock from '@/features/hub/components/ChampionshipBlock.astro';
 
 const today = new Date();
-let seasons: SeasonSummary[] = [];
-try { seasons = await api.getSeasons(); } catch {}
-const year = activeSeasonYear(seasons, today);
+let home: HomeResponse | null = null;
+try { home = await api.getHome(); } catch {}
 
-const [racesResult, predictionResult, driversResult, teamsResult, oddsResult, historyResult, preQualiResult] = await Promise.allSettled([
-  api.getRaces(year),
-  api.getUpcomingPrediction(),
-  api.getDriverStandings(year),
-  api.getTeamStandings(year),
-  api.getTitleOdds(year),
-  api.getPredictionHistory(year),
-  api.getUpcomingPreQuali(),
-]);
-const races: Race[] = unwrapSettled(racesResult, []);
-const prediction = unwrapSettled(predictionResult, null);
-const preQuali = unwrapSettled(preQualiResult, null);
-
-const lastRace = races
-  .filter((r) => r.status === 'completed')
-  .sort((a, b) => b.roundNumber - a.roundNumber)[0] ?? null;
-// The upcoming prediction only exists once qualifying is done, so its race is the next one.
-const nextRace = prediction?.race ?? races
-  .filter((r) => r.status !== 'completed')
-  .sort((a, b) => a.roundNumber - b.roundNumber)[0] ?? null;
-const [recapResult, detailResult] = lastRace
-  ? await Promise.allSettled([api.getRaceRecap(lastRace.id), api.getRaceById(lastRace.id)])
-  : [];
+const year = home?.year ?? today.getUTCFullYear();
+const races = home?.races ?? [];
 const roundsLeft = races.filter((r) => r.status !== 'completed').length;
 ---
 
 <BaseLayout title="Dashboard">
   <div class="space-y-6">
     <PageHeader kicker="./home" title={`${year} season`}>
-      <SeasonProgress slot="aside" races={races} nextRaceId={nextRace?.id ?? null} />
+      <SeasonProgress slot="aside" races={races} nextRaceId={home?.nextRace?.id ?? null} />
     </PageHeader>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <NextRaceBlock race={nextRace} prediction={prediction} preQuali={preQuali} today={today} />
+      <NextRaceBlock
+        race={home?.nextRace ?? null}
+        prediction={home?.prediction ?? null}
+        preQuali={home?.preQuali ?? null}
+        today={today}
+      />
       <LastRaceBlock
-        race={lastRace}
-        recap={recapResult ? unwrapSettled(recapResult, null) : null}
-        detail={detailResult ? unwrapSettled(detailResult, null) : null}
-        history={unwrapSettled(historyResult, [])}
+        race={home?.lastRace ?? null}
+        recap={home?.recap ?? null}
+        detail={home?.detail ?? null}
+        history={home?.history ?? []}
       />
     </div>
 
     <ChampionshipBlock
-      drivers={unwrapSettled(driversResult, [])}
-      teams={unwrapSettled(teamsResult, [])}
-      titleOdds={unwrapSettled(oddsResult, null)}
+      drivers={home?.drivers ?? []}
+      teams={home?.teams ?? []}
+      titleOdds={home?.titleOdds ?? null}
       roundsLeft={roundsLeft}
     />
   </div>

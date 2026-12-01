@@ -139,7 +139,8 @@ second unrelated feature needs it.
 - **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. Without it, pages use
   `activeSeasonYear()` (`lib/activeSeason.ts`): the current year once it has a completed race, otherwise the
   latest completed season. January therefore keeps showing the previous finale instead of an empty calendar.
-  A malformed or out-of-range `?year=` falls back to the same resolver.
+  A malformed or out-of-range `?year=` falls back to the same resolver. The dashboard takes its year from
+  `/api/home` instead (the API applies the same rule).
   Tabbed pages pass `hrefFor` built with `seasonTabHref`, so switching season keeps the open tab and the default
   tab keeps the plain URL.
 - **Retired URLs**: `/prediction/recap[/year]` 301s to the Predictions Scorecard tab; `/compare`, `/drivers/compare`,
@@ -149,7 +150,7 @@ second unrelated feature needs it.
 
 | Route | Data source (per `?tab=` where the page has tabs) |
 |---|---|
-| `/` | `races?year=` + `predictions/upcoming` + `races/:id` + `races/:id/recap` + `predictions/history?year=` + `drivers/standings` + `teams/standings` + `predictions/title-odds`: season progress strip, next race, last race, championship top 5 |
+| `/` | `home`: one composed read (season, races, next/last race, prediction, pre-quali, standings, title odds, history, last-race recap/detail): season progress strip, next race, last race, championship top 5 |
 | `/prediction` | Upcoming tab: `predictions/upcoming` + `sprint/upcoming` + `predictions/standings` · Scorecard tab: `predictions/history?year=` + `predictions/accuracy` |
 | `/prediction/[id]` | `predictions/race/:id` |
 | `/prediction/sprint/[id]` | `sprint/race/:id` |

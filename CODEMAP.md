@@ -62,6 +62,7 @@ apps/api/
 │   │   ├── session-kind.ts        # GP / SPRINT descriptors: prediction, feature, lap and result tables, date column, upcoming/done, preQuali (GP only)
 │   │   │                          #   statuses typed against the race status enum, grid sheet, mapFeatures(); isDone()
 │   │   ├── session-reads.ts       # findPrediction(), findUpcomingPrediction(), findLapSummaries(): one read per kind, GP and sprint alike
+│   │   ├── active-season.ts       # activeSeasonYear(): the newest season with a completed race (the dashboard's default year; mirrors apps/web lib/activeSeason.ts)
 │   │   ├── route.ts               # raceRoute / seasonRoute / driverRoute / teamRoute: id/year/session validation, the 404,
 │   │   │                          #   Cache-Control from the loaded row's own status/season (never ?year=), {data,error} envelope
 │   │   ├── feature-manifest.ts    # GP_FEATURE_MANIFEST (key, label, shortLabel, importance) + featureInfo(): served with every
@@ -179,8 +180,11 @@ apps/api/
 │       │   ├── history.helpers.ts     # Pure: buildCoreLinks() (F1DB → core page ids, active flag), nearestMonthDay() (wraps New Year), buildChases() (best active driver per record), groupLineages()
 │       │   ├── history.controller.ts  # Also serves /api/drivers/:id/history + /api/teams/:id/history; validates date=MM-DD
 │       │   └── history.module.ts      # GET /records, /milestones, /lineages, /on-this-day
+│       ├── home/
+│       │   └── home.ts            # One file: GET /api/home, the dashboard composed from the season, races, prediction, pre-quali, standings, title odds, history and last-race recap/detail services (one site→API hop)
 │       ├── seasons/
-│       │   └── seasons.ts         # One file: GET /, season list with raceCount + completedCount. Too small for a service/controller/module split
+│       │   ├── seasons.service.ts # findAllSeasons(): year, raceCount, completedCount (shared with the dashboard)
+│       │   └── seasons.ts         # One file: GET /, season list. Too small for a controller/module split
 │       ├── search/
 │       │   └── search.ts          # One file: GET /, global search query (unique drivers, teams, circuits)
 │       └── quality/
@@ -232,6 +236,7 @@ apps/api/
 │   │   ├── teams/pit-stops.test.ts # crews ranked by median stationary time, stops without one ignored
 │   │   ├── teams/team-pit-stops.test.ts # one team's timed GP stops, in round and lap order
 │   │   ├── seasons/seasons.test.ts # race and completed counts
+│   │   ├── home/home.test.ts       # /api/home: active year, last/next race, recap/detail, standings in one answer
 │   │   ├── search/search.test.ts   # cross-season dedup
 │   │   ├── predictions/predictions.test.ts # upcoming/by-id/history/standings/accuracy/model-info, pre-quali upcoming + preQualiProbability
 │   │   ├── predictions/title-odds.test.ts  # latest-round odds ranked + history, expected-points tiebreak, finish counts
@@ -278,6 +283,7 @@ A module with a second query area adds another `*.service.ts` beside the first (
 | GET | `/api/health` | - (never touches the DB) |
 | GET | `/api/health/db` | - |
 | GET | `/api/seasons` | - |
+| GET | `/api/home` | - (the dashboard in one composed answer) |
 | GET | `/api/search` | - |
 | GET | `/api/quality` | `year` (dev-only report) |
 | GET | `/api/races` | `year`, `status` |

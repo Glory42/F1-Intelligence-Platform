@@ -1,5 +1,5 @@
 import type {
-  PredictionResponse, RaceDetailResponse, DriverDetailResponse, TeamDetailResponse,
+  HomeResponse, PredictionResponse, RaceDetailResponse, DriverDetailResponse, TeamDetailResponse,
   Race, Driver, Team, DriverStanding, TeamStanding, Circuit,
   PredictionHistoryItem, IntelStandingRow, CircuitDetailResponse, RaceControlMessage, RaceOvertake, TeamRadioClip,
   DriverYearStats, TeamYearStats, SeasonSummary,
@@ -58,6 +58,9 @@ function sessionQuery(session: RaceSession): string {
 }
 
 export const api = {
+  // Dashboard: one composed read instead of nine separate ones
+  getHome: () => get<HomeResponse>('/api/home'),
+
   // Predictions
   getModelInfo: () => get<ModelInfo>('/api/predictions/model-info'),
   getUpcomingPrediction: () => get<PredictionResponse>('/api/predictions/upcoming'),
