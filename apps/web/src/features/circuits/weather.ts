@@ -8,10 +8,13 @@ export interface ForecastDay {
   weatherCode: number;
 }
 
+const WEATHER_API = import.meta.env.WEATHER_API_URL ?? 'https://api.open-meteo.com';
+
 // Only surfaces the upcoming Fri/Sat/Sun (FP, quali, race): skips any other days and past days.
 export async function getWeatherForecast(lat: number, lng: number, now: Date = new Date()): Promise<ForecastDay[]> {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode&timezone=auto&forecast_days=16`;
-  const res = await fetch(url);
+  const url = `${WEATHER_API}/v1/forecast?latitude=${lat}&longitude=${lng}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode&timezone=auto&forecast_days=16`;
+  // A live third party must never hold the render open.
+  const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
   if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
   const data = await res.json();
 

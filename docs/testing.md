@@ -190,7 +190,9 @@ smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own 
 
 - `webServer` starts two processes: the **fixture API server** (`fixtures/server.ts`, `Bun.serve`
   on `:4310`, serves `{ data, error: null }` + CORS headers for the routes under test) and
-  **`astro dev`** for `apps/web` on `:4321` with `PUBLIC_API_URL` pointed at the fixture server.
+  **`astro dev`** for `apps/web` on `:4321` with `PUBLIC_API_URL` pointed at the fixture server
+  and `WEATHER_API_URL` at an unreachable address, so the circuit page's live Open-Meteo forecast
+  is always the same "no forecast" block and never decides a visual diff.
 - `astro preview` isn't used (the `@astrojs/cloudflare` adapter doesn't support it) so the SSR
   frontmatter runs under Vite's dev server instead. Playwright can't intercept the server-side
   fetches Astro makes in frontmatter, which is why a real fixture HTTP server is needed rather than
