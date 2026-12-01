@@ -162,7 +162,8 @@ Every `fetch` from the site's Pages Functions to `f1-api.gorkemkaryol.dev` is a 
 Free: 100k a day, shared by every Worker and Pages Function on the account), even when the API answers from
 its edge cache. So `apps/web/src/lib/apiCache.ts` keeps each API answer in the site's own edge cache as long
 as a page is kept (`apps/web/src/lib/pageHold.ts`: 10 min inside a write window, else until the next window or
-00:00 UTC; inside a window the API's shorter max-age wins). A Service Binding
+00:00 UTC; inside a window the API's shorter max-age wins). The write rides `ctx.waitUntil`, so a slow Cache
+API never delays the response. A Service Binding
 would skip the hop entirely, but Cloudflare's docs don't say whether binding calls count toward the Free
 daily limit, or whether the API's Cache API still works when it's reached through one.
 

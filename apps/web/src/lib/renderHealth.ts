@@ -1,8 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { onApiFailure } from '@/lib/apiFailure';
+import { onBackgroundWork, type RunInBackground } from '@/lib/backgroundWork';
 
 interface RenderHealth {
   degraded: boolean;
+  runInBackground: RunInBackground;
 }
 
 const current = new AsyncLocalStorage<RenderHealth>();
@@ -12,9 +14,19 @@ onApiFailure(() => {
   if (health) health.degraded = true;
 });
 
+// Cache writes outlive the response: on the server they ride the request's ctx.waitUntil.
+onBackgroundWork((work) => {
+  const health = current.getStore();
+  if (health) health.runInBackground(work);
+  else void work;
+});
+
 // A render that saw an API outage shows a fallback; it must not be kept as the page.
-export function trackRenderHealth<T>(work: (health: RenderHealth) => Promise<T>): Promise<T> {
-  const health: RenderHealth = { degraded: false };
+export function trackRenderHealth<T>(
+  work: (health: RenderHealth) => Promise<T>,
+  runInBackground: RunInBackground = (pending) => void pending,
+): Promise<T> {
+  const health: RenderHealth = { degraded: false, runInBackground };
   return current.run(health, () => work(health));
 }
 

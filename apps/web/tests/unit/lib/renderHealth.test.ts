@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { errorDetail, errorTitle, missingPageStatus, trackRenderHealth } from '@/lib/renderHealth';
 import { isTransientApiStatus, reportApiFailure } from '@/lib/apiFailure';
+import { deferToBackground } from '@/lib/backgroundWork';
 
 describe('render health', () => {
   it('marks only the render whose API call failed', async () => {
@@ -18,6 +19,17 @@ describe('render health', () => {
 
     expect(failed).toBe(true);
     expect(clean).toBe(false);
+  });
+
+  it('defers cache writes to the request that is rendering', async () => {
+    const started: Promise<unknown>[] = [];
+
+    await trackRenderHealth(async () => {
+      deferToBackground(Promise.resolve('write'));
+    }, (work) => { started.push(work); });
+
+    expect(started).toHaveLength(1);
+    await Promise.all(started);
   });
 
   it('answers 404 for a missing record the API reported as not found', async () => {

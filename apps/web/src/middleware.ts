@@ -22,6 +22,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const res = await trackRenderHealth((health) => servePageCached(context.request, () => next(), cache, {
     runInBackground,
     degraded: () => health.degraded,
-  }));
+  }), runInBackground);
   return withSecurityHeaders(res, SECURITY_HEADERS);
 });

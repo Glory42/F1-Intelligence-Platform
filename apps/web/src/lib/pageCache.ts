@@ -1,13 +1,14 @@
 import { canonicalPageSearch } from '@/lib/pageQuery';
 import { BUILD_ID } from '@/lib/buildId';
 import { pageHoldSeconds } from '@/lib/pageHold';
+import type { RunInBackground } from '@/lib/backgroundWork';
 
 export interface PageCache {
   match(request: Request): Promise<Response | undefined>;
   put(request: Request, response: Response): Promise<void>;
 }
 
-export type RunInBackground = (work: Promise<unknown>) => void;
+export type { RunInBackground } from '@/lib/backgroundWork';
 
 // Workers Free cuts a render off at 10 ms of CPU and an uncached page takes 15–100 ms, so a page
 // rendered once is served from the edge until its data can next change (lib/pageHold.ts).
