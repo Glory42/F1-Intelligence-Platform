@@ -71,7 +71,7 @@ time, so it can't be pre-rendered into frontmatter:
 
 | Component | Directive | Why it fetches client-side |
 |---|---|---|
-| `features/search/components/GlobalSearch.tsx` | `client:idle` | live search query |
+| `features/search/components/GlobalSearch.tsx` | mounted on first open | live search query |
 | `features/compare/components/DriverCompareTool.tsx` | `client:load` | arbitrary driver pair × year, picked on demand |
 | `features/compare/components/TeamCompareTool.tsx` | `client:load` | arbitrary team pair × year, picked on demand |
 
@@ -171,8 +171,10 @@ Year-scoped pages read `?year=` from `Astro.url.searchParams`, defaulting to the
 
 - **`.astro` for display, `.tsx` for interactive islands.** Prefer `.astro`.
 - A `client:*` directive is added **only** when interactivity is strictly required. Current islands:
-  `GlobalSearch` / `TitleWhatIf` (`client:idle`), `DriverCompareTool` / `TeamCompareTool` / `CircuitsGrid`
+  `TitleWhatIf` (`client:idle`), `DriverCompareTool` / `TeamCompareTool` / `CircuitsGrid`
   (`client:load`). Everything else is server-rendered.
+- `GlobalSearch` has no directive: `GlobalSearchLoader.astro` imports React and cmdk on the first
+  open (`features/search/loadGlobalSearch.ts`), so pages without another island ship no React at all.
 - React hooks correctness is linted (`react-hooks/rules-of-hooks` error, `exhaustive-deps` warn).
 - **Charts are images with words.** Each chart `<svg>` has `role="img"` and an `aria-label`; `LineChart`
   adds a `<desc>` with every line's last value, and dashes a line whose colour repeats (team-mates share a

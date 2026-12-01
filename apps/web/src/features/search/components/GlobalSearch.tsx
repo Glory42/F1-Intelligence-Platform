@@ -5,8 +5,12 @@ import { getTeamLogo } from "@/lib/f1/teamLogos";
 import { getCountryFlag } from "@/lib/f1/countryFlags";
 import { useGlobalSearch } from "@/features/search/useGlobalSearch";
 
-export function GlobalSearch() {
-  const { isVisible, closing, results, loading, close, selectResult } = useGlobalSearch();
+interface GlobalSearchProps {
+  initiallyOpen?: boolean;
+}
+
+export function GlobalSearch({ initiallyOpen = false }: GlobalSearchProps) {
+  const { isVisible, closing, results, loading, close, selectResult } = useGlobalSearch({ initiallyOpen });
   const [activeFilter, setActiveFilter] = useState<'all' | 'drivers' | 'teams' | 'circuits'>('all');
   const { drivers, teams, circuits } = results;
 

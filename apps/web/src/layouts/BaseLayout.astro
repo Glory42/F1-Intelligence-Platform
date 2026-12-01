@@ -3,7 +3,7 @@ import { SITE_NAME } from '@/lib/site';
 import Sidebar from '@/components/layout/Sidebar.astro';
 import MobileNav from '@/components/layout/MobileNav.astro';
 import Footer from '@/components/layout/Footer.astro';
-import { GlobalSearch } from '@/features/search/components/GlobalSearch';
+import GlobalSearchLoader from '@/features/search/components/GlobalSearchLoader.astro';
 import { SIDEBAR_COLLAPSED_PAIR } from '@/lib/sidebarState';
 import { ClientRouter, fade } from 'astro:transitions';
 import '@fontsource-variable/sora';
@@ -74,7 +74,7 @@ const collapsedCookie = SIDEBAR_COLLAPSED_PAIR;
       <Footer transition:persist />
     </div>
 
-    <GlobalSearch client:idle transition:persist />
+    <GlobalSearchLoader />
   </body>
 </html>
 

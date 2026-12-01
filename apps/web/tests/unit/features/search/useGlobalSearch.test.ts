@@ -66,6 +66,14 @@ describe('useGlobalSearch', () => {
     await waitFor(() => expect(result.current.isVisible).toBe(false));
   });
 
+  it('starts open when the lazy loader mounts it', async () => {
+    const { result } = renderHook(() => useGlobalSearch({ initiallyOpen: true }));
+
+    expect(result.current.isVisible).toBe(true);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.results.drivers).toHaveLength(1);
+  });
+
   it('opens via the open-global-search window event', () => {
     const { result } = renderHook(() => useGlobalSearch());
 

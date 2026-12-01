@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { server } from './msw/server';
 
@@ -13,6 +14,8 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
+  // Vitest has no global afterEach, so Testing Library cannot register its own auto-cleanup.
+  if (typeof document !== 'undefined') cleanup();
   server.resetHandlers();
   server.events.removeAllListeners();
 });
