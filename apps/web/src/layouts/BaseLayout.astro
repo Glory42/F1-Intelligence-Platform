@@ -6,6 +6,8 @@ import Footer from '@/components/layout/Footer.astro';
 import { GlobalSearch } from '@/features/search/components/GlobalSearch';
 import { SIDEBAR_COLLAPSED_PAIR } from '@/lib/sidebarState';
 import { ClientRouter, fade } from 'astro:transitions';
+import '@fontsource-variable/sora';
+import '@fontsource-variable/jetbrains-mono';
 
 interface Props {
   title: string;
@@ -56,9 +58,6 @@ const collapsedCookie = SIDEBAR_COLLAPSED_PAIR;
     <meta name="twitter:image" content={ogImageURL} />
 
     <ClientRouter />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   </head>
   <body class="min-h-screen bg-background text-foreground antialiased font-sans">
     <Sidebar />

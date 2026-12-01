@@ -7,8 +7,8 @@ export function securityHeaders(apiOrigin: string): SecurityHeaders {
   const policy = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' data: https://static.cloudflareinsights.com",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     // Headshots/circuit photos and team radio come from known hosts; no arbitrary https origin.
     "img-src 'self' data: https://*.formula1.com https://f1.bucket.gorkemkaryol.dev",
     "media-src 'self' https://*.formula1.com",

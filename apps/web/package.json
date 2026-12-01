@@ -16,6 +16,8 @@
     "@astrojs/cloudflare": "^12.0.0",
     "@astrojs/react": "^4.0.0",
     "@astrojs/sitemap": "^3.7.3",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/sora": "^5.3.0",
     "@radix-ui/react-slot": "^1.1.0",
     "astro": "^5.0.0",
     "class-variance-authority": "^0.7.1",

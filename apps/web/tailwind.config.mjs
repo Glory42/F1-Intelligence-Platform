@@ -44,9 +44,9 @@ export default {
         },
       },
       fontFamily: {
-        sans:    ['Sora', 'system-ui', 'sans-serif'],
-        mono:    ['JetBrains Mono', 'ui-monospace', 'monospace'],
-        heading: ['Sora', 'system-ui', 'sans-serif'],
+        sans:    ['Sora Variable', 'system-ui', 'sans-serif'],
+        mono:    ['JetBrains Mono Variable', 'ui-monospace', 'monospace'],
+        heading: ['Sora Variable', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         'accordion-down': { from: { height: '0' }, to: { height: 'var(--radix-accordion-content-height)' } },
