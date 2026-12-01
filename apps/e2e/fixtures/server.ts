@@ -9,7 +9,7 @@ import {
   sprintRaceControlMessages, raceStrategyResponse, raceStrategyInsightsResponse, races2025, longRunRows, pitCrewRankings, teamStandingsResponse, race2026DetailResponse,
   races2026, titleOddsResponse, racecraftRows, teammateBattle, raceStoryResponse, telemetryResponse,
   historyRecords, historyMilestones, constructorLineages, driverHistory, teamHistory, lastRaceRecap, lastRaceDetailResponse, onThisDay,
-  homeResponse,
+  homeResponse, racePageFixtures,
 } from './data';
 
 const PORT = Number(process.env.FIXTURE_API_PORT ?? 4310);
@@ -57,6 +57,13 @@ Bun.serve({
     if (url.pathname === '/api/sprint/upcoming') return notFound();
     if (url.pathname === '/api/sprint/race/2') return ok(sprintPredictionResponse);
     if (url.pathname === '/api/sprint/race/2/detail') return ok(sprintDetailResponse);
+
+    const racePage = /^\/api\/races\/(\d+)\/page$/.exec(url.pathname);
+    if (racePage) {
+      const session = url.searchParams.get('session') === 'sprint' ? 'sprint' : 'race';
+      const page = racePageFixtures[`${racePage[1]}:${session}`];
+      return page ? ok(page) : notFound();
+    }
 
     if (url.pathname === '/api/races/1') return ok(raceDetailResponse);
     if (url.pathname === '/api/races/2') return ok(sprintWeekendRaceDetailResponse);

@@ -151,6 +151,21 @@ The `Race` object includes:
 - `sprintDate` / `sprintQualifyingDate`: ISO strings, null for conventional weekends
 - `sprintWeather`, `sprintSafetyCarLaps`, `sprintVscLaps`, `sprintAirTempAvg`, `sprintTrackTempAvg`, `sprintHumidityAvg`: sprint-specific conditions
 
+### `GET /api/races/:id/page?session=race|sprint`
+
+The race page in one answer, composed from the same services as the routes above:
+
+- `session`: `race` (default) or `sprint`.
+- Grand Prix: `race`, `results`, `qualifying`, `laps`, a trimmed `prediction`
+  (`predictedWinner` + `{ driver, winProbability, predictedPosition }` rows: no feature rows), `longRuns`,
+  `events` (`raceControlMessages`, `overtakes`, `teamRadio`, `strategy`, `insights`), and
+  `circuitHistory` (the circuit page's recent seasons).
+- Sprint: the raw sprint `results` (grid-only placeholders included, so the page can build the SQ grid),
+  `qualifying: []`, `longRuns: []`, the trimmed sprint prediction, and the sprint session's event feeds.
+
+404 when `session=sprint` is asked of a conventional weekend. Cached by the race's status, like
+`/api/races/:id`; the individual routes above remain for other callers.
+
 ### `GET /api/races/:id/long-runs`
 
 Each driver's quickest practice long run (`fp2_long_run_times`), fastest first: `[{ driver, compound, sessionType, medianLapMs, stintLength, deltaToFastestMs }]`.

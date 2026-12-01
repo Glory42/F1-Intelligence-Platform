@@ -4,7 +4,7 @@ import type {
   PredictionHistoryItem, IntelStandingRow, CircuitDetailResponse, RaceControlMessage, RaceOvertake, TeamRadioClip,
   DriverYearStats, TeamYearStats, SeasonSummary,
   SprintPredictionResponse, SprintDetailResponse, ModelInfo, SeasonAccuracy, PreQualiForecast,
-  QualityReport, RaceSession, StrategyInsightsResponse, StrategyResponse, PitCrewRanking, LongRunRow,
+  QualityReport, RaceSession, RacePageResponse, StrategyInsightsResponse, StrategyResponse, PitCrewRanking, LongRunRow,
   TitleOddsResponse, TeammateBattle, RacecraftRow, RaceStoryResponse, TelemetryResponse, QualifyingSession,
   HistoryRecords, HistoryMilestones, ConstructorLineage, DriverHistory, TeamHistory, RaceRecap, OnThisDay,
  TeamPitStop, CircuitTelemetry, GlobalSearchResponse } from '@/types';
@@ -76,6 +76,8 @@ export const api = {
     return get<Race[]>(`/api/races${q}`);
   },
   getRaceById: (id: number) => get<RaceDetailResponse>(`/api/races/${id}`),
+  getRacePage: (id: number, session: RaceSession = 'race') =>
+    get<RacePageResponse>(`/api/races/${id}/page?session=${session}`),
   getRaceControlMessages: (raceId: number, session: RaceSession = 'race') =>
     get<RaceControlMessage[]>(`/api/races/${raceId}/race-control${sessionQuery(session)}`),
   getOvertakes: (raceId: number, session: RaceSession = 'race') =>

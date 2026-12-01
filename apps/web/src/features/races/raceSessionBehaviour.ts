@@ -1,6 +1,4 @@
-import { api } from '@/lib/api';
-import { unwrapSettled } from '@/lib/utils';
-import { sprintQualifyingGrid, type SessionConditions } from './raceView';
+import type { SessionConditions } from './raceView';
 import type { Driver, LapSummary, LongRunRow, QualifyingResult, Race, RaceResult, RaceSession } from '@/types';
 
 export type RacePageKind = 'gp' | 'sprint';
@@ -34,7 +32,6 @@ export interface SessionData {
 // Everything that differs between a grand prix page and its sprint page; the rest of the loader is shared.
 export interface SessionBehaviour {
   session: RaceSession;
-  load: (raceId: number) => Promise<SessionData>;
   isDone: (race: Race) => boolean;
   status: (race: Race, isDone: boolean) => StatusBadge;
   sessionDate: (race: Race) => string;
@@ -65,34 +62,11 @@ function gpStatus(race: Race): StatusBadge {
   }
 }
 
-async function loadGrandPrix(raceId: number): Promise<SessionData> {
-  const [detail, prediction, longRuns] = await Promise.allSettled([
-    api.getRaceById(raceId), api.getPredictionByRace(raceId), api.getLongRuns(raceId),
-  ]);
-  if (detail.status === 'rejected') throw detail.reason;
-  return { ...detail.value, prediction: unwrapSettled(prediction, null), longRuns: unwrapSettled(longRuns, []) };
-}
-
-// Sprint qualifying is stored on the sprint rows, so grid-only rows feed the SQ grid but not the result.
-// Practice long runs belong to the whole weekend, so only the GP page shows them.
-async function loadSprint(raceId: number): Promise<SessionData> {
-  const { race, prediction, results, laps } = await api.getSprintDetail(raceId);
-  return {
-    race,
-    prediction,
-    laps,
-    longRuns: [],
-    results: results.filter((r) => r.status !== 'grid_set'),
-    qualifying: sprintQualifyingGrid(results),
-  };
-}
-
 const SPRINT_DONE_STATUSES: ReadonlySet<Race['status']> = new Set(['sprint_done', 'qualifying_done', 'completed']);
 
 export const SESSION_BEHAVIOUR: Record<RacePageKind, SessionBehaviour> = {
   gp: {
     session: 'race',
-    load: loadGrandPrix,
     isDone: (race) => race.status === 'completed',
     status: gpStatus,
     sessionDate: (race) => race.raceDateUtc ?? race.raceDate,
@@ -105,7 +79,6 @@ export const SESSION_BEHAVIOUR: Record<RacePageKind, SessionBehaviour> = {
   },
   sprint: {
     session: 'sprint',
-    load: loadSprint,
     isDone: (race) => SPRINT_DONE_STATUSES.has(race.status),
     status: (_race, isDone) => isDone
       ? { icon: 'check', label: 'sprint done', toneClass: 'border-orange-500/30 text-orange-400/70' }

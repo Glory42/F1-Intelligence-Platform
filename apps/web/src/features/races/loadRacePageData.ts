@@ -1,12 +1,13 @@
 import { api } from '@/lib/api';
-import { unwrapSettled } from '@/lib/utils';
 import { gridDrops, type GridDrop } from './gridPenalties';
-import { NO_RACE_EVENTS, loadRaceEvents, raceEventTabs, type RaceEventTab, type RaceEvents } from './loadRaceEvents';
-import { circuitYearItems, conditionsOf, driverMapOf, fastestLapOf, predictedPodium, winnerOf, type Condition } from './raceView';
+import { NO_RACE_EVENTS, raceEventTabs, type RaceEventTab, type RaceEvents } from './loadRaceEvents';
 import {
-  MUTED_TONE, SESSION_BEHAVIOUR, type RacePageKind, type RacePagePrediction, type RacePredictionRow, type StatusBadge,
+  circuitYearItems, conditionsOf, driverMapOf, fastestLapOf, predictedPodium, sprintQualifyingGrid, winnerOf, type Condition,
+} from './raceView';
+import {
+  MUTED_TONE, SESSION_BEHAVIOUR, type RacePageKind, type RacePagePrediction, type RacePredictionRow, type SessionData, type StatusBadge,
 } from './raceSessionBehaviour';
-import type { CircuitHistoryItem, Driver, LapSummary, LongRunRow, QualifyingResult, Race, RaceResult } from '@/types';
+import type { CircuitHistoryItem, Driver, LapSummary, LongRunRow, QualifyingResult, Race, RacePageResponse, RaceResult } from '@/types';
 
 export type { RacePageKind } from './raceSessionBehaviour';
 
@@ -52,21 +53,40 @@ const NO_RACE: RacePageData = {
   conditions: [], fastestLap: null, yearItems: [], links: [], tabs: [], defaultTab: 'circuit',
 };
 
+function sessionDataOf(page: RacePageResponse): SessionData {
+  if (page.session === 'sprint') {
+    return {
+      race: page.race,
+      results: page.results.filter((r) => r.status !== 'grid_set'),
+      qualifying: sprintQualifyingGrid(page.results),
+      laps: page.laps,
+      prediction: page.prediction,
+      longRuns: [],
+    };
+  }
+  return {
+    race: page.race,
+    results: page.results,
+    qualifying: page.qualifying,
+    laps: page.laps,
+    prediction: page.prediction,
+    longRuns: page.longRuns,
+  };
+}
+
 export async function loadRacePageData(kind: RacePageKind, raceId: number, now: Date = new Date()): Promise<RacePageData> {
   const behaviour = SESSION_BEHAVIOUR[kind];
-  const [sessionResult, eventsResult] = await Promise.allSettled([
-    behaviour.load(raceId),
-    loadRaceEvents(raceId, behaviour.session),
-  ]);
-  if (sessionResult.status === 'rejected') {
-    const reason: unknown = sessionResult.reason;
+  let page: RacePageResponse;
+  try {
+    page = await api.getRacePage(raceId, behaviour.session);
+  } catch (reason) {
     return { ...NO_RACE, raceYear: now.getFullYear(), error: reason instanceof Error ? reason.message : behaviour.loadError };
   }
-  const { race, results, qualifying, laps, prediction, longRuns } = sessionResult.value;
-  const circuitHistory: CircuitHistoryItem[] = await api.getCircuitDetails(race.circuit.circuitKey).then((d) => d.history, () => []);
+  const { race, results, qualifying, laps, prediction, longRuns } = sessionDataOf(page);
+  const circuitHistory: CircuitHistoryItem[] = page.circuitHistory;
 
   const isDone = behaviour.isDone(race);
-  const events = unwrapSettled(eventsResult, NO_RACE_EVENTS);
+  const events = page.events;
   const raceYear = new Date(race.raceDate).getFullYear();
   const eventTabs = isDone ? raceEventTabs(events, behaviour.radioAlwaysShown(raceYear)) : [];
   const tabs = [

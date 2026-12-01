@@ -9,7 +9,7 @@ import type {
   StrategyResponse, StrategyInsightsResponse, LongRunRow, PitCrewRanking, TeamStanding, TitleOddsResponse,
   RacecraftRow, TeammateBattle, RaceStoryResponse, TelemetryResponse, LapTelemetrySamples,
   HistoryRecords, HistoryMilestones, ConstructorLineage, DriverHistory, TeamHistory, RaceRecap, OnThisDay, TeamPitStop, CircuitTelemetry,
-  GlobalSearchResponse, HomeResponse,
+  GlobalSearchResponse, HomeResponse, RacePageEvents, RacePagePrediction, RacePageResponse,
 } from '../../web/src/types';
 
 export const circuit: Circuit = {
@@ -632,4 +632,54 @@ export const homeResponse: HomeResponse = {
   history: predictionHistory2026,
   recap: lastRaceRecap,
   detail: lastRaceDetailResponse,
+};
+
+
+const quietEvents: RacePageEvents = {
+  raceControlMessages: [], overtakes: [], teamRadio: [], strategy: null, insights: null,
+};
+
+function trimPrediction(prediction: PredictionResponse | SprintPredictionResponse | null): RacePagePrediction | null {
+  if (!prediction) return null;
+  return {
+    predictedWinner: prediction.predictedWinner,
+    drivers: prediction.drivers.map(({ driver: d, winProbability, predictedPosition }) => ({
+      driver: d, winProbability, predictedPosition,
+    })),
+  };
+}
+
+// Keyed "<raceId>:<session>": the race page reads one of these instead of eight endpoints.
+export const racePageFixtures: Record<string, RacePageResponse> = {
+  '1:race': {
+    session: 'race', race: raceDetailResponse.race, results: raceDetailResponse.results,
+    qualifying: raceDetailResponse.qualifying, laps: raceDetailResponse.laps,
+    prediction: trimPrediction(predictionResponse), longRuns: longRunRows,
+    events: {
+      raceControlMessages, overtakes: raceOvertakes, teamRadio: teamRadioClips,
+      strategy: raceStrategyResponse, insights: raceStrategyInsightsResponse,
+    },
+    circuitHistory: circuitDetailResponse.history,
+  },
+  '2:race': {
+    session: 'race', race: sprintWeekendRaceDetailResponse.race, results: sprintWeekendRaceDetailResponse.results,
+    qualifying: sprintWeekendRaceDetailResponse.qualifying, laps: sprintWeekendRaceDetailResponse.laps,
+    prediction: null, longRuns: [], events: quietEvents, circuitHistory: circuitDetailResponse.history,
+  },
+  '3:race': {
+    session: 'race', race: race2026DetailResponse.race, results: race2026DetailResponse.results,
+    qualifying: race2026DetailResponse.qualifying, laps: race2026DetailResponse.laps,
+    prediction: null, longRuns: [], events: quietEvents, circuitHistory: circuitDetailResponse.history,
+  },
+  '30:race': {
+    session: 'race', race: lastRaceDetailResponse.race, results: lastRaceDetailResponse.results,
+    qualifying: lastRaceDetailResponse.qualifying, laps: lastRaceDetailResponse.laps,
+    prediction: null, longRuns: [], events: quietEvents, circuitHistory: circuitDetailResponse.history,
+  },
+  '2:sprint': {
+    session: 'sprint', race: sprintDetailResponse.race, results: sprintDetailResponse.results,
+    qualifying: [], laps: sprintDetailResponse.laps, prediction: trimPrediction(sprintDetailResponse.prediction),
+    longRuns: [], events: { ...quietEvents, raceControlMessages: sprintRaceControlMessages },
+    circuitHistory: circuitDetailResponse.history,
+  },
 };
