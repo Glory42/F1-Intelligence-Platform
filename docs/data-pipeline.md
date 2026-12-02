@@ -28,6 +28,7 @@ All jobs live in `data-engine/src/jobs/`. They are invoked via `src/main.py --jo
 | `ingest_race` | Ingests race results, lap times, and race conditions (weather, SC/VSC, temps), then recomputes the circuit's `sc_probability`: 2018+ |
 | `ingest_race_legacy` | Ingests race results from Ergast (no lap data): pre-2018 (run by `backfill_full.py`, not the CLI) |
 | `compute_season_stats` | Aggregates `driver_season_stats` and `team_season_stats` for a year (includes sprint aggregates) |
+| `mirror_headshots` | Mirrors the season's driver headshots into the public R2 bucket at 64 and 160 px WebP (`drivers/<id>/…`) and writes `drivers.headshot_key`, so pages never hotlink formula1.com. Skips without the `R2_*` variables; re-running is a no-op, and `--year 2024` backfills an older season |
 | `compute_title_odds` | Monte Carlo championship odds into `title_odds_drivers` / `title_odds_teams` (see Title odds below) |
 | `compute_pre_quali` | `--race_id` of the race just completed: the next race's forecast before qualifying (`pre-quali-v1`, ADR 0015) into `pre_quali_predictions`, over this race's lineup. Skips the season finale and races inside the committed fit |
 | `compute_features` | The `weighted-v4` Prediction: 7 features, win probabilities, ranks and the predicted winner, in one transaction. Skips races inside the committed fit (`backfill_all_predictions.py` rebuilds those out-of-sample) |
@@ -175,6 +176,8 @@ compute_title_odds, ingest_qualifying_telemetry   non-fatal, end of the qualifyi
 ingest_race          race_results, lap_times and race story; race.status → completed
       ↓
 compute_season_stats driver_season_stats and team_season_stats
+      ↓
+mirror_headshots     non-fatal: current grid photos → public R2 bucket, headshot_key
       ↓
 compute_title_odds   non-fatal
       ↓

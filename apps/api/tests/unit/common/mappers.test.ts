@@ -25,7 +25,7 @@ const driver: DriverRow = {
   firstName: 'Max',
   lastName: 'Verstappen',
   nationality: 'Dutch',
-  headshotUrl: null,
+  headshotUrl: null, headshotKey: null,
   createdAt: new Date('2025-01-01T00:00:00Z'),
 };
 
@@ -95,6 +95,27 @@ describe('toDriver', () => {
 
   test('null headshotUrl passes through as null', () => {
     expect(toDriver(driver, team).headshotUrl).toBeNull();
+  });
+
+  test('a mirrored headshot is served from the public bucket at two sizes', () => {
+    const original = process.env.R2_PUBLIC_URL;
+    process.env.R2_PUBLIC_URL = 'https://r2.example.com/';
+    try {
+      const result = toDriver({ ...driver, headshotUrl: 'https://media.formula1.com/ver.png', headshotKey: 'drivers/10' }, team);
+      expect([result.headshotUrl, result.headshotSmallUrl]).toEqual([
+        'https://r2.example.com/drivers/10/160.webp',
+        'https://r2.example.com/drivers/10/64.webp',
+      ]);
+    } finally {
+      if (original === undefined) delete process.env.R2_PUBLIC_URL;
+      else process.env.R2_PUBLIC_URL = original;
+    }
+  });
+
+  test('without a mirror the source URL is kept and no small size is offered', () => {
+    delete process.env.R2_PUBLIC_URL;
+    const result = toDriver({ ...driver, headshotUrl: 'https://media.formula1.com/ver.png' }, team);
+    expect([result.headshotUrl, result.headshotSmallUrl]).toEqual(['https://media.formula1.com/ver.png', null]);
   });
 });
 

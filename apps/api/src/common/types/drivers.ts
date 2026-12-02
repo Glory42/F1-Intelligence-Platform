@@ -12,6 +12,8 @@ export type Driver = {
   fullName: string;
   nationality: string | null;
   headshotUrl: string | null;
+  // Present when the headshot is mirrored in the public bucket; pages may use it for small avatars.
+  headshotSmallUrl?: string | null;
   team: Team;
 };
 

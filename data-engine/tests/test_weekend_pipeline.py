@@ -78,6 +78,7 @@ class TestChain:
         assert [s.name for s in wp.chain(ActionKind.MAIN_RACE)] == [
             "ingest_race",
             "compute_season_stats",
+            "mirror_headshots",
             "compute_title_odds",
             "compute_pre_quali",
             "ingest_race_control",
@@ -174,7 +175,7 @@ class TestDueStatuses:
 class TestRepairSteps:
     def test_a_race_results_repair_reruns_what_the_worker_runs_after_the_race(self):
         assert [s.name for s in wp.repair_steps("race_results", "points_present")] == [
-            "ingest_race", "compute_season_stats", "compute_title_odds", "compute_pre_quali",
+            "ingest_race", "compute_season_stats", "mirror_headshots", "compute_title_odds", "compute_pre_quali",
             "ingest_race_control", "ingest_overtakes", "ingest_team_radio", "ingest_stints", "ingest_pit_stops",
             "ingest_race_control_sprint", "ingest_overtakes_sprint", "ingest_team_radio_sprint",
             "ingest_stints_sprint", "ingest_pit_stops_sprint",
@@ -223,7 +224,7 @@ class TestRepairPlan:
             "ingest_qualifying", "ingest_fp2", "compute_features",
             "compute_title_odds", "ingest_qualifying_telemetry",
         ]
-        assert names[5:8] == ["ingest_race", "compute_season_stats", "compute_title_odds"]
+        assert names[5:9] == ["ingest_race", "compute_season_stats", "mirror_headshots", "compute_title_odds"]
 
     def test_checks_without_a_repair_path_add_nothing(self):
         assert wp.repair_plan([("fp2_long_run_times", "driver_coverage")]) == ()

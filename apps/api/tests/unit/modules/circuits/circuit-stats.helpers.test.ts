@@ -24,7 +24,7 @@ const team: TeamRow = {
 function driver(over: Partial<DriverRow> = {}): DriverRow {
   return {
     id: 10, seasonId: 2024, teamId: 1, driverNumber: 4, code: 'NOR',
-    firstName: 'Lando', lastName: 'Norris', nationality: 'British', headshotUrl: null,
+    firstName: 'Lando', lastName: 'Norris', nationality: 'British', headshotUrl: null, headshotKey: null,
     createdAt: new Date('2024-01-01T00:00:00Z'),
     ...over,
   };
