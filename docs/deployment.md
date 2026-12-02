@@ -207,6 +207,11 @@ curl -sI https://f1.gorkemkaryol.dev/_astro/<file>.js | grep -i cf-cache-status
 trims upper-tier requests for those static assets. It does not change the Worker's page or API cache
 (the responses are `DYNAMIC` to the zone), so it will not make a warmup shorter.
 
+Only `/docs/*` is served without a Worker render: the pages are prerendered at build and listed in
+`_routes.json`'s `exclude`. Everything else is server-rendered and then held by the page cache, warmed
+after a deploy by `cache-warmup.yml`. Data pages stay dynamic on purpose: their `?tab=` variants cannot
+be served by a static asset, and their content changes on race weekends.
+
 ### Crawlers (Cloudflare WAF, one-time)
 
 The API's `robots.txt` disallows everything and the site's lists what it allows, but Meta's `meta-webindexer`
