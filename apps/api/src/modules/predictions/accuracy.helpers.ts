@@ -1,6 +1,9 @@
 import type { AccuracyBucket, PredictionHistoryItem, SeasonAccuracy, SeasonCalibration } from '../../common/types';
 
-function toBucket(items: PredictionHistoryItem[]): AccuracyBucket {
+// The aggregate only reads these three fields; the shared cases file relies on that.
+type DecidedItem = Pick<PredictionHistoryItem, 'raceDate' | 'isSprint' | 'correct'>;
+
+function toBucket(items: DecidedItem[]): AccuracyBucket {
   const decided = items.filter((i) => i.correct !== null);
   const correct = decided.filter((i) => i.correct === true).length;
   return {
@@ -13,10 +16,10 @@ function toBucket(items: PredictionHistoryItem[]): AccuracyBucket {
 // Year comes from raceDate's 'YYYY-MM-DD' prefix, not Date/getFullYear(), to sidestep
 // timezone ambiguity. Splits GP vs sprint so one doesn't skew the other's accuracy.
 export function aggregateAccuracyBySeason(
-  items: PredictionHistoryItem[],
+  items: DecidedItem[],
   calibration: Map<number, SeasonCalibration> = new Map(),
 ): SeasonAccuracy[] {
-  const byYear = new Map<number, { gp: PredictionHistoryItem[]; sprint: PredictionHistoryItem[] }>();
+  const byYear = new Map<number, { gp: DecidedItem[]; sprint: DecidedItem[] }>();
 
   for (const item of items) {
     const year = Number(item.raceDate.slice(0, 4));

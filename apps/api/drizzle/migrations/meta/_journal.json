@@ -246,6 +246,13 @@
       "when": 1796199678510,
       "tag": "0034_silent_scrambler",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796207249751,
+      "tag": "0035_wild_sage",
+      "breakpoints": true
     }
   ]
 }

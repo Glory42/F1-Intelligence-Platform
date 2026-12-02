@@ -8,6 +8,7 @@ from typing import Any, Callable, Optional
 
 from src.jobs import (
     compute_features,
+    compute_prediction_accuracy,
     compute_pre_quali,
     compute_season_stats,
     compute_sprint_features,
@@ -88,6 +89,7 @@ JOB_LIST: tuple[Job, ...] = (
     Job("ingest_qualifying_telemetry", Needs.SESSION, lambda a: ingest_qualifying_telemetry.run(
         a.year, a.round_number, session_type="SQ" if a.session is SPRINT else "Q")),
     Job("compute_season_stats", Needs.YEAR, lambda a: compute_season_stats.run(a.year)),
+    Job("compute_prediction_accuracy", Needs.NONE, lambda a: compute_prediction_accuracy.run()),
     Job("mirror_headshots", Needs.YEAR, lambda a: mirror_headshots.run(a.year)),
     Job("compute_title_odds", Needs.YEAR, lambda a: compute_title_odds.run(a.year)),
     Job("compute_sprint_features", Needs.RACE, lambda a: compute_sprint_features.run(a.race_id)),

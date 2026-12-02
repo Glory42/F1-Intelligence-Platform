@@ -56,6 +56,7 @@ seasons
   └── title_odds_drivers   (FK → drivers): one row per driver per round
   └── title_odds_teams     (FK → teams)  : one row per team per round
   └── team_season_stats    (FK → teams)
+  └── prediction_accuracy  (FK → seasons): one precomputed scorecard row per season
 
 circuits      (static, seeded once)
 history_drivers / history_constructors / history_constructor_seasons / history_constructor_lineage / f1db_imports
@@ -604,6 +605,24 @@ prediction can show how each driver's chance moved. Migration `0033`.
 | `model_version` | varchar(20) | `pre-quali-v1` |
 | `computed_at` | timestamptz | |
 | UNIQUE | `(race_id, driver_id)` | |
+
+---
+
+### `prediction_accuracy`
+The scorecard's per-season aggregate, precomputed by `compute_prediction_accuracy` after each race so
+`GET /api/predictions/accuracy` never rescans every prediction and feature row on a cold cache. Kept
+current for **all** seasons each run; ~4 KB a season. Migration `0035`.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `id` | serial PK | |
+| `season_id` | FK → seasons, UNIQUE | One row per season |
+| `year` | integer | Denormalised for ordering |
+| `payload` | jsonb | The `SeasonAccuracy` the API serves: `gp`/`sprint`/`overall` buckets + `calibration` |
+| `computed_at` | timestamptz | |
+
+The API falls back to scoring the raw tables when the table is empty (a fresh deploy before the job
+has run). The formulas are pinned by `docs/accuracy-cases.json`, asserted in TypeScript and Python.
 
 ---
 

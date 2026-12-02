@@ -79,7 +79,9 @@ class TestRepairExecution:
     def test_a_race_results_repair_runs_what_the_worker_runs_after_the_race(self, monkeypatch):
         _, calls = _run(monkeypatch, [{"id": 1}, [_issue(table_name="race_results", check_name="row_count")], []])
         names = [name for name, _ in calls]
-        assert names[:4] == ["ingest_race", "compute_season_stats", "mirror_headshots", "compute_title_odds"]
+        assert names[:5] == [
+            "ingest_race", "compute_season_stats", "compute_prediction_accuracy", "mirror_headshots", "compute_title_odds",
+        ]
         assert "ingest_race_control" in names and "ingest_pit_stops_sprint" in names
 
     def test_issues_on_the_same_race_share_one_pass(self, monkeypatch):

@@ -68,6 +68,8 @@ def _step(job: str, session: RaceSession = RACE) -> Callable[[RaceRunContext], A
 # sprint), derived from the job registry. Tests swap entries here rather than patching each job module.
 JOBS: dict[str, Callable[[RaceRunContext], Any]] = {
     **{job.name: _step(job.name) for job in REGISTRY.values() if job.needs in (Needs.ROUND, Needs.YEAR, Needs.RACE)},
+    # Jobs that sweep every season ignore the race context; a chain may still run them here.
+    **{job.name: (lambda ctx, job=job: job.run(JobArgs())) for job in REGISTRY.values() if job.needs is Needs.NONE},
     **{step_name(job.name, session.tag): _step(job.name, session)
        for job in REGISTRY.values() if job.needs is Needs.SESSION for session in RACE_SESSIONS},
 }
@@ -118,6 +120,8 @@ _CHAINS: dict[ActionKind, tuple[JobStep, ...]] = {
     ActionKind.MAIN_RACE: (
         JobStep("ingest_race", commits_status="completed"),
         JobStep("compute_season_stats"),
+        # The scorecard reads this precomputed table instead of rescoring every prediction.
+        JobStep("compute_prediction_accuracy", optional=True),
         # New grid photos land with the race ingest: mirror them once, best-effort.
         JobStep("mirror_headshots", optional=True),
         _TITLE_ODDS,

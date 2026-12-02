@@ -1,0 +1,283 @@
+{
+  "description": "Shared by apps/api/tests/unit/modules/predictions/accuracy-cases.test.ts and data-engine/tests/test_prediction_accuracy.py: the Python ETL must score a season exactly as the API always has.",
+  "history": [
+    {
+      "raceDate": "2025-09-07",
+      "isSprint": false,
+      "correct": true
+    },
+    {
+      "raceDate": "2025-06-15",
+      "isSprint": false,
+      "correct": false
+    },
+    {
+      "raceDate": "2025-05-03",
+      "isSprint": true,
+      "correct": true
+    },
+    {
+      "raceDate": "2024-07-21",
+      "isSprint": false,
+      "correct": null
+    },
+    {
+      "raceDate": "2024-03-02",
+      "isSprint": true,
+      "correct": false
+    },
+    {
+      "raceDate": "2023-10-08",
+      "isSprint": false,
+      "correct": null
+    }
+  ],
+  "calibration": {
+    "probabilities": [
+      {
+        "raceId": 1,
+        "year": 2025,
+        "driverId": 1,
+        "winProbability": 0.5
+      },
+      {
+        "raceId": 1,
+        "year": 2025,
+        "driverId": 2,
+        "winProbability": 0.3
+      },
+      {
+        "raceId": 1,
+        "year": 2025,
+        "driverId": 3,
+        "winProbability": 0.2
+      },
+      {
+        "raceId": 2,
+        "year": 2025,
+        "driverId": 1,
+        "winProbability": 0.2
+      },
+      {
+        "raceId": 2,
+        "year": 2025,
+        "driverId": 2,
+        "winProbability": 0.8
+      },
+      {
+        "raceId": 3,
+        "year": 2024,
+        "driverId": 1,
+        "winProbability": 1
+      },
+      {
+        "raceId": 4,
+        "year": 2024,
+        "driverId": 1,
+        "winProbability": 0.4
+      }
+    ],
+    "winners": [
+      {
+        "raceId": 1,
+        "driverId": 1
+      },
+      {
+        "raceId": 2,
+        "driverId": 2
+      },
+      {
+        "raceId": 3,
+        "driverId": 1
+      },
+      {
+        "raceId": 4,
+        "driverId": 2
+      }
+    ],
+    "poles": [
+      {
+        "raceId": 1,
+        "driverId": 1
+      },
+      {
+        "raceId": 2,
+        "driverId": 2
+      }
+    ]
+  },
+  "expected": {
+    "seasons": [
+      {
+        "year": 2025,
+        "gp": {
+          "races": 2,
+          "correct": 1,
+          "accuracyPct": 50
+        },
+        "sprint": {
+          "races": 1,
+          "correct": 1,
+          "accuracyPct": 100
+        },
+        "overall": {
+          "races": 3,
+          "correct": 2,
+          "accuracyPct": 67
+        },
+        "calibration": {
+          "races": 2,
+          "poleWinRate": 1,
+          "bins": [
+            {
+              "from": 0.2,
+              "predictions": 2,
+              "wins": 0,
+              "probabilitySum": 0.4
+            },
+            {
+              "from": 0.3,
+              "predictions": 1,
+              "wins": 0,
+              "probabilitySum": 0.3
+            },
+            {
+              "from": 0.5,
+              "predictions": 1,
+              "wins": 1,
+              "probabilitySum": 0.5
+            },
+            {
+              "from": 0.8,
+              "predictions": 1,
+              "wins": 1,
+              "probabilitySum": 0.8
+            }
+          ],
+          "model": {
+            "brier": 0.23,
+            "logLoss": 0.4581
+          },
+          "pole": {
+            "brier": 0,
+            "logLoss": 0
+          },
+          "uniform": {
+            "brier": 0.5833,
+            "logLoss": 0.8959
+          }
+        }
+      },
+      {
+        "year": 2024,
+        "gp": {
+          "races": 0,
+          "correct": 0,
+          "accuracyPct": null
+        },
+        "sprint": {
+          "races": 1,
+          "correct": 0,
+          "accuracyPct": 0
+        },
+        "overall": {
+          "races": 1,
+          "correct": 0,
+          "accuracyPct": 0
+        },
+        "calibration": {
+          "races": 1,
+          "poleWinRate": 1,
+          "bins": [
+            {
+              "from": 0.9,
+              "predictions": 1,
+              "wins": 1,
+              "probabilitySum": 1
+            }
+          ],
+          "model": {
+            "brier": 0,
+            "logLoss": 0
+          },
+          "pole": {
+            "brier": 0,
+            "logLoss": 0
+          },
+          "uniform": {
+            "brier": 0,
+            "logLoss": 0
+          }
+        }
+      }
+    ],
+    "calibration": {
+      "2024": {
+        "races": 1,
+        "poleWinRate": 1,
+        "bins": [
+          {
+            "from": 0.9,
+            "predictions": 1,
+            "wins": 1,
+            "probabilitySum": 1
+          }
+        ],
+        "model": {
+          "brier": 0,
+          "logLoss": 0
+        },
+        "pole": {
+          "brier": 0,
+          "logLoss": 0
+        },
+        "uniform": {
+          "brier": 0,
+          "logLoss": 0
+        }
+      },
+      "2025": {
+        "races": 2,
+        "poleWinRate": 1,
+        "bins": [
+          {
+            "from": 0.2,
+            "predictions": 2,
+            "wins": 0,
+            "probabilitySum": 0.4
+          },
+          {
+            "from": 0.3,
+            "predictions": 1,
+            "wins": 0,
+            "probabilitySum": 0.3
+          },
+          {
+            "from": 0.5,
+            "predictions": 1,
+            "wins": 1,
+            "probabilitySum": 0.5
+          },
+          {
+            "from": 0.8,
+            "predictions": 1,
+            "wins": 1,
+            "probabilitySum": 0.8
+          }
+        ],
+        "model": {
+          "brier": 0.23,
+          "logLoss": 0.4581
+        },
+        "pole": {
+          "brier": 0,
+          "logLoss": 0
+        },
+        "uniform": {
+          "brier": 0.5833,
+          "logLoss": 0.8959
+        }
+      }
+    }
+  }
+}
