@@ -106,6 +106,7 @@ apps/api/
 │   │   │   ├── driver_prediction_features.ts  # weighted-v4: features JSONB (value + contribution per feature)
 │   │   │   ├── driver_sprint_features.ts  # sprint-v3: features JSONB like the GP (sprint-v2's *_score columns legacy)
 │   │   │   ├── pre_quali_predictions.ts   # pre-quali-v1: a GP's forecast before qualifying, one row per driver of the previous race's lineup
+│   │   │   ├── prediction_accuracy.ts     # One precomputed SeasonAccuracy payload per season, written by the ETL
 │   │   │   ├── fp2_long_run_times.ts      # FP2 per-driver long-run stint data (FP1 fallback on sprint weekends)
 │   │   │   ├── sprint_predictions.ts      # Sprint predicted winner
 │   │   │   ├── data_quality_runs.ts       # One row per data-quality audit run (summary JSON)
@@ -842,6 +843,7 @@ data-engine/
 │   │   ├── registry.py                 # The one job list: Job(name, needs, run); main.py and weekend_pipeline.JOBS read it
 │   │   ├── compute_features.py         # weighted-v4 Prediction: committed fit → features JSONB, probabilities, winner in one transaction
 │   │   ├── compute_pre_quali.py        # pre-quali-v1: after a race, the next race's forecast before qualifying → pre_quali_predictions
+│   │   ├── compute_prediction_accuracy.py # Scores every season's accuracy + GP calibration → prediction_accuracy (one row per season)
 │   │   ├── compute_sprint_features.py  # sprint-v3 Prediction: weighted-v4's committed weights on sprint_features, stored like a GP, winner in one transaction
 │   │   ├── import_f1db.py              # Import an extracted F1DB release → history_* tables (weekly GitHub Action or local; skips imported versions)
 │   │   ├── data_quality_audit.py        # Per-table completeness/coverage audit → data_quality_runs/issues
@@ -869,6 +871,7 @@ data-engine/
 │       ├── telemetry.py           # build_lap_telemetry(): resample either adapter's car/position samples onto a 10 m distance grid; telemetry_samples(): JSONB shape
 │       ├── fastf1_session.py      # the FastF1 adapter (local 2018–2022 backfills + legacy jobs): same session_records as OpenF1, lap_records(), get_session()
 │       ├── title_odds.py          # Plackett-Luce finishing-order sampling + season simulation → title odds (ADR 0007)
+│       ├── prediction_accuracy.py # accuracy_by_season() + calibration_by_season(): the API's formulas in Python, pinned by docs/accuracy-cases.json
 │       ├── finishing_order.py     # place_probabilities() (Plackett–Luce + Henery discount), podium_probabilities() (PODIUM_DISCOUNT 0.8), podium_updates() for the backfill
 │       ├── storage_guard.py       # storage_tier()/read_storage_tier(): Neon Free 1 GB tiers gating optional writes + backfills
 │       ├── logging_utils.py       # log_job_failure(), log_job_ok(), peak_rss_mb(): structured JSON job logs + optional deduped webhook alert
@@ -978,6 +981,8 @@ data-engine/
 │   ├── test_f1db_results.py        # F1DB driver matching (accents, surname, aliases) + race/qualifying row building
 │   ├── test_f1db_backfill.py       # plan_season: stand-ins sharing a number, NAN codes, merges, wrong-driver deletes
 │   ├── test_compute_pre_quali.py   # pre-quali-v1: next race over the lineup just raced, one transaction, finale and in-sample skips
+│   ├── test_compute_prediction_accuracy.py # per-season payloads, undecided sessions unscored, sprint bucket
+│   ├── test_prediction_accuracy.py # shared cases with the API: docs/accuracy-cases.json
 │   └── test_compute_sprint_features.py # sprint-v3: GP weights on the sprint grid, stored like a GP, one transaction, in-sample skip
 ├── docker-compose.backtest.yml    # Local Postgres (:5434) holding the Neon snapshot scripts/backtest.py replays
 ├── render.yaml                    # Render web service f1-data-engine: `python -m src.server` (worker loop + dashboard), PYTHON_VERSION 3.12.8,

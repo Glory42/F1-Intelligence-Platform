@@ -27,3 +27,4 @@ export * from './title_odds';
 export * from './race_story';
 export * from './qualifying_lap_telemetry';
 export * from './history';
+export * from './prediction_accuracy';

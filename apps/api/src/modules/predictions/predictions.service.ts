@@ -2,7 +2,7 @@ import { eq, desc, asc, inArray, and } from 'drizzle-orm';
 import type { Db } from '../../config/database';
 import {
   races, circuits, racePredictions, driverPredictionFeatures,
-  drivers, teams, seasons, driverSeasonStats, sprintPredictions,
+  drivers, teams, seasons, driverSeasonStats, sprintPredictions, predictionAccuracy,
 } from '../../db/schema';
 import type { PredictionHistoryItem, IntelStandingRow, ModelInfo, SeasonAccuracy } from '../../common/types';
 import { resolveSeason } from '../../common/standings';
@@ -108,7 +108,23 @@ export class PredictionsService {
       .where(inArray(table.raceId, raceIds));
   }
 
+  // A deploy can land before its migration: fall back rather than 500 on a missing table.
+  private async findPrecomputedAccuracy(db: Db): Promise<SeasonAccuracy[]> {
+    try {
+      const rows = await db
+        .select({ payload: predictionAccuracy.payload })
+        .from(predictionAccuracy)
+        .orderBy(desc(predictionAccuracy.year));
+      return rows.map((row) => row.payload);
+    } catch {
+      return [];
+    }
+  }
+
   async findAccuracyBySeason(db: Db): Promise<SeasonAccuracy[]> {
+    const stored = await this.findPrecomputedAccuracy(db);
+    // Before the ETL has filled the table (a fresh deploy), score the raw rows the old way.
+    if (stored.length > 0) return stored;
     const [allHistory, gpCalibration] = await Promise.all([this.findHistory(db), calibration.findGpCalibration(db)]);
     return aggregateAccuracyBySeason(allHistory, gpCalibration);
   }
