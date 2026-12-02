@@ -1,4 +1,3 @@
-import type { Driver } from './drivers';
 import type { Team } from './teams';
 
 export type TyreStint = {
@@ -11,7 +10,16 @@ export type TyreStint = {
 
 export type PitStop = { lapNumber: number; pitLaneMs: number | null; stationaryMs: number | null };
 
-export type DriverStrategy = { driver: Driver; finishPosition: number | null; stints: TyreStint[]; pitStops: PitStop[] };
+// The strategy tab draws the code, name and team colour/name: no photo or career fields, which keeps
+// a full grid's stints inside the 15 KB egress budget.
+export type StrategyDriver = {
+  id: number;
+  code: string;
+  fullName: string;
+  team: { id: number; teamKey: string; name: string };
+};
+
+export type DriverStrategy = { driver: StrategyDriver; finishPosition: number | null; stints: TyreStint[]; pitStops: PitStop[] };
 
 // 'openf1' = recorded stints (OpenF1 from 2023, FastF1 before); 'derived' = reconstructed from accurate lap_times only, so gaps
 // around pit laps are expected; 'none' = no tyre data at all.

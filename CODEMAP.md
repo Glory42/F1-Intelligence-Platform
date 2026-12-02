@@ -56,7 +56,7 @@ apps/api/
 │   │   ├── types/                 # Response types per domain (api, seasons, circuits, drivers, teams, races, race-events,
 │   │   │                          #   strategy, race-story, telemetry, predictions, sprint, history, quality) + index.ts barrel
 │   │   ├── stats.ts               # median(): shared by teammate battle and tyre degradation
-│   │   ├── constants.ts           # SPRINT_FORMATS: single source of truth shared by all services
+│   │   ├── constants.ts           # SPRINT_FORMATS + PAYLOAD_BUDGET_BYTES (E2 egress ceilings for strategy, insights, race story, telemetry)
 │   │   ├── mappers.ts             # toDriver(), toTeam(), toRace(), toCircuit(), toRaceResult(), toQualifyingResult(), toSprintResult(): canonical row→DTO mappers used by all services
 │   │   ├── standings.ts           # resolveSeason(), buildStandings(), buildCareerStats(), championshipPoints(), sortByChampionshipStanding(): shared standings/career-stats pipeline for drivers, teams, predictions; drivers/teams pass a StatsAdapter
 │   │   ├── session-kind.ts        # GP / SPRINT descriptors: prediction, feature, lap and result tables, date column, upcoming/done, preQuali (GP only)
@@ -241,6 +241,7 @@ apps/api/
 │   │   ├── teams/team-pit-stops.test.ts # one team's timed GP stops, in round and lap order
 │   │   ├── seasons/seasons.test.ts # race and completed counts
 │   │   ├── home/home.test.ts       # /api/home: active year, last/next race, recap/detail, standings in one answer
+│   │   ├── payload-budgets/payload-budgets.test.ts # full-grid strategy/insights/story/telemetry under their E2 byte ceilings
 │   │   ├── race-page/race-page.test.ts # /races/:id/page: trimmed prediction, events, circuit history, sprint rows, 404s
 │   │   ├── search/search.test.ts   # cross-season dedup
 │   │   ├── predictions/predictions.test.ts # upcoming/by-id/history/standings/accuracy/model-info, pre-quali upcoming + preQualiProbability

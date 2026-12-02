@@ -4,7 +4,7 @@ import {
   drivers, lapTimes, racePitStops, raceResults, raceStints, sprintLapTimes, sprintResults, teams,
 } from '../../db/schema';
 import type { RaceSession, StrategyResponse, TyreStint } from '../../common/types';
-import { toDriver } from '../../common/mappers';
+import { toStrategyDriver } from '../../common/mappers';
 
 export class StrategyService {
   async findStrategy(db: Db, raceId: number, session: RaceSession): Promise<StrategyResponse> {
@@ -42,7 +42,7 @@ export class StrategyService {
     return {
       source,
       drivers: entrantRows.map((r) => ({
-        driver: toDriver(r.driver, r.team),
+        driver: toStrategyDriver(r.driver, r.team),
         finishPosition: r.finishPosition,
         stints: stints.filter((s) => s.driverId === r.driver.id).map((s) => s.stint),
         pitStops: pitRows
