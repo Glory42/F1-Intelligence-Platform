@@ -19,6 +19,11 @@ All responses follow this envelope:
 { "data": null, "error": { "code": "ERROR_CODE", "message": "..." } }
 ```
 
+**Payload budgets:** `strategy`, `strategy-insights`, `race-story` and `telemetry` are asserted against
+the roadmap's E2 ceilings (15/15/40/60 KB of raw JSON, `common/constants.ts`) by
+`tests/integration/payload-budgets/`; a response that grows past its budget fails CI. The strategy
+route carries a lean driver (id, code, name, team id/key/name) because the tab only draws those.
+
 No authentication. All endpoints are read-only GET.
 
 **Caching:** every route's `Cache-Control` comes from the data it returns, never from a client

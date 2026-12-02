@@ -2,7 +2,7 @@ import type {
   drivers, teams, races, circuits, raceResults, qualifyingResults, sprintResults,
 } from '../db/schema';
 import type {
-  Driver, Team, Race, Circuit, RaceResult, QualifyingResult, SprintResult,
+  Driver, StrategyDriver, Team, Race, Circuit, RaceResult, QualifyingResult, SprintResult,
 } from './types';
 import { SPRINT_FORMATS } from './constants';
 
@@ -31,6 +31,16 @@ export function toDriver(d: typeof drivers.$inferSelect, t: typeof teams.$inferS
     fullName: `${d.firstName} ${d.lastName}`, nationality: d.nationality,
     ...headshotUrls(d),
     team: toTeam(t),
+  };
+}
+
+// The strategy tab's lean driver: code, name and team colour/name only (see StrategyDriver).
+export function toStrategyDriver(d: typeof drivers.$inferSelect, t: typeof teams.$inferSelect): StrategyDriver {
+  return {
+    id: d.id,
+    code: d.code,
+    fullName: `${d.firstName} ${d.lastName}`,
+    team: { id: t.id, teamKey: t.teamKey, name: t.name },
   };
 }
 
