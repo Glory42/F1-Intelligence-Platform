@@ -68,12 +68,22 @@ secret, so it lives directly in this file instead of the dashboard either way.
 | `DASHBOARD_PASSWORD` | Render → Service → Environment → Environment Variables |
 | `DASHBOARD_USER` | Render → Service → Environment → Environment Variables (optional, defaults to `admin`) |
 | `ALERT_WEBHOOK_URL` | Render → Service → Environment → Environment Variables (optional) |
+| `R2_ENDPOINT_URL` | Render → Environment (optional): `https://<account_id>.r2.cloudflarestorage.com` |
+| `R2_ACCESS_KEY_ID` | Render → Environment (optional): R2 token with *Workers R2 Storage → Edit* |
+| `R2_SECRET_ACCESS_KEY` | Render → Environment (optional) |
+| `R2_BUCKET` | Render → Environment (optional): the public bucket behind `R2_PUBLIC_URL` |
 
 `DASHBOARD_PASSWORD` gates the live activity dashboard behind a login form at `/login` that sets a signed session cookie (7-day expiry, keyed on `DASHBOARD_PASSWORD`: rotating the password signs everyone out). Without it set, the dashboard returns 503 for everyone. `/healthz` is public and returns 503 once the last successful worker cycle is more than 8 hours old; the `HEAD` liveness endpoint used by UptimeRobot stays open regardless.
 
 `ALERT_WEBHOOK_URL` (optional) receives one JSON message per failing job/race per hour; it accepts the
 `content` field Discord uses and the `text` field Slack uses. A webhook outage is swallowed so it can
 never fail the job itself.
+
+The four `R2_*` variables enable `mirror_headshots`: after each race it copies the season's driver
+photos into `R2_BUCKET` as `drivers/<driverId>/64.webp` and `160.webp` (immutable, one year) and sets
+`drivers.headshot_key`; the API turns that key into URLs with `R2_PUBLIC_URL`, so pages stop hotlinking
+formula1.com. Without the four values the job logs a skip and leaves the source URLs in place. The
+bucket is the same public one that serves circuit images.
 
 ---
 

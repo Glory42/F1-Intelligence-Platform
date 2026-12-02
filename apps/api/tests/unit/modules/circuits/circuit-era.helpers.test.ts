@@ -21,7 +21,7 @@ function team(over: Partial<TeamRow> = {}): TeamRow {
 function driver(over: Partial<DriverRow> = {}): DriverRow {
   return {
     id: 1, seasonId: 2024, teamId: 1, driverNumber: 1, code: 'VER',
-    firstName: 'Max', lastName: 'Verstappen', nationality: 'Dutch', headshotUrl: null,
+    firstName: 'Max', lastName: 'Verstappen', nationality: 'Dutch', headshotUrl: null, headshotKey: null,
     createdAt: new Date('2024-01-01T00:00:00Z'),
     ...over,
   };

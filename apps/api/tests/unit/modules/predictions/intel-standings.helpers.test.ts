@@ -17,7 +17,7 @@ const team: typeof teams.$inferSelect = {
 function driver(id: number, code: string): typeof drivers.$inferSelect {
   return {
     id, seasonId: 2025, teamId: 1, driverNumber: id, code,
-    firstName: code, lastName: `Last${id}`, nationality: 'Dutch', headshotUrl: null,
+    firstName: code, lastName: `Last${id}`, nationality: 'Dutch', headshotUrl: null, headshotKey: null,
     createdAt: new Date('2025-01-01T00:00:00Z'),
   };
 }

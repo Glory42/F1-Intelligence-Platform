@@ -127,6 +127,7 @@ Season-scoped: a driver row exists per year they raced.
 | `last_name` | varchar(50) | |
 | `nationality` | varchar(50) | |
 | `headshot_url` | varchar(255) | From OpenF1 (FastF1 for seasons ingested before Oct 2026), 2019+ |
+| `headshot_key` | varchar(120) | Set by `mirror_headshots` once the photo is in the public bucket at `drivers/<id>/64.webp` + `160.webp`; the API builds both URLs from `R2_PUBLIC_URL` |
 | UNIQUE | `(season_id, first_name, last_name)` | One row per person per season (migration `0028`, ADR 0009) |
 | INDEX | `(season_id, driver_number)` | Not unique (`0027`): before 2014 a stand-in shared the regular driver's car number |
 

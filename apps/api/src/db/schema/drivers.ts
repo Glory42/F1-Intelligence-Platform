@@ -12,6 +12,8 @@ export const drivers = pgTable('drivers', {
   lastName: varchar('last_name', { length: 50 }).notNull(),
   nationality: varchar('nationality', { length: 50 }),
   headshotUrl: varchar('headshot_url', { length: 255 }),
+  // Set once the mirror job has put 64/160 WebP copies in the public bucket (`drivers/<id>`).
+  headshotKey: varchar('headshot_key', { length: 120 }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [
   // Not unique: before 2014 numbers belonged to the car, so a stand-in shared the regular driver's.

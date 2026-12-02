@@ -12,12 +12,24 @@ export function toTeam(t: typeof teams.$inferSelect): Team {
   return { id: t.id, seasonId: t.seasonId, teamKey: t.teamKey, name: t.name, nationality: t.nationality };
 }
 
+// A mirrored headshot is served from the public bucket at two sizes; anything else keeps its source.
+function headshotUrls(d: typeof drivers.$inferSelect): Pick<Driver, 'headshotUrl' | 'headshotSmallUrl'> {
+  const base = (globalThis.process?.env?.R2_PUBLIC_URL || '').replace(/\/$/, '');
+  if (d.headshotKey && base) {
+    return {
+      headshotUrl: `${base}/${d.headshotKey}/160.webp`,
+      headshotSmallUrl: `${base}/${d.headshotKey}/64.webp`,
+    };
+  }
+  return { headshotUrl: d.headshotUrl ?? null, headshotSmallUrl: null };
+}
+
 export function toDriver(d: typeof drivers.$inferSelect, t: typeof teams.$inferSelect): Driver {
   return {
     id: d.id, seasonId: d.seasonId, teamId: d.teamId, driverNumber: d.driverNumber,
     code: d.code, firstName: d.firstName, lastName: d.lastName,
     fullName: `${d.firstName} ${d.lastName}`, nationality: d.nationality,
-    headshotUrl: d.headshotUrl ?? null,
+    ...headshotUrls(d),
     team: toTeam(t),
   };
 }

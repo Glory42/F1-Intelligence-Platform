@@ -239,6 +239,13 @@
       "when": 1794480988342,
       "tag": "0033_pre_quali_predictions",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796199678510,
+      "tag": "0034_silent_scrambler",
+      "breakpoints": true
     }
   ]
 }

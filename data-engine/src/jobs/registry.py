@@ -24,6 +24,7 @@ from src.jobs import (
     ingest_sprint_qualifying,
     ingest_stints,
     ingest_team_radio,
+    mirror_headshots,
     sync_schedule,
     sync_season,
 )
@@ -87,6 +88,7 @@ JOB_LIST: tuple[Job, ...] = (
     Job("ingest_qualifying_telemetry", Needs.SESSION, lambda a: ingest_qualifying_telemetry.run(
         a.year, a.round_number, session_type="SQ" if a.session is SPRINT else "Q")),
     Job("compute_season_stats", Needs.YEAR, lambda a: compute_season_stats.run(a.year)),
+    Job("mirror_headshots", Needs.YEAR, lambda a: mirror_headshots.run(a.year)),
     Job("compute_title_odds", Needs.YEAR, lambda a: compute_title_odds.run(a.year)),
     Job("compute_sprint_features", Needs.RACE, lambda a: compute_sprint_features.run(a.race_id)),
     Job("compute_features", Needs.RACE, lambda a: compute_features.run(a.race_id)),

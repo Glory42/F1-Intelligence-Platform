@@ -118,6 +118,8 @@ _CHAINS: dict[ActionKind, tuple[JobStep, ...]] = {
     ActionKind.MAIN_RACE: (
         JobStep("ingest_race", commits_status="completed"),
         JobStep("compute_season_stats"),
+        # New grid photos land with the race ingest: mirror them once, best-effort.
+        JobStep("mirror_headshots", optional=True),
         _TITLE_ODDS,
         # The next race's forecast before qualifying: it only needs races already run.
         JobStep("compute_pre_quali", optional=True),
