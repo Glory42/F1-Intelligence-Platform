@@ -19,11 +19,19 @@ const { history } = Astro.props;
           <span class="font-mono text-[10px] text-muted-foreground w-8">{race.year}</span>
           {race.winner ? (
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 shrink-0 border-b-2 overflow-hidden bg-white/[0.02] flex items-end justify-center" style={`border-color: ${getTeamColor(race.winner.team.teamKey)}`}>
-                {race.winner.headshotUrl ? (
-                  <img src={race.winner.headshotUrl} alt={race.winner.fullName} class="w-full h-full object-cover object-top" loading="lazy" />
-                ) : (
-                  <User size={24} className="text-white/20 mb-1" />
+              <div class="relative w-10 h-10 shrink-0 border-b-2 overflow-hidden bg-white/[0.02] flex items-end justify-center" style={`border-color: ${getTeamColor(race.winner.team.teamKey)}`}>
+                <User size={24} className="text-white/20 mb-1" />
+                {race.winner.headshotUrl && (
+                  <img
+                    src={race.winner.headshotUrl}
+                    alt={race.winner.fullName}
+                    width={40}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
+                    class="absolute inset-0 w-full h-full object-cover object-top"
+                    onerror="this.remove()"
+                  />
                 )}
               </div>
               <div class="flex flex-col">

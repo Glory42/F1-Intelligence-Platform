@@ -79,19 +79,25 @@ export function GlobalSearch({ initiallyOpen = false }: GlobalSearchProps) {
                   className="relative flex cursor-pointer select-none items-center rounded-sm px-2 py-2 text-sm outline-none data-[selected=true]:bg-white/10 data-[selected=true]:text-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50"
                 >
                   <div className="flex items-center w-full">
-                    {driver.headshotUrl ? (
-                      <img
-                        src={driver.headshotUrl}
-                        alt={driver.fullName}
-                        className="mr-3 h-6 w-6 rounded-full object-cover object-top border border-white/10 bg-white/5"
-                      />
-                    ) : (
-                      <div className="mr-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5">
-                        <span className="font-mono text-[8px] font-bold text-muted-foreground">
-                          {driver.driverNumber}
-                        </span>
-                      </div>
-                    )}
+                    <span className="relative mr-3 flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-white/5">
+                      <span className="font-mono text-[8px] font-bold text-muted-foreground">
+                        {driver.driverNumber}
+                      </span>
+                      {driver.headshotUrl && (
+                        <img
+                          src={driver.headshotUrl}
+                          srcSet={driver.headshotSmallUrl ? `${driver.headshotSmallUrl} 64w, ${driver.headshotUrl} 160w` : undefined}
+                          sizes="24px"
+                          alt={driver.fullName}
+                          width={24}
+                          height={24}
+                          loading="lazy"
+                          decoding="async"
+                          className="absolute inset-0 h-full w-full object-cover object-top"
+                          onError={(event) => { event.currentTarget.remove(); }}
+                        />
+                      )}
+                    </span>
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold truncate">{driver.fullName}</span>

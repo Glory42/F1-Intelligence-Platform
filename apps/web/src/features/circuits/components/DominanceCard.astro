@@ -71,11 +71,19 @@ const eraTabs = [
           dominance[era].drivers.slice(0, 5).map((dom) => (
             <a href={`/drivers/${dom.driver.id}`} class="flex items-center justify-between p-2 bg-white/[0.01] border border-white/[0.04] border-l-2 hover:bg-white/[0.03] transition-colors group" style={`border-left-color: ${getTeamColor(dom.driver.team.teamKey)}`}>
               <div class="flex items-center gap-3">
-                <div class="w-7 h-7 flex items-end justify-center shrink-0 overflow-hidden bg-white/[0.01]">
-                  {dom.driver.headshotUrl ? (
-                    <img src={dom.driver.headshotUrl} alt={dom.driver.fullName} class="w-full h-full object-cover object-top" loading="lazy" />
-                  ) : (
-                    <User size={16} className="text-white/20 mb-0.5" />
+                <div class="relative w-7 h-7 flex items-end justify-center shrink-0 overflow-hidden bg-white/[0.01]">
+                  <User size={16} className="text-white/20 mb-0.5" />
+                  {dom.driver.headshotUrl && (
+                    <img
+                      src={dom.driver.headshotUrl}
+                      alt={dom.driver.fullName}
+                      width={28}
+                      height={28}
+                      loading="lazy"
+                      decoding="async"
+                      class="absolute inset-0 w-full h-full object-cover object-top"
+                      onerror="this.remove()"
+                    />
                   )}
                 </div>
                 <span class="text-xs font-medium leading-none group-hover:text-white transition-colors">{dom.driver.fullName}</span>

@@ -4,6 +4,7 @@ import { getTeamColor } from '@/lib/f1/teamColors';
 import { getTeamLogo } from '@/lib/f1/teamLogos';
 import { getNationalityFlag, getDriverFlagByCode, getDriverNationalityCode } from '@/lib/f1/countryFlags';
 import type { DriverStanding } from '@/types';
+import DriverAvatar from '@/components/identity/DriverAvatar.astro';
 
 interface Props {
   standings: DriverStanding[];
@@ -55,18 +56,7 @@ const COLUMNS = [
         </div>
         <!-- Driver -->
         <div class="flex items-start sm:items-center gap-2.5 min-w-0">
-          {s.driver.headshotUrl ? (
-            <img
-              src={s.driver.headshotUrl}
-              alt={s.driver.fullName}
-              class="w-9 h-9 object-cover object-top border border-white/[0.08] shrink-0 bg-white/[0.02]"
-              loading="lazy"
-            />
-          ) : (
-            <div class="w-9 h-9 border border-white/[0.08] flex items-center justify-center shrink-0">
-              <span class="font-mono text-[9px] font-bold text-muted-foreground">{s.driver.driverNumber}</span>
-            </div>
-          )}
+          <DriverAvatar driver={s.driver} size={36} />
           <div class="min-w-0">
             <div class="font-semibold text-sm leading-none group-hover:text-[#a855f7] transition-colors duration-150 truncate">{s.driver.fullName}</div>
             <!-- Team: own line, mobile only -->

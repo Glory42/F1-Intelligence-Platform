@@ -7,6 +7,7 @@ interface Props {
   entityType: 'driver' | 'team';
   href: string;
   imageUrl: string | null;
+  imageSmallUrl?: string | null;
   imageAlt: string;
   borderColor: string;
   name: string;
@@ -14,7 +15,7 @@ interface Props {
   flag?: ReactNode;
 }
 
-export function CompareEntityCard({ slot, entityType, href, imageUrl, imageAlt, borderColor, name, subtitle, flag }: Props) {
+export function CompareEntityCard({ slot, entityType, href, imageUrl, imageSmallUrl, imageAlt, borderColor, name, subtitle, flag }: Props) {
   const isDriver = entityType === 'driver';
 
   return (
@@ -27,18 +28,38 @@ export function CompareEntityCard({ slot, entityType, href, imageUrl, imageAlt, 
         <div
           className={
             isDriver
-              ? 'w-14 h-14 border border-white/[0.08] bg-white/[0.01] flex items-end justify-center shrink-0 overflow-hidden'
+              ? 'relative w-14 h-14 border border-white/[0.08] bg-white/[0.01] flex items-end justify-center shrink-0 overflow-hidden'
               : 'w-14 h-14 border border-white/[0.08] bg-white/[0.02] flex items-center justify-center shrink-0 p-1'
           }
         >
-          {imageUrl ? (
+          {isDriver ? (
+            <>
+              <User size={32} className="text-white/20 mb-1" />
+              {imageUrl && (
+                <img
+                  src={imageUrl}
+                  srcSet={imageSmallUrl ? `${imageSmallUrl} 64w, ${imageUrl} 160w` : undefined}
+                  sizes="56px"
+                  alt={imageAlt}
+                  width={56}
+                  height={56}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover object-top"
+                  onError={(event) => { event.currentTarget.remove(); }}
+                />
+              )}
+            </>
+          ) : imageUrl ? (
             <img
               src={imageUrl}
               alt={imageAlt}
-              className={isDriver ? 'w-full h-full object-cover object-top' : 'max-w-full max-h-full object-contain'}
+              width={56}
+              height={56}
+              loading="lazy"
+              decoding="async"
+              className="max-w-full max-h-full object-contain"
             />
-          ) : isDriver ? (
-            <User size={32} className="text-white/20 mb-1" />
           ) : (
             <Shield size={28} className="text-white/20" />
           )}
