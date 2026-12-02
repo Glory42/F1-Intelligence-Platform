@@ -180,6 +180,10 @@ apps/api/
 │       │   ├── history.helpers.ts     # Pure: buildCoreLinks() (F1DB → core page ids, active flag), nearestMonthDay() (wraps New Year), buildChases() (best active driver per record), groupLineages()
 │       │   ├── history.controller.ts  # Also serves /api/drivers/:id/history + /api/teams/:id/history; validates date=MM-DD
 │       │   └── history.module.ts      # GET /records, /milestones, /lineages, /on-this-day
+│       ├── race-page/
+│       │   ├── race-page.service.ts  # findPage(): the race page's detail, trimmed prediction, long runs, four event feeds and circuit history in one answer (GP + sprint)
+│       │   ├── race-page.controller.ts # raceRoute(session) → 404 for a sprint page on a conventional weekend
+│       │   └── race-page.module.ts   # GET /api/races/:id/page
 │       ├── home/
 │       │   └── home.ts            # One file: GET /api/home, the dashboard composed from the season, races, prediction, pre-quali, standings, title odds, history and last-race recap/detail services (one site→API hop)
 │       ├── seasons/
@@ -237,6 +241,7 @@ apps/api/
 │   │   ├── teams/team-pit-stops.test.ts # one team's timed GP stops, in round and lap order
 │   │   ├── seasons/seasons.test.ts # race and completed counts
 │   │   ├── home/home.test.ts       # /api/home: active year, last/next race, recap/detail, standings in one answer
+│   │   ├── race-page/race-page.test.ts # /races/:id/page: trimmed prediction, events, circuit history, sprint rows, 404s
 │   │   ├── search/search.test.ts   # cross-season dedup
 │   │   ├── predictions/predictions.test.ts # upcoming/by-id/history/standings/accuracy/model-info, pre-quali upcoming + preQualiProbability
 │   │   ├── predictions/title-odds.test.ts  # latest-round odds ranked + history, expected-points tiebreak, finish counts
@@ -292,6 +297,7 @@ A module with a second query area adds another `*.service.ts` beside the first (
 | GET | `/api/races/circuit/:circuitKey/telemetry` | - |
 | GET | `/api/races/:id` | - |
 | GET | `/api/races/:id/long-runs` | - |
+| GET | `/api/races/:id/page` | `session` (the race page's results, prediction, events and circuit history in one answer) |
 | GET | `/api/races/:id/race-control` | `session` (`race`\|`sprint`) |
 | GET | `/api/races/:id/overtakes` | `session` |
 | GET | `/api/races/:id/team-radio` | `session` |
@@ -434,13 +440,13 @@ apps/web/
 │   │   │       ├── ForecastScores.astro            # Per-season GP Brier + log loss next to the pole and equal-chances baselines
 │   │   │       └── UpcomingPredictionPanel.astro   # /prediction hero panel (GP + sprint share it)
 │   │   ├── races/
-│   │   │   ├── loadRacePageData.ts    # loadRacePageData(kind, id): one loader for the GP and sprint race pages
-│   │   │   ├── raceSessionBehaviour.ts # GP vs sprint descriptor: fetchers, status rules, visible tabs, labels, accent
+│   │   │   ├── loadRacePageData.ts    # loadRacePageData(kind, id): one /races/:id/page read for the GP and sprint race pages
+│   │   │   ├── raceSessionBehaviour.ts # GP vs sprint descriptor: session, status rules, visible tabs, labels, accent
 │   │   │   ├── raceTabs.ts            # initRaceCountdown() + initRaceTabs(): shared by GP + sprint detail scripts
 │   │   │   ├── raceEventDisplay.ts    # timeOf(), dotColor(): shared by the three Race Event list components
 │   │   │   ├── raceCalendarFeed.ts    # raceCalendarEvents() (stable UID per race + session) + buildRaceCalendar(): the /calendar.ics feed
 │   │   │   ├── calendar.ts            # calendarEntries() (sprint weekends → two entries, filter, sort), calendarQuery(), calendarSummary()
-│   │   │   ├── loadRaceEvents.ts      # loadRaceEvents(id, session): strategy (+ insights) + incidents + overtakes + radio, each degrading alone; raceEventTabs()
+│   │   │   ├── loadRaceEvents.ts      # RaceEvents type + raceEventTabs(): which event tabs the page shows
 │   │   │   ├── raceView.ts            # GP/sprint page view logic: predicted podium, winner, fastest lap, conditions, year links, SQ grid
 │   │   │   ├── gridPenalties.ts       # gridDrops(): grid drops vs qualifying (pit-lane start = grid 0)
 │   │   │   ├── weatherSpells.ts       # rainSpells(): contiguous rainfall minutes → spells

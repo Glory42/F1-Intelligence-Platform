@@ -179,7 +179,7 @@ apps/api/src/
 │   ├── <topic>.service.ts             # a second query service when one domain has several (racecraft, title-odds)
 │   └── <topic>.helpers.ts             # pure logic used only by this module (unit-tested)
 │   # races, circuits, race-events, strategy, race-story, telemetry, drivers, teams,
-│   # predictions, sprint, history: plus seasons/, search/, quality/, home/ as single files
+│   # predictions, sprint, history, race-page: plus seasons/, search/, quality/, home/ as single files
 └── main.ts                            # Entry point, route registration
 ```
 

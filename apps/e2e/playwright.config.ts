@@ -39,7 +39,11 @@ export default defineConfig({
       cwd: '../web',
       url: `http://localhost:${WEB_PORT}/`,
       reuseExistingServer: !process.env.CI,
-      env: { PUBLIC_API_URL: `http://localhost:${FIXTURE_API_PORT}` },
+      env: {
+        PUBLIC_API_URL: `http://localhost:${FIXTURE_API_PORT}`,
+        // Unreachable on purpose: the live forecast must not decide a screenshot's pixels.
+        WEATHER_API_URL: 'http://127.0.0.1:1',
+      },
       timeout: 30_000,
     },
   ],

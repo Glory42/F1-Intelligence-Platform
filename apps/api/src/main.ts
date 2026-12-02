@@ -6,6 +6,7 @@ import { createDb } from './config/database';
 import { configureLocalNeonProxy } from './config/localNeonProxy';
 import circuitsModule from './modules/circuits/circuits.module';
 import racesModule from './modules/races/races.module';
+import racePageModule from './modules/race-page/race-page.module';
 import raceEventsModule from './modules/race-events/race-events.module';
 import strategyModule from './modules/strategy/strategy.module';
 import raceStoryModule from './modules/race-story/race-story.module';
@@ -117,6 +118,7 @@ app.get('/api/health/db', readsQuery([], async (c) => {
 
 app.route('/api/races', circuitsModule);
 app.route('/api/races', racesModule);
+app.route('/api/races', racePageModule);
 app.route('/api/races', raceEventsModule);
 app.route('/api/races', strategyModule);
 app.route('/api/races', raceStoryModule);

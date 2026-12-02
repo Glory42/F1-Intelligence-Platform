@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import type { RequestHandler } from 'msw';
 import { server } from '../../../support/msw/server';
 import { apiError, apiOk, recordApiRequests } from '../../../support/msw/routes';
 import { circuit, driver, driverB } from '../../../support/msw/fixtures';
 import { loadRacePageData } from '@/features/races/loadRacePageData';
 import type {
-  CircuitDetailResponse, LapSummary, LongRunRow, PredictionResponse, QualifyingResult, Race, RaceControlMessage, RaceDetailResponse,
-  RaceResult, Driver, SprintDetailResponse, GpFeatures, SprintPredictionResponse, SprintResult,
+  RacePageEvents, RacePagePrediction, RacePageResponse, LapSummary, LongRunRow, PredictionResponse, QualifyingResult, Race,
+  RaceControlMessage, RaceResult, Driver, SprintPredictionResponse, SprintResult,
 } from '@/types';
 
 const NOW = new Date('2025-10-01T12:00:00Z');
@@ -33,10 +32,10 @@ const laps: LapSummary[] = [{ driverId: 11, fastestLapMs: 81_234, avgLapMs: 83_0
 const longRuns: LongRunRow[] = [
   { driver: driverB, compound: 'MEDIUM', sessionType: 'FP2', medianLapMs: 84_120, stintLength: 9, deltaToFastestMs: 0 },
 ];
-
-function gpDetail(overrides: Partial<RaceDetailResponse> = {}): RaceDetailResponse {
-  return { race, results, qualifying, laps, ...overrides };
-}
+const circuitHistory = [
+  { raceId: 3, raceName: 'Italian Grand Prix', raceDate: '2023-09-03', year: 2023, hasSprint: false, winner: null },
+  { raceId: 7, raceName: 'Italian Grand Prix', raceDate: '2025-09-07', year: 2025, hasSprint: false, winner: null },
+];
 
 function gpPrediction(predictedWinner = driver): PredictionResponse {
   const features = {} as PredictionResponse['drivers'][number]['features'];
@@ -49,37 +48,34 @@ function gpPrediction(predictedWinner = driver): PredictionResponse {
   };
 }
 
-const circuitDetail = {
-  outlinePath: null, circuit, fastestLap: null,
-  history: [
-    { raceId: 3, raceName: 'Italian Grand Prix', raceDate: '2023-09-03', year: 2023, hasSprint: false, winner: null },
-    { raceId: 7, raceName: 'Italian Grand Prix', raceDate: '2025-09-07', year: 2025, hasSprint: false, winner: null },
-  ],
-} as unknown as CircuitDetailResponse;
-
-function quietEvents(raceId = 7): RequestHandler[] {
-  return [
-    apiOk(`/api/races/${raceId}/race-control`, []),
-    apiOk(`/api/races/${raceId}/overtakes`, []),
-    apiOk(`/api/races/${raceId}/team-radio`, []),
-    apiOk(`/api/races/${raceId}/strategy`, { source: 'none', drivers: [] }),
-    apiOk(`/api/races/${raceId}/strategy-insights`, { degradation: [], pitBattles: [] }),
-  ];
+function trimmed(prediction: PredictionResponse | SprintPredictionResponse | null): RacePagePrediction | null {
+  if (!prediction) return null;
+  return {
+    predictedWinner: prediction.predictedWinner,
+    drivers: prediction.drivers.map(({ driver: d, winProbability, predictedPosition }) => ({ driver: d, winProbability, predictedPosition })),
+  };
 }
 
-function gpWeekend(detail: RaceDetailResponse = gpDetail(), prediction: PredictionResponse = gpPrediction()) {
-  server.use(
-    apiOk('/api/races/7', detail),
-    apiOk('/api/predictions/race/7', prediction),
-    apiOk('/api/races/7/long-runs', []),
-    apiOk('/api/races/circuit/monza', circuitDetail),
-    ...quietEvents(),
-  );
+const quietEvents: RacePageEvents = { raceControlMessages: [], overtakes: [], teamRadio: [], strategy: null, insights: null };
+
+type GpPage = Extract<RacePageResponse, { session: 'race' }>;
+type SprintPage = Extract<RacePageResponse, { session: 'sprint' }>;
+
+function gpPage(overrides: Partial<GpPage> = {}): GpPage {
+  return {
+    session: 'race', race, results, qualifying, laps,
+    prediction: trimmed(gpPrediction()), longRuns: [], events: quietEvents, circuitHistory,
+    ...overrides,
+  };
+}
+
+function serveGp(overrides: Partial<GpPage> = {}): void {
+  server.use(apiOk('/api/races/7/page', gpPage(overrides)));
 }
 
 describe('loadRacePageData: grand prix', () => {
   test('a completed race shows results, qualifying, lap chart and circuit tabs', async () => {
-    gpWeekend();
+    serveGp();
 
     const data = await loadRacePageData('gp', 7, NOW);
 
@@ -88,7 +84,7 @@ describe('loadRacePageData: grand prix', () => {
   });
 
   test('after qualifying the race is not done: no results or laps tabs, zap badge, countdown on', async () => {
-    gpWeekend(gpDetail({ race: { ...race, status: 'qualifying_done' } }));
+    serveGp({ race: { ...race, status: 'qualifying_done' } });
 
     const data = await loadRacePageData('gp', 7, NOW);
 
@@ -99,12 +95,10 @@ describe('loadRacePageData: grand prix', () => {
   });
 
   test('practice long runs get a tab after qualifying, and lead the page before qualifying', async () => {
-    gpWeekend();
-    server.use(apiOk('/api/races/7/long-runs', longRuns));
+    serveGp({ longRuns });
     const completed = await loadRacePageData('gp', 7, NOW);
 
-    gpWeekend(gpDetail({ race: { ...race, status: 'scheduled' }, results: [], qualifying: [], laps: [] }));
-    server.use(apiOk('/api/races/7/long-runs', longRuns));
+    serveGp({ race: { ...race, status: 'scheduled' }, results: [], qualifying: [], laps: [], longRuns });
     const friday = await loadRacePageData('gp', 7, NOW);
 
     expect(completed.tabs.map((t) => t.id)).toEqual(['results', 'qualifying', 'long-runs', 'laps', 'circuit']);
@@ -114,7 +108,7 @@ describe('loadRacePageData: grand prix', () => {
   });
 
   test('scores the prediction against the result', async () => {
-    gpWeekend(gpDetail(), gpPrediction(driverB));
+    serveGp({ prediction: trimmed(gpPrediction(driverB)) });
 
     const data = await loadRacePageData('gp', 7, NOW);
 
@@ -129,11 +123,10 @@ describe('loadRacePageData: grand prix', () => {
       id: 1, raceId: 7, date: '2025-09-07T13:10:00Z', lapNumber: 3, category: 'Flag',
       flag: 'YELLOW', scope: 'Sector', sector: 2, driverNumber: null, message: 'YELLOW IN TRACK SECTOR 2',
     };
-    gpWeekend();
-    server.use(apiOk('/api/races/7/race-control', [message]));
+    serveGp({ events: { ...quietEvents, raceControlMessages: [message] } });
     const in2025 = await loadRacePageData('gp', 7, NOW);
 
-    gpWeekend(gpDetail({ race: { ...race, raceDate: '2026-03-08T04:00:00Z' } }));
+    serveGp({ race: { ...race, raceDate: '2026-03-08T04:00:00Z' } });
     const in2026 = await loadRacePageData('gp', 7, NOW);
 
     expect(in2025.tabs.map((t) => t.id)).toEqual(['results', 'qualifying', 'laps', 'incidents', 'circuit']);
@@ -143,7 +136,7 @@ describe('loadRacePageData: grand prix', () => {
   });
 
   test('fills the hero: other seasons here, race conditions, fastest lap and analysis links', async () => {
-    gpWeekend();
+    serveGp();
 
     const data = await loadRacePageData('gp', 7, NOW);
 
@@ -162,10 +155,10 @@ describe('loadRacePageData: grand prix', () => {
       { ...qualifying[0], driverId: 10, gridPosition: 1, driver },
       { ...qualifying[0], id: 2, driverId: 11, gridPosition: 2, driver: driverB },
     ];
-    gpWeekend(gpDetail({
+    serveGp({
       qualifying: qualified,
       results: [{ ...results[0], gridPosition: 6 }, { ...results[1], gridPosition: 0 }],
-    }));
+    });
 
     const data = await loadRacePageData('gp', 7, NOW);
 
@@ -176,17 +169,16 @@ describe('loadRacePageData: grand prix', () => {
     expect(data.driverMap.get(11)?.code).toBe('LEC');
   });
 
-  test('a missing race is an error; a missing prediction or circuit only empties its slice', async () => {
-    gpWeekend();
-    server.use(apiError('/api/predictions/race/7'), apiError('/api/races/7/long-runs'), apiError('/api/races/circuit/monza'));
+  test('a missing race is an error; an empty prediction or circuit only empties its slice', async () => {
+    serveGp({ prediction: null, circuitHistory: [] });
     const partial = await loadRacePageData('gp', 7, NOW);
 
-    server.use(apiError('/api/races/7', 404));
+    server.use(apiError('/api/races/7/page', 404));
     const missing = await loadRacePageData('gp', 7, NOW);
 
     expect(partial).toMatchObject({ error: null, prediction: null, predCorrect: null, longRuns: [], yearItems: [], confidence: 0 });
     expect(partial.race?.name).toBe('Italian Grand Prix');
-    expect(missing).toMatchObject({ error: 'API 404: /api/races/7', race: null, results: [], tabs: [] });
+    expect(missing).toMatchObject({ error: 'API 404: /api/races/7/page?session=race', race: null, results: [], tabs: [] });
   });
 });
 
@@ -203,22 +195,21 @@ function sprintRow(driverId: number, d: Driver, finishPosition: number | null, g
   };
 }
 
-function sprintWeekend(detail: Partial<SprintDetailResponse> = {}) {
-  const response: SprintDetailResponse = {
-    race: sprintRace, prediction: null, laps,
-    results: [sprintRow(10, driver, 1, 2), sprintRow(11, driverB, null, 1, 'grid_set')],
-    ...detail,
+function sprintPage(overrides: Partial<SprintPage> = {}): SprintPage {
+  return {
+    session: 'sprint', race: sprintRace, results: [sprintRow(10, driver, 1, 2), sprintRow(11, driverB, null, 1, 'grid_set')],
+    qualifying: [], laps, prediction: null, longRuns: [], events: quietEvents, circuitHistory,
+    ...overrides,
   };
-  server.use(
-    apiOk('/api/sprint/race/7/detail', response),
-    apiOk('/api/races/circuit/monza', circuitDetail),
-    ...quietEvents(),
-  );
+}
+
+function serveSprint(overrides: Partial<SprintPage> = {}): void {
+  server.use(apiOk('/api/races/7/page', sprintPage(overrides)));
 }
 
 describe('loadRacePageData: sprint', () => {
   test('once the sprint has run it shows results without grid-only rows, and the SQ grid with all of them', async () => {
-    sprintWeekend();
+    serveSprint();
 
     const data = await loadRacePageData('sprint', 7, NOW);
 
@@ -237,9 +228,11 @@ describe('loadRacePageData: sprint', () => {
     const upcoming: Race = { ...sprintRace, status: 'sprint_qualifying_done' };
     const prediction: SprintPredictionResponse = {
       race: upcoming, predictedWinner: driverB, computedAt: '2025-09-05T20:00:00Z', modelVersion: 'sprint-v2', featureInfo: [],
-      drivers: [{ driver: driverB, winProbability: '0.52000', podiumProbability: null, preQualiProbability: null, predictedPosition: 1, gridPosition: 1, features: {} as GpFeatures }],
+      drivers: [{ driver: driverB, winProbability: '0.52000', podiumProbability: null, preQualiProbability: null, predictedPosition: 1, gridPosition: 1, features: {} as PredictionResponse['drivers'][number]['features'] }],
     };
-    sprintWeekend({ race: upcoming, prediction, results: [sprintRow(10, driver, null, 1, 'grid_set')], laps: [] });
+    serveSprint({
+      race: upcoming, prediction: trimmed(prediction), results: [sprintRow(10, driver, null, 1, 'grid_set')], laps: [], circuitHistory: [],
+    });
 
     const data = await loadRacePageData('sprint', 7, NOW);
 
@@ -250,6 +243,6 @@ describe('loadRacePageData: sprint', () => {
       conditions: [{ label: 'SC Laps', val: 1 }, { label: 'Air', val: '21°C' }],
     });
     expect(data.tabs.map((t) => t.id)).toEqual(['qualifying', 'circuit']);
-    expect(requested).toContain('/api/races/7/race-control?session=sprint');
+    expect(requested).toContain('/api/races/7/page?session=sprint');
   });
 });

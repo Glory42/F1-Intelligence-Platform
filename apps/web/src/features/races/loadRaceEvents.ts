@@ -1,7 +1,5 @@
-import { api } from '@/lib/api';
-import { unwrapSettled } from '@/lib/utils';
 import type {
-  RaceControlMessage, RaceOvertake, RaceSession, StrategyInsightsResponse, StrategyResponse, TeamRadioClip,
+  RaceControlMessage, RaceOvertake, StrategyInsightsResponse, StrategyResponse, TeamRadioClip,
 } from '@/types';
 
 export type RaceEvents = {
@@ -15,24 +13,6 @@ export type RaceEvents = {
 export const NO_RACE_EVENTS: RaceEvents = {
   raceControlMessages: [], overtakes: [], teamRadio: [], strategy: null, insights: null,
 };
-
-// Each feed degrades on its own: a missing one just hides its tab.
-export async function loadRaceEvents(raceId: number, session: RaceSession): Promise<RaceEvents> {
-  const [raceControl, overtakes, teamRadio, strategy, insights] = await Promise.allSettled([
-    api.getRaceControlMessages(raceId, session),
-    api.getOvertakes(raceId, session),
-    api.getTeamRadio(raceId, session),
-    api.getStrategy(raceId, session),
-    api.getStrategyInsights(raceId, session),
-  ]);
-  return {
-    raceControlMessages: unwrapSettled(raceControl, []),
-    overtakes: unwrapSettled(overtakes, []),
-    teamRadio: unwrapSettled(teamRadio, []),
-    strategy: unwrapSettled(strategy, null),
-    insights: unwrapSettled(insights, null),
-  };
-}
 
 export function hasStrategyData(strategy: StrategyResponse | null): boolean {
   return (strategy?.drivers ?? []).some((d) => d.stints.length > 0);
