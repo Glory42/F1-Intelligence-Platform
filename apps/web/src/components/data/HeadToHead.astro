@@ -1,6 +1,7 @@
 ---
 // Driver-vs-driver bars, first built for the teams page; reused by the driver page's team-mate battle.
 import type { Driver } from '@/types';
+import DriverAvatar from '@/components/identity/DriverAvatar.astro';
 import type { HeadToHeadRow } from './headToHead';
 
 interface Props {
@@ -18,13 +19,7 @@ const { left, right, color, rows, year } = Astro.props;
   {/* Driver headers */}
   <div class="grid grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_90px_minmax(0,1fr)] border-b border-white/[0.06]">
     <a href={`/drivers/${left.id}?year=${year}`} class="flex min-w-0 items-center gap-3 p-3 sm:p-4 hover:bg-white/[0.02] transition-colors group" style={`border-left: 2px solid ${color};`}>
-      {left.headshotUrl ? (
-        <img src={left.headshotUrl} alt={left.fullName} class="hidden sm:block w-12 h-12 object-cover object-top border border-white/[0.08] shrink-0" loading="lazy" />
-      ) : (
-        <div class="hidden sm:flex w-12 h-12 border border-white/[0.08] items-center justify-center shrink-0">
-          <span class="font-mono text-sm font-bold text-[#a855f7]">{left.driverNumber}</span>
-        </div>
-      )}
+      <DriverAvatar driver={left} size={48} class="hidden sm:flex" />
       <div class="min-w-0">
         <div class="font-mono text-[8px] text-muted-foreground tracking-wider">{left.code} #{left.driverNumber}</div>
         <div class="font-semibold break-words group-hover:text-[#a855f7] transition-colors">{left.fullName}</div>
@@ -38,13 +33,7 @@ const { left, right, color, rows, year } = Astro.props;
         <div class="font-semibold break-words group-hover:text-[#a855f7] transition-colors">{right.fullName}</div>
         {right.nationality && <div class="font-mono text-[9px] text-muted-foreground">{right.nationality}</div>}
       </div>
-      {right.headshotUrl ? (
-        <img src={right.headshotUrl} alt={right.fullName} class="hidden sm:block w-12 h-12 object-cover object-top border border-white/[0.08] shrink-0" loading="lazy" />
-      ) : (
-        <div class="hidden sm:flex w-12 h-12 border border-white/[0.08] items-center justify-center shrink-0">
-          <span class="font-mono text-sm font-bold text-[#a855f7]">{right.driverNumber}</span>
-        </div>
-      )}
+      <DriverAvatar driver={right} size={48} class="hidden sm:flex" />
     </a>
   </div>
   <!-- Stat rows -->

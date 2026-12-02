@@ -190,6 +190,10 @@ Year-scoped pages read `?year=` from `Astro.url.searchParams`, defaulting to the
 - `GlobalSearch` has no directive: `GlobalSearchLoader.astro` imports React and cmdk on the first
   open (`features/search/loadGlobalSearch.ts`), so pages without another island ship no React at all.
 - React hooks correctness is linted (`react-hooks/rules-of-hooks` error, `exhaustive-deps` warn).
+- **Avatars use the mirrored photos.** `components/identity/DriverAvatar.astro` renders the 64/160 px
+  R2 `srcset` with explicit `width`/`height` and `decoding="async"`, keeps the driver-number tile
+  underneath and drops the `<img>` on error. Cards that draw their own frame (driver hero, circuit
+  winners, compare, search) add the same attributes inline.
 - **Charts are images with words.** Each chart `<svg>` has `role="img"` and an `aria-label`; `LineChart`
   adds a `<desc>` with every line's last value, and dashes a line whose colour repeats (team-mates share a
   team colour), so nothing relies on colour alone. End-of-line labels name each line directly.

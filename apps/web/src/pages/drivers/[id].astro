@@ -49,6 +49,10 @@ const driver = data?.driver;
             <img
               src={headshotUrl}
               alt={driver.fullName}
+              width={80}
+              height={80}
+              decoding="async"
+              fetchpriority="high"
               class="w-20 h-20 object-cover object-top border border-white/[0.08] shrink-0 bg-white/[0.02]"
               loading="lazy"
             />

@@ -155,6 +155,7 @@ export function DriverCompareTool({ allSeasons, initialDrivers, allDrivers }: Pr
             entityType="driver"
             href={`/drivers/${driverA.id}${isCareer ? '' : `?year=${year}`}`}
             imageUrl={driverA.headshotUrl}
+            imageSmallUrl={driverA.headshotSmallUrl}
             imageAlt={driverA.fullName}
             borderColor={colorA}
             name={driverA.fullName}
@@ -184,6 +185,7 @@ export function DriverCompareTool({ allSeasons, initialDrivers, allDrivers }: Pr
             entityType="driver"
             href={`/drivers/${driverB.id}${isCareer ? '' : `?year=${year}`}`}
             imageUrl={driverB.headshotUrl}
+            imageSmallUrl={driverB.headshotSmallUrl}
             imageAlt={driverB.fullName}
             borderColor={colorB}
             name={driverB.fullName}

@@ -411,6 +411,7 @@ apps/web/
 │   │   │   ├── chartText.ts           # lineDashes() (repeated colour → dash pattern) + lineChartSummary() (last values, for <desc>)
 │   │   │   └── labelLayout.ts         # spreadLabels(): nudge end-of-line chart labels apart without reordering
 │   │   ├── identity/
+│   │   │   ├── DriverAvatar.astro     # Square driver photo: 64/160 srcset from the R2 mirror, width/height, decoding, number-tile fallback (onerror removes the img)
 │   │   │   └── DriverIdentity.astro / TeamIdentity.astro  # Headshot/logo + linked name cell inside a DataRow
 │   │   └── ui/                    # Shadcn/ui primitives + generic widgets
 │   │       ├── table.tsx

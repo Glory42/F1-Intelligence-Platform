@@ -1,0 +1,40 @@
+---
+import type { Driver } from '@/types';
+
+interface Props {
+  driver: Pick<Driver, 'headshotUrl' | 'headshotSmallUrl' | 'driverNumber' | 'fullName'>;
+  /** Rendered square in CSS pixels; also the img's width/height attributes. */
+  size: number;
+  class?: string;
+  /** True for the one above-the-fold image that matters; list rows keep the default. */
+  priority?: boolean;
+}
+
+const { driver, size, class: className = '', priority = false } = Astro.props;
+const large = driver.headshotUrl;
+const small = driver.headshotSmallUrl;
+// The mirror ships 64 and 160 px copies; the source URL alone stays a plain src.
+const srcset = small && large ? `${small} 64w, ${large} 160w` : undefined;
+---
+
+<span
+  class={`relative inline-flex shrink-0 items-center justify-center overflow-hidden border border-white/[0.08] ${className}`}
+  style={`width:${size}px;height:${size}px`}
+>
+  <span class="font-mono text-[9px] font-bold text-muted-foreground" aria-hidden="true">{driver.driverNumber}</span>
+  {large && (
+    <img
+      src={large}
+      srcset={srcset}
+      sizes={`${size}px`}
+      alt={driver.fullName}
+      width={size}
+      height={size}
+      loading="lazy"
+      decoding="async"
+      fetchpriority={priority ? 'high' : 'auto'}
+      class="absolute inset-0 h-full w-full object-cover object-top bg-white/[0.02]"
+      onerror="this.remove()"
+    />
+  )}
+</span>
