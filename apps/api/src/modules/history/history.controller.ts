@@ -4,9 +4,11 @@ import { readsQuery } from '../../common/query-params';
 import { parseId } from '../../common/route';
 import { createDb } from '../../config/database';
 import { HistoryService } from './history.service';
+import { OnThisDayService } from './on-this-day.service';
 import { CACHE_NOT_FOUND, cacheIfData } from '../../common/cache';
 
 const service = new HistoryService();
+const onThisDay = new OnThisDayService();
 // F1DB updates after each race; a day-long cache is plenty for all-time history.
 const CACHE_HISTORY = 'public, max-age=86400';
 
@@ -23,7 +25,7 @@ export const HistoryController = {
     if (!isMonthDay(monthDay)) {
       return c.json({ data: null, error: { code: 'INVALID_DATE', message: 'date must be MM-DD' } }, 400);
     }
-    const data = await service.findOnThisDay(createDb(c.env.DATABASE_URL), monthDay);
+    const data = await onThisDay.findOnThisDay(createDb(c.env.DATABASE_URL), monthDay);
     c.header('Cache-Control', cacheIfData(CACHE_HISTORY, data.races.length > 0));
     return c.json({ data, error: null });
   }),

@@ -176,7 +176,8 @@ apps/api/
 │       │   ├── sprint.controller.ts
 │       │   └── sprint.module.ts   # GET /upcoming, /race/:raceId, /race/:raceId/detail
 │       ├── history/               # F1DB all-time history (mounted at /api/history; driver/team history routes live on those modules)
-│       │   ├── history.service.ts     # findRecords(), findMilestones(), findLineages(), findDriverHistory(), findTeamHistory(), findOnThisDay()
+│       │   ├── history.service.ts     # findRecords(), findMilestones(), findLineages(), findDriverHistory(), findTeamHistory()
+│       │   ├── on-this-day.service.ts # findOnThisDay(): completed races on a month-day (or the nearest one that has any)
 │       │   ├── history.helpers.ts     # Pure: buildCoreLinks() (F1DB → core page ids, active flag), nearestMonthDay() (wraps New Year), buildChases() (best active driver per record), groupLineages()
 │       │   ├── history.controller.ts  # Also serves /api/drivers/:id/history + /api/teams/:id/history; validates date=MM-DD
 │       │   └── history.module.ts      # GET /records, /milestones, /lineages, /on-this-day
@@ -242,6 +243,7 @@ apps/api/
 │   │   ├── seasons/seasons.test.ts # race and completed counts
 │   │   ├── home/home.test.ts       # /api/home: active year, last/next race, recap/detail, standings in one answer
 │   │   ├── payload-budgets/payload-budgets.test.ts # full-grid strategy/insights/story/telemetry under their E2 byte ceilings
+│   │   ├── query-counts/query-counts.test.ts # Neon HTTP round trips per route: drivers/teams 1, standings 2, telemetry 3 (was 4)
 │   │   ├── race-page/race-page.test.ts # /races/:id/page: trimmed prediction, events, circuit history, sprint rows, 404s
 │   │   ├── search/search.test.ts   # cross-season dedup
 │   │   ├── predictions/predictions.test.ts # upcoming/by-id/history/standings/accuracy/model-info, pre-quali upcoming + preQualiProbability

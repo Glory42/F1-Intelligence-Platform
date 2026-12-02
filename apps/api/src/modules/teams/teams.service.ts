@@ -6,7 +6,7 @@ import type {
 } from '../../common/types';
 import { toTeam, toDriver } from '../../common/mappers';
 import {
-  resolveSeason, buildStandings, buildCareerStats, championshipPoints, type StatsAdapter,
+  buildStandings, buildCareerStats, championshipPoints, type StatsAdapter,
 } from '../../common/standings';
 import { constructorTeamKeys } from '../../common/identity';
 
@@ -49,33 +49,36 @@ const teamCareerAdapter: StatsAdapter<
 
 export class TeamsService {
   async findAll(db: Db, year: number): Promise<Team[]> {
-    const season = await resolveSeason(db, year);
-    if (!season) return [];
-    const rows = await db.select().from(teams).where(eq(teams.seasonId, season.id));
-    return rows.map(toTeam);
+    const rows = await db
+      .select()
+      .from(teams)
+      .innerJoin(seasons, eq(teams.seasonId, seasons.id))
+      .where(eq(seasons.year, year));
+    return rows.map((r) => toTeam(r.teams));
   }
 
   async findStandings(db: Db, year: number): Promise<TeamStanding[]> {
-    const season = await resolveSeason(db, year);
-    if (!season) return [];
+    const rows = await db
+      .select()
+      .from(teams)
+      .innerJoin(seasons, eq(teams.seasonId, seasons.id))
+      .where(eq(seasons.year, year));
+    if (!rows.length) return [];
 
-    const teamRows = await db.select().from(teams).where(eq(teams.seasonId, season.id));
-    if (!teamRows.length) return [];
-
-    const teamIds = teamRows.map((t) => t.id);
+    const teamIds = rows.map((r) => r.teams.id);
     const statsRows = await db
       .select()
       .from(teamSeasonStats)
       .where(and(
-        eq(teamSeasonStats.seasonId, season.id),
+        eq(teamSeasonStats.seasonId, rows[0].seasons.id),
         inArray(teamSeasonStats.teamId, teamIds),
       ));
 
     return buildStandings(
-      teamRows,
+      rows,
       statsRows,
-      teamStandingsAdapter,
-      (t, stats): TeamStanding => ({ team: toTeam(t), stats })
+      { ...teamStandingsAdapter, entityId: (r) => r.teams.id },
+      (r, stats): TeamStanding => ({ team: toTeam(r.teams), stats })
     );
   }
 

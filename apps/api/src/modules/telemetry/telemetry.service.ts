@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { Db } from '../../config/database';
 import { drivers, qualifyingLapTelemetry, teams } from '../../db/schema';
 import type { QualifyingSession, TelemetryResponse } from '../../common/types';
@@ -22,19 +22,22 @@ export class TelemetryService {
       available.find((d) => d.driver.code === code?.toUpperCase()) ?? available[fallback];
     const chosen = [pick(codes[0], 0), pick(codes[1], 1)].filter((d) => d != null);
 
-    const laps = await Promise.all(
-      chosen.map(async (c) => {
-        const [row] = await db
-          .select({ lapNumber: qualifyingLapTelemetry.lapNumber, samples: qualifyingLapTelemetry.samples })
-          .from(qualifyingLapTelemetry)
-          .where(and(
-            eq(qualifyingLapTelemetry.raceId, raceId),
-            eq(qualifyingLapTelemetry.sessionType, session),
-            eq(qualifyingLapTelemetry.driverId, c.driver.id),
-          ));
-        return { driver: c.driver, lapNumber: row.lapNumber, lapTimeMs: c.lapTimeMs, samples: row.samples };
-      }),
-    );
+    // One round trip for both drivers; the list above already proved each of them has a row.
+    const sampleRows = chosen.length === 0 ? [] : await db
+      .select({ driverId: qualifyingLapTelemetry.driverId, lapNumber: qualifyingLapTelemetry.lapNumber, samples: qualifyingLapTelemetry.samples })
+      .from(qualifyingLapTelemetry)
+      .where(and(
+        eq(qualifyingLapTelemetry.raceId, raceId),
+        eq(qualifyingLapTelemetry.sessionType, session),
+        inArray(qualifyingLapTelemetry.driverId, chosen.map((c) => c.driver.id)),
+      ));
+    const byDriver = new Map(sampleRows.map((row) => [row.driverId, row]));
+    const laps = chosen.flatMap((c) => {
+      const row = byDriver.get(c.driver.id);
+      return row
+        ? [{ driver: c.driver, lapNumber: row.lapNumber, lapTimeMs: c.lapTimeMs, samples: row.samples }]
+        : [];
+    });
     return { session, drivers: available, laps };
   }
 }

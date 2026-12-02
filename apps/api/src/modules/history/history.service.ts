@@ -2,20 +2,16 @@ import { and, asc, desc, eq, gte, inArray, isNotNull, sql, type SQL } from 'driz
 import type { PgColumn } from 'drizzle-orm/pg-core';
 import type { Db } from '../../config/database';
 import {
-  drivers, historyConstructorLineage, historyConstructorSeasons, historyConstructors, historyDrivers, raceResults,
-  races, seasons, teams,
+  drivers, historyConstructorLineage, historyConstructorSeasons, historyConstructors, historyDrivers, seasons, teams,
 } from '../../db/schema';
 import type {
-  ConstructorLineage, DriverHistory, HistoryMilestones, HistoryRecords, MilestoneEntry, OnThisDay, RecordEntry,
-  TeamHistory,
+  ConstructorLineage, DriverHistory, HistoryMilestones, HistoryRecords, MilestoneEntry, RecordEntry, TeamHistory,
 } from '../../common/types';
 import { f1dbConstructorId, f1dbPersonKey } from '../../common/identity';
-import { toDriver } from '../../common/mappers';
-import { buildChases, buildCoreLinks, groupLineages, nearestMonthDay, type CoreLink, type CoreLinks } from './history.helpers';
+import { buildChases, buildCoreLinks, groupLineages, type CoreLink, type CoreLinks } from './history.helpers';
 
 const LEADERS = 10;
 const MILESTONE_ROWS = 5;
-const ON_THIS_DAY = 10;
 // Below ~50 starts a handful of 1950s cameos (and Indy 500 one-offs) top every rate table.
 const RATE_MIN_STARTS = 50;
 
@@ -31,32 +27,22 @@ export class HistoryService {
   }
 
   async findRecords(db: Db): Promise<HistoryRecords> {
-    const links = await this.coreLinks(db);
-    const driverEntry = (r: { f1dbId: string; name: string; nationality: string | null; matchKey: string; value: unknown }): RecordEntry => ({
-      f1dbId: r.f1dbId, name: r.name, value: Number(r.value), nationality: r.nationality, ...linkFields(links.drivers.get(r.matchKey)),
-    });
-    const driverLeaders = async (value: SQL<number> | PgColumn, where?: SQL) => (
-      await db.select({
-        f1dbId: historyDrivers.f1dbId, name: historyDrivers.name, nationality: historyDrivers.nationality,
-        matchKey: historyDrivers.matchKey, value,
-      })
-        .from(historyDrivers).where(where)
-        // Ties (seven titles each) fall back to wins, then name, so the order is stable.
-        .orderBy(desc(value), desc(historyDrivers.raceWins), asc(historyDrivers.name)).limit(LEADERS)
-    ).map(driverEntry);
-    const constructorLeaders = async (column: PgColumn) => (
-      await db.select({
-        f1dbId: historyConstructors.f1dbId, name: historyConstructors.name, nationality: historyConstructors.country, value: column,
-      })
-        .from(historyConstructors).orderBy(desc(column), desc(historyConstructors.raceWins), asc(historyConstructors.name)).limit(LEADERS)
-    ).map((r): RecordEntry => ({
-      f1dbId: r.f1dbId, name: r.name, value: Number(r.value), nationality: r.nationality, ...linkFields(links.teams.get(r.f1dbId)),
-    }));
+    const driverLeaders = (value: SQL<number> | PgColumn, where?: SQL) => db.select({
+      f1dbId: historyDrivers.f1dbId, name: historyDrivers.name, nationality: historyDrivers.nationality,
+      matchKey: historyDrivers.matchKey, value,
+    })
+      .from(historyDrivers).where(where)
+      // Ties (seven titles each) fall back to wins, then name, so the order is stable.
+      .orderBy(desc(value), desc(historyDrivers.raceWins), asc(historyDrivers.name)).limit(LEADERS);
+    const constructorLeaders = (column: PgColumn) => db.select({
+      f1dbId: historyConstructors.f1dbId, name: historyConstructors.name, nationality: historyConstructors.country, value: column,
+    })
+      .from(historyConstructors).orderBy(desc(column), desc(historyConstructors.raceWins), asc(historyConstructors.name)).limit(LEADERS);
     const rate = (column: PgColumn) => sql<number>`(${column}::float / ${historyDrivers.raceStarts})`;
     const rateFloor = gte(historyDrivers.raceStarts, RATE_MIN_STARTS);
-    const activeKeys = [...links.drivers].filter(([, link]) => link.active).map(([key]) => key);
 
-    const [wins, championships, poles, podiums, starts, cWins, cChampionships, cPoles, winRate, poleRate, podiumRate, active] = await Promise.all([
+    const [links, winRows, championshipRows, poleRows, podiumRows, startRows, cWinRows, cChampionshipRows, cPoleRows, winRateRows, poleRateRows, podiumRateRows] = await Promise.all([
+      this.coreLinks(db),
       driverLeaders(historyDrivers.raceWins),
       driverLeaders(historyDrivers.championships),
       driverLeaders(historyDrivers.polePositions),
@@ -68,14 +54,35 @@ export class HistoryService {
       driverLeaders(rate(historyDrivers.raceWins), rateFloor),
       driverLeaders(rate(historyDrivers.polePositions), rateFloor),
       driverLeaders(rate(historyDrivers.podiums), rateFloor),
-      activeKeys.length === 0 ? [] : db.select().from(historyDrivers).where(inArray(historyDrivers.matchKey, activeKeys)),
     ]);
-
-    const drivers = { wins, championships, poles, podiums, starts };
+    const driverEntry = (r: { f1dbId: string; name: string; nationality: string | null; matchKey: string; value: unknown }): RecordEntry => ({
+      f1dbId: r.f1dbId, name: r.name, value: Number(r.value), nationality: r.nationality, ...linkFields(links.drivers.get(r.matchKey)),
+    });
+    const constructorEntry = (r: { f1dbId: string; name: string; nationality: string | null; value: unknown }): RecordEntry => ({
+      f1dbId: r.f1dbId, name: r.name, value: Number(r.value), nationality: r.nationality, ...linkFields(links.teams.get(r.f1dbId)),
+    });
+    const drivers = {
+      wins: winRows.map(driverEntry),
+      championships: championshipRows.map(driverEntry),
+      poles: poleRows.map(driverEntry),
+      podiums: podiumRows.map(driverEntry),
+      starts: startRows.map(driverEntry),
+    };
+    // Chases need the core links, so this one waits for the batch above.
+    const activeKeys = [...links.drivers].filter(([, link]) => link.active).map(([key]) => key);
+    const active = activeKeys.length === 0 ? [] : await db.select().from(historyDrivers).where(inArray(historyDrivers.matchKey, activeKeys));
     return {
       drivers,
-      constructors: { wins: cWins, championships: cChampionships, poles: cPoles },
-      rates: { winRate, poleRate, podiumRate },
+      constructors: {
+        wins: cWinRows.map(constructorEntry),
+        championships: cChampionshipRows.map(constructorEntry),
+        poles: cPoleRows.map(constructorEntry),
+      },
+      rates: {
+        winRate: winRateRows.map(driverEntry),
+        poleRate: poleRateRows.map(driverEntry),
+        podiumRate: podiumRateRows.map(driverEntry),
+      },
       rateMinStarts: RATE_MIN_STARTS,
       chases: buildChases(drivers, active.map((d) => ({
         f1dbId: d.f1dbId, name: d.name, nationality: d.nationality, ...linkFields(links.drivers.get(d.matchKey)),
@@ -85,23 +92,19 @@ export class HistoryService {
   }
 
   async findMilestones(db: Db): Promise<HistoryMilestones> {
-    const links = await this.coreLinks(db);
     const d = historyDrivers;
-    const milestone = async (from: PgColumn, to: PgColumn, raceName: PgColumn, order: 'asc' | 'desc'): Promise<MilestoneEntry[]> => {
+    const milestone = (from: PgColumn, to: PgColumn, raceName: PgColumn, order: 'asc' | 'desc') => {
       const days = sql<number>`(${to} - ${from})`;
-      const rows = await db
+      return db
         .select({ f1dbId: d.f1dbId, name: d.name, nationality: d.nationality, matchKey: d.matchKey, days, raceName })
         .from(d)
         .where(and(isNotNull(from), isNotNull(to)))
         .orderBy(order === 'asc' ? asc(days) : desc(days), asc(d.name))
         .limit(MILESTONE_ROWS);
-      return rows.map((r) => ({
-        f1dbId: r.f1dbId, name: r.name, nationality: r.nationality, ...linkFields(links.drivers.get(r.matchKey)),
-        days: Number(r.days), raceName: String(r.raceName ?? ''),
-      }));
     };
 
-    const [youngestWinner, youngestPole, youngestPodium, youngestStarter, oldestFirstWin, longestWaitForWin] = await Promise.all([
+    const [links, youngestWinner, youngestPole, youngestPodium, youngestStarter, oldestFirstWin, longestWaitForWin] = await Promise.all([
+      this.coreLinks(db),
       milestone(d.dateOfBirth, d.firstWinDate, d.firstWinName, 'asc'),
       milestone(d.dateOfBirth, d.firstPoleDate, d.firstPoleName, 'asc'),
       milestone(d.dateOfBirth, d.firstPodiumDate, d.firstPodiumName, 'asc'),
@@ -109,7 +112,18 @@ export class HistoryService {
       milestone(d.dateOfBirth, d.firstWinDate, d.firstWinName, 'desc'),
       milestone(d.firstRaceDate, d.firstWinDate, d.firstWinName, 'desc'),
     ]);
-    return { youngestWinner, youngestPole, youngestPodium, youngestStarter, oldestFirstWin, longestWaitForWin };
+    const withLinks = (r: { f1dbId: string; name: string; nationality: string | null; matchKey: string; days: unknown; raceName: unknown }): MilestoneEntry => ({
+      f1dbId: r.f1dbId, name: r.name, nationality: r.nationality, ...linkFields(links.drivers.get(r.matchKey)),
+      days: Number(r.days), raceName: String(r.raceName ?? ''),
+    });
+    return {
+      youngestWinner: youngestWinner.map(withLinks),
+      youngestPole: youngestPole.map(withLinks),
+      youngestPodium: youngestPodium.map(withLinks),
+      youngestStarter: youngestStarter.map(withLinks),
+      oldestFirstWin: oldestFirstWin.map(withLinks),
+      longestWaitForWin: longestWaitForWin.map(withLinks),
+    };
   }
 
   async findLineages(db: Db): Promise<ConstructorLineage[]> {
@@ -171,44 +185,6 @@ export class HistoryService {
     };
   }
 
-  // Uses the core races table (1980+ in this DB): completed races on the same month-day, or on the
-  // nearest month-day that has any when the requested one has none.
-  async findOnThisDay(db: Db, requested: string): Promise<OnThisDay> {
-    const monthDay = sql<string>`to_char(${races.raceDate}, 'MM-DD')`;
-    const completed = eq(races.status, 'completed');
-    let date = requested;
-    let rows = await this.racesOn(db, and(completed, eq(monthDay, requested)));
-    if (rows.length === 0) {
-      const available = await db.selectDistinct({ monthDay }).from(races).where(completed);
-      const nearest = nearestMonthDay(requested, available.map((r) => r.monthDay));
-      if (nearest) {
-        date = nearest;
-        rows = await this.racesOn(db, and(completed, eq(monthDay, nearest)));
-      }
-    }
-    return {
-      requested,
-      date,
-      races: rows.map((r) => ({
-        raceId: r.race.id,
-        year: Number(r.race.raceDate.slice(0, 4)),
-        name: r.race.name,
-        winner: r.driver && r.team ? toDriver(r.driver, r.team) : null,
-      })),
-    };
-  }
-
-  private racesOn(db: Db, where: SQL | undefined) {
-    return db
-      .select({ race: races, driver: drivers, team: teams })
-      .from(races)
-      .leftJoin(raceResults, and(eq(raceResults.raceId, races.id), eq(raceResults.finishPosition, 1)))
-      .leftJoin(drivers, eq(raceResults.driverId, drivers.id))
-      .leftJoin(teams, eq(drivers.teamId, teams.id))
-      .where(where)
-      .orderBy(desc(races.raceDate))
-      .limit(ON_THIS_DAY);
-  }
 }
 
 function linkFields(link: CoreLink | undefined): { coreId: number | null; active: boolean } {

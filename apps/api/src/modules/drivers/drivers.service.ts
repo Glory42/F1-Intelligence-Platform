@@ -4,7 +4,7 @@ import { drivers, teams, seasons, driverSeasonStats, raceResults, races } from '
 import type { Driver, DriverDetailResponse, DriverSeasonStats, DriverStanding, DriverYearStats } from '../../common/types';
 import { toDriver } from '../../common/mappers';
 import {
-  resolveSeason, buildStandings, buildCareerStats, championshipPoints, type StatsAdapter,
+  buildStandings, buildCareerStats, championshipPoints, type StatsAdapter,
 } from '../../common/standings';
 import { isSamePerson } from '../../common/identity';
 
@@ -44,31 +44,23 @@ const driverStatsAdapter: StatsAdapter<
 
 export class DriversService {
   async findAll(db: Db, year: number, teamId?: number): Promise<Driver[]> {
-    const season = await resolveSeason(db, year);
-    if (!season) return [];
-
     const rows = await db
       .select()
       .from(drivers)
       .innerJoin(teams, eq(drivers.teamId, teams.id))
-      .where(
-        teamId
-          ? and(eq(drivers.seasonId, season.id), eq(drivers.teamId, teamId))
-          : eq(drivers.seasonId, season.id)
-      );
+      .innerJoin(seasons, eq(drivers.seasonId, seasons.id))
+      .where(and(eq(seasons.year, year), teamId ? eq(drivers.teamId, teamId) : undefined));
 
     return rows.map((r) => toDriver(r.drivers, r.teams));
   }
 
   async findStandings(db: Db, year: number): Promise<DriverStanding[]> {
-    const season = await resolveSeason(db, year);
-    if (!season) return [];
-
     const rows = await db
       .select()
       .from(drivers)
       .innerJoin(teams, eq(drivers.teamId, teams.id))
-      .where(eq(drivers.seasonId, season.id));
+      .innerJoin(seasons, eq(drivers.seasonId, seasons.id))
+      .where(eq(seasons.year, year));
 
     if (!rows.length) return [];
     const driverIds = rows.map((r) => r.drivers.id);
@@ -77,7 +69,7 @@ export class DriversService {
       .select()
       .from(driverSeasonStats)
       .where(and(
-        eq(driverSeasonStats.seasonId, season.id),
+        eq(driverSeasonStats.seasonId, rows[0].seasons.id),
         inArray(driverSeasonStats.driverId, driverIds),
       ));
 
