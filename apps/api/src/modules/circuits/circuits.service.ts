@@ -41,14 +41,17 @@ export class CircuitsService {
     if (!circuitRows.length) return null;
     const circuit = circuitRows[0];
 
-    const raceRows = await db
-      .select()
-      .from(races)
-      .where(and(eq(races.circuitId, circuit.id), eq(races.status, 'completed')))
-      .orderBy(desc(races.raceDate));
+    // The outline only needs the circuit id: fetch it alongside the completed races.
+    const [raceRows, outlinePath] = await Promise.all([
+      db
+        .select()
+        .from(races)
+        .where(and(eq(races.circuitId, circuit.id), eq(races.status, 'completed')))
+        .orderBy(desc(races.raceDate)),
+      this.findOutlinePath(db, circuit.id),
+    ]);
 
     const raceIds = raceRows.map((r) => r.id);
-    const outlinePath = await this.findOutlinePath(db, circuit.id);
 
     let winnerRows: WinnerRow[] = [];
     let lapRows: FastestLapRow[] = [];

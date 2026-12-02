@@ -141,6 +141,9 @@ suite never touches Neon.
 - **`tests/support/factories/`**: one insert helper per table, each taking `Partial<$inferInsert>`
   overrides and returning the inserted row. FK chain: `season → team/circuit → driver → race →
   results/predictions`.
+- **Round trips**: `integration/query-counts/` wraps the driver's `fetchFunction` and asserts the Neon
+  HTTP calls each route makes (drivers/teams 1, standings 2, telemetry 3), so a refactor can't quietly
+  add one.
 - **Lifecycle**: each test file calls `truncateAll(db)` in `beforeAll` and `afterAll`, seeds its
   own fixtures (typically under a sentinel year like `2097`/`2099`), and asserts on the JSON
   response. `truncateAll` is a single `TRUNCATE … RESTART IDENTITY CASCADE` over every table.
