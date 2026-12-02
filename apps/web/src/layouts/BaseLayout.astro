@@ -14,11 +14,14 @@ interface Props {
   title: string;
   description?: string;
   image?: string;
+  // Error pages and other dead ends stay out of search results (404.astro, 500.astro).
+  noindex?: boolean;
 }
 const {
   title,
   description = 'F1 race prediction and analytics platform',
   image = '/og-image.jpg',
+  noindex = false,
 } = Astro.props;
 const fullTitle = `${title} | ${SITE_NAME}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -42,6 +45,7 @@ const collapsedCookie = SIDEBAR_COLLAPSED_PAIR;
       }
     </script>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <!-- The cache-warmup workflow waits for this to change; it is not shown to visitors. -->
     <meta name="build" content={BUILD_ID} />
     <title>{fullTitle}</title>

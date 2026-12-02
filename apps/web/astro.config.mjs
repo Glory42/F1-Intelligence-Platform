@@ -17,7 +17,8 @@ export default defineConfig({
   }),
   integrations: [react(), sitemap({
     // The data-quality dashboard is dev-only (404 in production) and robots.txt disallows /compare/.
-    filter: (page) => !page.includes('/health-quality/') && !page.includes('/compare/'),
+    // The error pages are reachable but must never be indexed.
+    filter: (page) => !page.includes('/health-quality/') && !page.includes('/compare/') && !/\/(404|500)\/?$/.test(page),
     // Detail pages aren't known at build time: src/pages/sitemap-dynamic.xml.ts lists them per request.
     customSitemaps: ["https://f1.gorkemkaryol.dev/sitemap-dynamic.xml"],
   })],
