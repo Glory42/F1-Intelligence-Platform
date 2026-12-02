@@ -18,6 +18,7 @@ Cloudflare adapter, deployed to Cloudflare Pages. React is available as an islan
 | Islands | React 18 via `@astrojs/react`: only where interactivity is required |
 | Styling | Tailwind, dark theme fixed on `<html class="dark">` |
 | Icons | `lucide-react` |
+| UI primitives | hand-rolled Astro/React + Tailwind, `clsx` + `tailwind-merge` only: no Radix, no `cva`, no animation plugin |
 | Fonts | Sora + JetBrains Mono variable fonts, self-hosted via `@fontsource-variable` and bundled by Vite |
 | Path alias | `@/*` → `src/*` (Vite + tsconfig) |
 | Data | `PUBLIC_API_URL` → the Hono API; no other backends |
