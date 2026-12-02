@@ -77,16 +77,28 @@ describe('loadRacePageData: grand prix', () => {
   test('a completed race shows results, qualifying, lap chart and circuit tabs', async () => {
     serveGp();
 
-    const data = await loadRacePageData('gp', 7, NOW);
+    const data = await loadRacePageData('gp', 7, { now: NOW });
 
     expect(data.tabs.map((t) => t.id)).toEqual(['results', 'qualifying', 'laps', 'circuit']);
-    expect(data.defaultTab).toBe('results');
+    expect(data.activeTab).toBe('results');
+  });
+
+  test('a ?tab= picks the active tab, unknown ids fall back to the first', async () => {
+    serveGp();
+
+    const laps = await loadRacePageData('gp', 7, { now: NOW, tab: 'laps' });
+    const unknown = await loadRacePageData('gp', 7, { now: NOW, tab: 'nope' });
+    const unavailable = await loadRacePageData('gp', 7, { now: NOW, tab: 'long-runs' });
+
+    expect(laps.activeTab).toBe('laps');
+    expect(unknown.activeTab).toBe('results');
+    expect(unavailable.activeTab).toBe('results');
   });
 
   test('after qualifying the race is not done: no results or laps tabs, zap badge, countdown on', async () => {
     serveGp({ race: { ...race, status: 'qualifying_done' } });
 
-    const data = await loadRacePageData('gp', 7, NOW);
+    const data = await loadRacePageData('gp', 7, { now: NOW });
 
     expect(data.isDone).toBe(false);
     expect(data.tabs.map((t) => t.id)).toEqual(['qualifying', 'circuit']);
@@ -96,21 +108,21 @@ describe('loadRacePageData: grand prix', () => {
 
   test('practice long runs get a tab after qualifying, and lead the page before qualifying', async () => {
     serveGp({ longRuns });
-    const completed = await loadRacePageData('gp', 7, NOW);
+    const completed = await loadRacePageData('gp', 7, { now: NOW });
 
     serveGp({ race: { ...race, status: 'scheduled' }, results: [], qualifying: [], laps: [], longRuns });
-    const friday = await loadRacePageData('gp', 7, NOW);
+    const friday = await loadRacePageData('gp', 7, { now: NOW });
 
     expect(completed.tabs.map((t) => t.id)).toEqual(['results', 'qualifying', 'long-runs', 'laps', 'circuit']);
     expect(completed.longRuns).toEqual(longRuns);
     expect(friday.tabs.map((t) => t.id)).toEqual(['long-runs', 'circuit']);
-    expect(friday.defaultTab).toBe('long-runs');
+    expect(friday.activeTab).toBe('long-runs');
   });
 
   test('scores the prediction against the result', async () => {
     serveGp({ prediction: trimmed(gpPrediction(driverB)) });
 
-    const data = await loadRacePageData('gp', 7, NOW);
+    const data = await loadRacePageData('gp', 7, { now: NOW });
 
     expect(data.podium.map((p) => p.driver.code)).toEqual(['VER', 'LEC']);
     expect(data.confidence).toBe(46);
@@ -124,10 +136,10 @@ describe('loadRacePageData: grand prix', () => {
       flag: 'YELLOW', scope: 'Sector', sector: 2, driverNumber: null, message: 'YELLOW IN TRACK SECTOR 2',
     };
     serveGp({ events: { ...quietEvents, raceControlMessages: [message] } });
-    const in2025 = await loadRacePageData('gp', 7, NOW);
+    const in2025 = await loadRacePageData('gp', 7, { now: NOW });
 
     serveGp({ race: { ...race, raceDate: '2026-03-08T04:00:00Z' } });
-    const in2026 = await loadRacePageData('gp', 7, NOW);
+    const in2026 = await loadRacePageData('gp', 7, { now: NOW });
 
     expect(in2025.tabs.map((t) => t.id)).toEqual(['results', 'qualifying', 'laps', 'incidents', 'circuit']);
     expect(in2025.events.raceControlMessages).toHaveLength(1);
@@ -138,7 +150,7 @@ describe('loadRacePageData: grand prix', () => {
   test('fills the hero: other seasons here, race conditions, fastest lap and analysis links', async () => {
     serveGp();
 
-    const data = await loadRacePageData('gp', 7, NOW);
+    const data = await loadRacePageData('gp', 7, { now: NOW });
 
     expect(data.yearItems).toEqual([{ year: 2025, href: '/races/7' }, { year: 2023, href: '/races/3' }]);
     expect(data.conditions).toEqual([{ label: 'SC Laps', val: 2 }, { label: 'Air', val: '25°C' }]);
@@ -160,7 +172,7 @@ describe('loadRacePageData: grand prix', () => {
       results: [{ ...results[0], gridPosition: 6 }, { ...results[1], gridPosition: 0 }],
     });
 
-    const data = await loadRacePageData('gp', 7, NOW);
+    const data = await loadRacePageData('gp', 7, { now: NOW });
 
     expect(data.drops).toEqual([
       { code: 'VER', qualified: 1, started: 6, places: 5, pitLane: false },
@@ -171,10 +183,10 @@ describe('loadRacePageData: grand prix', () => {
 
   test('a missing race is an error; an empty prediction or circuit only empties its slice', async () => {
     serveGp({ prediction: null, circuitHistory: [] });
-    const partial = await loadRacePageData('gp', 7, NOW);
+    const partial = await loadRacePageData('gp', 7, { now: NOW });
 
     server.use(apiError('/api/races/7/page', 404));
-    const missing = await loadRacePageData('gp', 7, NOW);
+    const missing = await loadRacePageData('gp', 7, { now: NOW });
 
     expect(partial).toMatchObject({ error: null, prediction: null, predCorrect: null, longRuns: [], yearItems: [], confidence: 0 });
     expect(partial.race?.name).toBe('Italian Grand Prix');
@@ -211,7 +223,7 @@ describe('loadRacePageData: sprint', () => {
   test('once the sprint has run it shows results without grid-only rows, and the SQ grid with all of them', async () => {
     serveSprint();
 
-    const data = await loadRacePageData('sprint', 7, NOW);
+    const data = await loadRacePageData('sprint', 7, { now: NOW });
 
     expect(data.isDone).toBe(true);
     expect(data.status).toEqual({ icon: 'check', label: 'sprint done', toneClass: 'border-orange-500/30 text-orange-400/70' });
@@ -234,7 +246,7 @@ describe('loadRacePageData: sprint', () => {
       race: upcoming, prediction: trimmed(prediction), results: [sprintRow(10, driver, null, 1, 'grid_set')], laps: [], circuitHistory: [],
     });
 
-    const data = await loadRacePageData('sprint', 7, NOW);
+    const data = await loadRacePageData('sprint', 7, { now: NOW });
 
     expect(data).toMatchObject({
       isDone: false, countdownTo: '2025-09-06T15:00:00Z', sessionDate: '2025-09-06T15:00:00Z',

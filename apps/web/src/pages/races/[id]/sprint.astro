@@ -11,6 +11,7 @@ import RaceTabPanel from '@/features/races/components/RaceTabPanel.astro';
 import RaceEventPanels from '@/features/races/components/RaceEventPanels.astro';
 import CircuitStatsGrid from '@/features/races/components/CircuitStatsGrid.astro';
 import { loadRacePageData } from '@/features/races/loadRacePageData';
+import { TAB_PARAM } from '@/lib/pageTabs';
 import { Zap } from 'lucide-react';
 import { SPRINT_ACCENT } from '@/features/predictions/types';
 import { errorDetail, errorTitle, missingPageStatus } from '@/lib/renderHealth';
@@ -18,8 +19,8 @@ import { errorDetail, errorTitle, missingPageStatus } from '@/lib/renderHealth';
 const {
   error, race, results, qualifying: sqGrid, laps, driverMap, events, eventTabs, raceYear, prediction, podium, confidence,
   predCorrect, actualWinnerName, isDone: isSprintDone, status, sessionDate, countdownTo, conditions, fastestLap,
-  yearItems, links, tabs, defaultTab,
-} = await loadRacePageData('sprint', Number(Astro.params.id));
+  yearItems, links, tabs, activeTab,
+} = await loadRacePageData('sprint', Number(Astro.params.id), { tab: Astro.url.searchParams.get(TAB_PARAM) });
 Astro.response.status = missingPageStatus(!error);
 ---
 
@@ -83,10 +84,10 @@ Astro.response.status = missingPageStatus(!error);
 
         {/* ── TABS ── */}
         <div>
-          <RaceTabs tabs={tabs} defaultTab={defaultTab} accent={SPRINT_ACCENT} namespace="sprint-" links={links} />
+          <RaceTabs tabs={tabs} activeTab={activeTab} accent={SPRINT_ACCENT} namespace="sprint-" links={links} />
 
           {isSprintDone && results.length > 0 && (
-            <RaceTabPanel id="results" defaultTab={defaultTab} namespace="sprint-">
+            <RaceTabPanel id="results" activeTab={activeTab} namespace="sprint-">
               <div class="border border-white/[0.06] overflow-hidden">
                 <RaceResultsTable results={results} year={raceYear} laps={laps} flColor="#fb923c" />
               </div>
@@ -94,7 +95,7 @@ Astro.response.status = missingPageStatus(!error);
           )}
 
           {sqGrid.length > 0 && (
-            <RaceTabPanel id="qualifying" defaultTab={defaultTab} namespace="sprint-">
+            <RaceTabPanel id="qualifying" activeTab={activeTab} namespace="sprint-">
               <div class="border border-white/[0.06] overflow-hidden">
                 <QualifyingGrid qualifying={sqGrid} year={raceYear} labelPrefix="SQ" />
               </div>
@@ -102,16 +103,16 @@ Astro.response.status = missingPageStatus(!error);
           )}
 
           {isSprintDone && laps.length > 0 && (
-            <RaceTabPanel id="laps" defaultTab={defaultTab} namespace="sprint-">
+            <RaceTabPanel id="laps" activeTab={activeTab} namespace="sprint-">
               <div class="border border-white/[0.06] overflow-hidden">
                 <LapChart laps={laps} />
               </div>
             </RaceTabPanel>
           )}
 
-          <RaceEventPanels events={events} tabs={eventTabs} defaultTab={defaultTab} namespace="sprint-" driverMap={driverMap} year={raceYear} />
+          <RaceEventPanels events={events} tabs={eventTabs} activeTab={activeTab} namespace="sprint-" driverMap={driverMap} year={raceYear} />
 
-          <RaceTabPanel id="circuit" defaultTab={defaultTab} namespace="sprint-">
+          <RaceTabPanel id="circuit" activeTab={activeTab} namespace="sprint-">
             <CircuitStatsGrid circuit={race.circuit} session="sprint" />
           </RaceTabPanel>
         </div>

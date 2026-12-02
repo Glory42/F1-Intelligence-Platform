@@ -1,18 +1,18 @@
 ---
 interface Props {
   id: string;
-  defaultTab: string;
+  activeTab: string;
   namespace?: string;
 }
 
-const { id, defaultTab, namespace = '' } = Astro.props;
+const { id, activeTab, namespace = '' } = Astro.props;
 ---
 
 <div
   id={`${namespace}panel-${id}`}
   role="tabpanel"
   aria-labelledby={`${namespace}tab-${id}`}
-  class:list={['race-tab-panel', { hidden: id !== defaultTab }]}
+  class:list={['race-tab-panel', { hidden: id !== activeTab }]}
 >
   <slot />
 </div>

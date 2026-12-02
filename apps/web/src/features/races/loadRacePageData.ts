@@ -42,7 +42,13 @@ export interface RacePageData {
   yearItems: Array<{ year: number; href: string }>;
   links: Array<{ href: string; label: string }>;
   tabs: RacePageTab[];
-  defaultTab: string;
+  activeTab: string;
+}
+
+export interface RacePageOptions {
+  now?: Date;
+  /** The ?tab= a visitor asked for; an unavailable or unknown id falls back to the first tab. */
+  tab?: string | null;
 }
 
 const NO_RACE: RacePageData = {
@@ -50,7 +56,7 @@ const NO_RACE: RacePageData = {
   events: NO_RACE_EVENTS, eventTabs: [], raceYear: 0,
   prediction: null, podium: [], confidence: 0, predCorrect: null, actualWinnerName: null, isDone: false,
   status: { icon: 'timer', label: '', toneClass: MUTED_TONE }, sessionDate: null, countdownTo: null,
-  conditions: [], fastestLap: null, yearItems: [], links: [], tabs: [], defaultTab: 'circuit',
+  conditions: [], fastestLap: null, yearItems: [], links: [], tabs: [], activeTab: 'circuit',
 };
 
 function sessionDataOf(page: RacePageResponse): SessionData {
@@ -74,7 +80,11 @@ function sessionDataOf(page: RacePageResponse): SessionData {
   };
 }
 
-export async function loadRacePageData(kind: RacePageKind, raceId: number, now: Date = new Date()): Promise<RacePageData> {
+export async function loadRacePageData(
+  kind: RacePageKind,
+  raceId: number,
+  { now = new Date(), tab = null }: RacePageOptions = {},
+): Promise<RacePageData> {
   const behaviour = SESSION_BEHAVIOUR[kind];
   let page: RacePageResponse;
   try {
@@ -130,6 +140,6 @@ export async function loadRacePageData(kind: RacePageKind, raceId: number, now: 
         ]
       : [],
     tabs,
-    defaultTab: tabs[0].id,
+    activeTab: tabs.find((candidate) => candidate.id === tab)?.id ?? tabs[0].id,
   };
 }

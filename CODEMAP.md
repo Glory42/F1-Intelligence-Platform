@@ -449,9 +449,9 @@ apps/web/
 │   │   │       ├── ForecastScores.astro            # Per-season GP Brier + log loss next to the pole and equal-chances baselines
 │   │   │       └── UpcomingPredictionPanel.astro   # /prediction hero panel (GP + sprint share it)
 │   │   ├── races/
-│   │   │   ├── loadRacePageData.ts    # loadRacePageData(kind, id): one /races/:id/page read for the GP and sprint race pages
+│   │   │   ├── loadRacePageData.ts    # loadRacePageData(kind, id, { now, tab }): one /races/:id/page read; resolves the ?tab= panel
 │   │   │   ├── raceSessionBehaviour.ts # GP vs sprint descriptor: session, status rules, visible tabs, labels, accent
-│   │   │   ├── raceTabs.ts            # initRaceCountdown() + initRaceTabs(): shared by GP + sprint detail scripts
+│   │   │   ├── raceTabs.ts            # initRaceCountdown() + initRaceTabs(): link tabs (pushState, arrows), observer cleanup on swap
 │   │   │   ├── raceEventDisplay.ts    # timeOf(), dotColor(): shared by the three Race Event list components
 │   │   │   ├── raceCalendarFeed.ts    # raceCalendarEvents() (stable UID per race + session) + buildRaceCalendar(): the /calendar.ics feed
 │   │   │   ├── calendar.ts            # calendarEntries() (sprint weekends → two entries, filter, sort), calendarQuery(), calendarSummary()
@@ -466,7 +466,7 @@ apps/web/
 │   │   │       ├── CalendarRow.astro / CalendarCard.astro # /races: completed row, upcoming card (status badge + prediction links)
 │   │   │       ├── RaceEventPanels.astro  # Strategy / Incidents / Overtakes / Team radio tab panels, shared by GP + sprint pages
 │   │   │       ├── CircuitStatsGrid.astro # Circuit tab: laps, length, distance, corners, DRS, overtake rate (race or sprint distance)
-│   │   │       ├── RaceTabs.astro / RaceTabPanel.astro # Client-side tab strip + panels (namespaced ids) + route links for heavy analysis
+│   │   │       ├── RaceTabs.astro / RaceTabPanel.astro # URL-backed tab links (server picks the panel; JS swaps locally) + route links for heavy analysis
 │   │   │       ├── SessionSwitcher.astro  # Grand Prix ⇄ Sprint switch for a sprint weekend (overridable hrefs)
 │   │   │       ├── StintChart.astro       # Strategy tab: SVG tyre-stint bars per driver, compound colours
 │   │   │       ├── PitBattleList.astro    # Strategy tab: pit-window battles (undercut/overcut/covered, SC/VSC tagged)
