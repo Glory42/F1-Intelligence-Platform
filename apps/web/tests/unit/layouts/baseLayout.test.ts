@@ -9,4 +9,9 @@ describe('BaseLayout fonts', () => {
     expect(layout).toContain('@fontsource-variable/sora');
     expect(layout).toContain('@fontsource-variable/jetbrains-mono');
   });
+
+  it('exposes the build id the cache warmup waits for', () => {
+    expect(layout).toContain('<meta name="build" content={BUILD_ID} />');
+    expect(layout).toContain("import { BUILD_ID } from '@/lib/buildId'");
+  });
 });
