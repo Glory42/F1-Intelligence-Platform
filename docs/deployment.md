@@ -182,6 +182,31 @@ the browser by a head script in `BaseLayout.astro`. Unknown ids answer 404 and a
 an API outage answers 503 (or shows its fallback) and is never kept. To show a manual Neon write before the hold
 ends, bump `SNAPSHOT_VERSION` on the API and redeploy the site.
 
+### Warmup after a deploy
+
+Every deploy changes the build id in the page-cache key (`BUILD_ID`), so a release starts with an
+empty page cache and the first visitor pays a 15–100 ms render. `cache-warmup.yml` runs on every push
+to master (and by hand: `gh workflow run cache-warmup`):
+
+- it polls `/` until `<meta name="build">` matches the pushed commit (up to 10 minutes), so it never
+  warms the previous build; a build that never appears is a warning, not a failed workflow;
+- it then GETs the eight busiest pages plus **one** race page taken from the dashboard's first race
+  link — no id enumeration, no API calls of its own, no writes;
+- every request is a plain GET, so re-running it is harmless.
+
+**Expected `cf-cache-status`:** pages are served by the Pages Worker from its own Cache API
+(`apps/web/src/lib/pageCache.ts`), not the zone's HTML cache, so `DYNAMIC` on a page is normal and
+does not mean the page is uncached — a warmed page answers in a few ms. Hashed `/_astro/*` assets are
+ordinary static files and show `HIT` from the second request on:
+
+```bash
+curl -sI https://f1.gorkemkaryol.dev/_astro/<file>.js | grep -i cf-cache-status
+```
+
+**Tiered Cache (optional):** if the zone offers Caching → Tiered Cache, enabling it is free and
+trims upper-tier requests for those static assets. It does not change the Worker's page or API cache
+(the responses are `DYNAMIC` to the zone), so it will not make a warmup shorter.
+
 ### Crawlers (Cloudflare WAF, one-time)
 
 The API's `robots.txt` disallows everything and the site's lists what it allows, but Meta's `meta-webindexer`

@@ -1,0 +1,62 @@
+name: cache-warmup
+
+# Every deploy changes the build id in the page-cache key, so the site starts with an empty page
+# cache and a first visitor pays a 15–100 ms render (Workers Free cuts one off at 10 ms of CPU).
+# Warm the busiest pages once, and only after the pushed build is actually live.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cache-warmup
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Wait for this build to be live
+        id: build
+        run: |
+          set -uo pipefail
+          for attempt in $(seq 1 30); do
+            live=$(curl -fsS --max-time 10 https://f1.gorkemkaryol.dev/ 2>/dev/null \
+              | grep -o '<meta name="build" content="[^"]*"' \
+              | sed 's/.*content="//;s/"$//' | head -1)
+            if [ "$live" = "${GITHUB_SHA:0:12}" ]; then
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::warning::build ${GITHUB_SHA:0:12} is not live after 10 minutes; skipping the warmup"
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+        continue-on-error: true
+
+      - name: Warm the top pages
+        if: steps.build.outputs.ready == 'true'
+        run: |
+          set -uo pipefail
+          base="https://f1.gorkemkaryol.dev"
+          warm() {
+            local code cache
+            code=$(curl -sS -o /dev/null -D /tmp/warm-headers -w '%{http_code}' --max-time 30 "$1" || echo 000)
+            cache=$(awk 'tolower($1) == "cf-cache-status:" { print $2 }' /tmp/warm-headers 2>/dev/null | tr -d '\r' | head -1)
+            printf '%s -> %s (cf-cache-status: %s)\n' "$1" "$code" "${cache:-none}"
+          }
+
+          curl -fsS --max-time 30 "$base/" -o /tmp/home.html || true
+          # One race page: the first race link on the dashboard. Never a crawl of ids.
+          race=$(grep -o 'href="/races/[0-9][0-9]*"' /tmp/home.html 2>/dev/null | head -1 | grep -o '[0-9][0-9]*' || true)
+
+          for path in / /races /drivers /teams /prediction /history /docs /docs/architecture; do
+            warm "$base$path"
+          done
+          if [ -n "${race:-}" ]; then
+            warm "$base/races/$race"
+          fi
