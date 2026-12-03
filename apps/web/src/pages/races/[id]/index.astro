@@ -13,6 +13,7 @@ import RaceTabs from '@/features/races/components/RaceTabs.astro';
 import RaceTabPanel from '@/features/races/components/RaceTabPanel.astro';
 import RaceEventPanels from '@/features/races/components/RaceEventPanels.astro';
 import CircuitStatsGrid from '@/features/races/components/CircuitStatsGrid.astro';
+import ExportButtons from '@/components/data/ExportButtons.astro';
 import { loadRacePageData } from '@/features/races/loadRacePageData';
 import { TAB_PARAM } from '@/lib/pageTabs';
 import { GP_ACCENT } from '@/features/predictions/types';
@@ -24,6 +25,23 @@ const {
   schedule, tabs, activeTab,
 } = await loadRacePageData('gp', Number(Astro.params.id), { tab: Astro.url.searchParams.get(TAB_PARAM) });
 Astro.response.status = missingPageStatus(!error);
+
+const resultsExportRows = results.map((r) => ({
+  pos: r.finishPosition ?? 'DNF',
+  code: r.driver.code,
+  driver: r.driver.fullName,
+  team: r.driver.team.name,
+  points: r.points,
+  status: r.status,
+}));
+const resultsExportColumns = [
+  { key: 'pos', label: 'Pos' },
+  { key: 'code', label: 'Code' },
+  { key: 'driver', label: 'Driver' },
+  { key: 'team', label: 'Team' },
+  { key: 'points', label: 'Points' },
+  { key: 'status', label: 'Status' },
+];
 ---
 
 <BaseLayout title={race?.name ?? 'Race'} image={raceShareImage(race)}>
@@ -94,6 +112,13 @@ Astro.response.status = missingPageStatus(!error);
           {isDone && results.length > 0 && (
             <RaceTabPanel id="results" activeTab={activeTab}>
               <div class="border border-white/[0.06] overflow-hidden">
+                <div class="flex justify-end border-b border-white/[0.06] px-3 py-2">
+                  <ExportButtons
+                    filename={`race-${race.id}-results`}
+                    columns={resultsExportColumns}
+                    rows={resultsExportRows}
+                  />
+                </div>
                 <RaceResultsTable results={results} year={raceYear} laps={laps} />
               </div>
               {drops.length > 0 && (

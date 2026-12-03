@@ -417,6 +417,8 @@ apps/web/
 │   │   │   ├── headToHead.ts          # HeadToHeadRow type, importable by .ts loaders
 │   │   │   ├── ShareButton.astro      # Share/copy control (race, sprint, prediction, driver, team): native sheet or canonical-URL copy
 │   │   │   ├── shareButton.ts         # sharePage() decision (native → clipboard → cancelled/failed) + the delegated click binding
+│   │   │   ├── ExportButtons.astro    # CSV/JSON export buttons + the per-table payload (one delegated listener)
+│   │   │   ├── exportTable.ts         # escapeCsv()/toCsv() (RFC 4180) + toJson() (visible labels) + download
 │   │   │   ├── LineChart.astro        # Plain SVG multi-series line chart: nice ticks, spread end labels, dashed repeat colours, <desc> summary
 │   │   │   ├── chartScale.ts          # linearScale(), niceTicks(): d3-style scales for the plain-SVG charts
 │   │   │   ├── chartText.ts           # lineDashes() (repeated colour → dash pattern) + lineChartSummary() (last values, for <desc>)
@@ -758,6 +760,7 @@ apps/e2e/
 │       ├── sidebar.spec.ts         # Season/Explore groups, active destination, collapse persists across reloads
 │       ├── security.spec.ts        # security headers on pages; unknown query params 301 to the plain page
 │       ├── errors.spec.ts          # branded 404 (search, popular links) and 500 (thrown render via /error-probe); noindex + headers
+│       ├── export.spec.ts          # CSV/JSON downloads from race, sprint, standings and prediction tables
 │       ├── sitemap.spec.ts         # /sitemap-dynamic.xml lists the season's detail pages
 │       ├── mobile.spec.ts          # 375 px: no page scrolls sideways; wide charts scroll in their panel; sticky scorecard season; axe on a phone
 │       ├── accessibility.spec.ts   # axe (@axe-core/playwright) on 10 key pages: no serious/critical violations (contrast included); team-mates' lines dashed

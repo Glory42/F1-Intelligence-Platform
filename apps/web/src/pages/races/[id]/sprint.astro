@@ -7,6 +7,7 @@ import RaceHeroInfo from '@/features/races/components/RaceHeroInfo.astro';
 import RacePredictionPanel from '@/features/races/components/RacePredictionPanel.astro';
 import SessionSwitcher from '@/features/races/components/SessionSwitcher.astro';
 import ShareButton from '@/components/data/ShareButton.astro';
+import ExportButtons from '@/components/data/ExportButtons.astro';
 import RaceTabs from '@/features/races/components/RaceTabs.astro';
 import RaceTabPanel from '@/features/races/components/RaceTabPanel.astro';
 import RaceEventPanels from '@/features/races/components/RaceEventPanels.astro';
@@ -23,6 +24,23 @@ const {
   yearItems, links, schedule, tabs, activeTab,
 } = await loadRacePageData('sprint', Number(Astro.params.id), { tab: Astro.url.searchParams.get(TAB_PARAM) });
 Astro.response.status = missingPageStatus(!error);
+
+const resultsExportRows = results.map((r) => ({
+  pos: r.finishPosition ?? 'DNF',
+  code: r.driver.code,
+  driver: r.driver.fullName,
+  team: r.driver.team.name,
+  points: r.points,
+  status: r.status,
+}));
+const resultsExportColumns = [
+  { key: 'pos', label: 'Pos' },
+  { key: 'code', label: 'Code' },
+  { key: 'driver', label: 'Driver' },
+  { key: 'team', label: 'Team' },
+  { key: 'points', label: 'Points' },
+  { key: 'status', label: 'Status' },
+];
 ---
 
 <BaseLayout title={race ? `Sprint · ${race.name}` : 'Sprint Race'}>
@@ -94,6 +112,13 @@ Astro.response.status = missingPageStatus(!error);
           {isSprintDone && results.length > 0 && (
             <RaceTabPanel id="results" activeTab={activeTab} namespace="sprint-">
               <div class="border border-white/[0.06] overflow-hidden">
+                <div class="flex justify-end border-b border-white/[0.06] px-3 py-2">
+                  <ExportButtons
+                    filename={`race-${race.id}-sprint-results`}
+                    columns={resultsExportColumns}
+                    rows={resultsExportRows}
+                  />
+                </div>
                 <RaceResultsTable results={results} year={raceYear} laps={laps} flColor="#fb923c" />
               </div>
             </RaceTabPanel>

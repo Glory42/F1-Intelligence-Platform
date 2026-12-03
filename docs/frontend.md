@@ -134,6 +134,9 @@ second unrelated feature needs it.
   params (e.g. `year`) are preserved, and the frontmatter fetches only what the open tab needs. A tab can
   point at its own route instead (`href`: Compare's Drivers/Teams). `TabIntro.astro` opens a tab with a one-line
   lead-in and optional term definitions (racecraft, title odds, pit crews, teammate battle, …).
+- **Exports**: `ExportButtons` sits on race/sprint results, driver and team standings and the
+  prediction table. The payload is the rendered rows; the client builds CSV (RFC 4180 quoting) or
+  label-keyed JSON from it and downloads a stable, season/round-named file. No extra API call.
 - **Race tabs** are the same idea with a faster layer on top: `RaceTabs` renders real links (`?tab=`, other params
   preserved) and the server picks the panel from the URL, so deep links and no-JS both work. With JS, a click
   swaps panels locally and pushes the URL instead of refetching; arrow keys move between tabs, and

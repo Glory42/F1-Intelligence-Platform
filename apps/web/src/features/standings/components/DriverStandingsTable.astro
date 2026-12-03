@@ -5,6 +5,7 @@ import { getTeamLogo } from '@/lib/f1/teamLogos';
 import { getNationalityFlag, getDriverFlagByCode, getDriverNationalityCode } from '@/lib/f1/countryFlags';
 import type { DriverStanding } from '@/types';
 import DriverAvatar from '@/components/identity/DriverAvatar.astro';
+import ExportButtons from '@/components/data/ExportButtons.astro';
 
 interface Props {
   standings: DriverStanding[];
@@ -12,6 +13,27 @@ interface Props {
 }
 
 const { standings, year } = Astro.props;
+
+const exportRows = standings.map((s, i) => ({
+  pos: s.stats.championshipPosition ?? i + 1,
+  driver: s.driver.fullName,
+  team: s.driver.team.name,
+  points: Number(s.stats.championshipPoints),
+  wins: s.stats.wins,
+  podiums: s.stats.podiums,
+  poles: s.stats.poles,
+  races: s.stats.racesEntered,
+}));
+const exportColumns = [
+  { key: 'pos', label: 'Pos' },
+  { key: 'driver', label: 'Driver' },
+  { key: 'team', label: 'Team' },
+  { key: 'points', label: 'Points' },
+  { key: 'wins', label: 'Wins' },
+  { key: 'podiums', label: 'Podiums' },
+  { key: 'poles', label: 'Poles' },
+  { key: 'races', label: 'Races' },
+];
 
 function isTopPos(pos: number | null, i: number) {
   return (pos ?? i + 1) < 4;
@@ -29,6 +51,10 @@ const COLUMNS = [
   'xl:grid-cols-[40px_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.2fr)_56px_40px_40px_40px_48px]',
 ].join(' ');
 ---
+
+<div class="mb-2 flex justify-end">
+  <ExportButtons filename={`drivers-${year}-standings`} columns={exportColumns} rows={exportRows} />
+</div>
 
 <div class="border border-white/[0.06]">
   <!-- Table header -->
