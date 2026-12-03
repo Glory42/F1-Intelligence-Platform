@@ -443,7 +443,7 @@ apps/web/
 │   │   │   └── DriverIdentity.astro / TeamIdentity.astro  # Headshot/logo + linked name cell inside a DataRow
 │   │   └── ui/                    # Shadcn/ui primitives + generic widgets
 │   │       ├── table.tsx
-│   │       ├── search-select.tsx  # Generic autocomplete combobox (text or entity-card trigger); shared by all compare tools
+│   │       ├── search-select.tsx  # ARIA combobox autocomplete (text or entity-card trigger): arrows/Home/End/Enter/Escape, active option; shared by all compare tools
 │   │       ├── Dialog.astro       # Reusable native <dialog> shell with a global open/close script
 │   │       └── dialog.ts         # openDialog() + delegated open/close/backdrop handlers
 │   ├── features/

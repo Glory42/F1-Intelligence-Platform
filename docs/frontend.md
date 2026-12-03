@@ -158,7 +158,10 @@ second unrelated feature needs it.
   the entity card itself (photo, number/team, nationality) and opens the search list, plus season/career
   and swap/share; the head-to-head stats sit below. `Swap` swaps the URL pair; `Share` opens the same
   global share dialog. Circuits use a bespoke `CircuitCompareTool` with the same card-selector, cards
-  and stats shape, no season/career toggle.
+  and stats shape, no season/career toggle. `SearchSelect` is the shared picker: the entity card is a
+  button with `aria-haspopup`/`aria-controls`, and the search field inside is a combobox
+  (`aria-expanded`, `aria-activedescendant`) with arrow/Home/End/Enter/Escape handling; the selected
+  option is announced and focus returns to the card on Escape or selection.
 - **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. Without it, pages use
   `activeSeasonYear()` (`lib/activeSeason.ts`): the current year once it has a completed race, otherwise the
   latest completed season. January therefore keeps showing the previous finale instead of an empty calendar.

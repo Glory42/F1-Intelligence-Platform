@@ -208,7 +208,7 @@ smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own 
   the real response shape, e.g. a field the API added.
 - Smoke specs (`tests/smoke/`) cover the home hub, `/prediction`, `/prediction/sprint/[id]`,
   `/races/[id]` (+ sprint, race story, telemetry), `/circuits` + `/circuits/[key]`, `/drivers` +
-  `/drivers/[id]`, `/teams` + `/teams/[id]`, both compare pages, `/history` (all four tabs, old-URL redirects),
+  `/drivers/[id]`, `/teams` + `/teams/[id]`, both compare pages (including a keyboard-only picker), `/history` (all four tabs, old-URL redirects),
   the sidebar, branding, the global search palette, the interactive 404/500 race-control scene (car
   click, popular links; the 500 via the dev-only `/error-probe` throw), the global share dialog (destinations, copy, keyboard open, close),
   the CSV/JSON exports, the public status page plus its standings freshness labels, and the countdowns

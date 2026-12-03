@@ -35,3 +35,27 @@ test('drivers can be swapped and the comparison shared', async ({ page }) => {
   await page.getByRole('button', { name: 'Share this comparison' }).click();
   await expect(page.getByRole('dialog', { name: 'Share this page' })).toBeVisible();
 });
+
+test('a compare picker can be driven by keyboard alone', async ({ page }) => {
+  await page.goto('/compare/drivers?year=2025&a=10&b=11');
+  await expect(page.getByText('Championship Points').first()).toBeVisible();
+
+  const trigger = page.locator('[role="button"][aria-haspopup="listbox"]').first();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+
+  const input = page.getByRole('combobox', { name: 'Search Driver A' });
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAttribute('aria-expanded', 'true');
+
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(input).not.toBeVisible();
+
+  await page.keyboard.press('Enter');
+  await page.getByRole('combobox', { name: 'Search Driver A' }).fill('leclerc');
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL(/a=11/);
+  await expect(trigger).toBeFocused();
+});
