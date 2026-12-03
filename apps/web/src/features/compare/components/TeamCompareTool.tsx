@@ -52,9 +52,6 @@ export function TeamCompareTool({ allSeasons, initialTeams, allTeams }: Props) {
   const teamACareer = comparison?.mode === 'career' ? comparison.a : null;
   const teamBCareer = comparison?.mode === 'career' ? comparison.b : null;
 
-  const logoA = useMemo(() => getTeamLogo(teamA?.teamKey || ''), [teamA]);
-  const logoB = useMemo(() => getTeamLogo(teamB?.teamKey || ''), [teamB]);
-
   const colorA = useMemo(() => getTeamColor(teamA?.teamKey || ''), [teamA]);
   const colorB = useMemo(() => getTeamColor(teamB?.teamKey || ''), [teamB]);
 
@@ -125,18 +122,19 @@ export function TeamCompareTool({ allSeasons, initialTeams, allTeams }: Props) {
             renderOption={teamOption}
             matches={teamMatches}
             noResultsLabel="No constructors found"
-          />
-        ),
-        card: teamA && (
-          <CompareEntityCard
-            slot="A"
-            entityType="team"
-            href={`/teams/${teamA.id}${isCareer ? '' : `?year=${year}`}`}
-            imageUrl={logoA}
-            imageAlt={teamA.name}
-            borderColor={colorA}
-            name={teamA.name}
-            subtitle={teamSubtitle}
+            renderTrigger={(selected) => selected ? (
+              <CompareEntityCard
+                slot="A"
+                entityType="team"
+                imageUrl={getTeamLogo(selected.teamKey)}
+                imageAlt={selected.name}
+                borderColor={colorA}
+                name={selected.name}
+                subtitle={teamSubtitle}
+              />
+            ) : (
+              <div className="border border-white/[0.06] bg-black p-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Select constructor A</div>
+            )}
           />
         ),
         name: teamA?.name ?? null,
@@ -153,18 +151,19 @@ export function TeamCompareTool({ allSeasons, initialTeams, allTeams }: Props) {
             renderOption={teamOption}
             matches={teamMatches}
             noResultsLabel="No constructors found"
-          />
-        ),
-        card: teamB && (
-          <CompareEntityCard
-            slot="B"
-            entityType="team"
-            href={`/teams/${teamB.id}${isCareer ? '' : `?year=${year}`}`}
-            imageUrl={logoB}
-            imageAlt={teamB.name}
-            borderColor={colorB}
-            name={teamB.name}
-            subtitle={teamSubtitle}
+            renderTrigger={(selected) => selected ? (
+              <CompareEntityCard
+                slot="B"
+                entityType="team"
+                imageUrl={getTeamLogo(selected.teamKey)}
+                imageAlt={selected.name}
+                borderColor={colorB}
+                name={selected.name}
+                subtitle={teamSubtitle}
+              />
+            ) : (
+              <div className="border border-white/[0.06] bg-black p-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Select constructor B</div>
+            )}
           />
         ),
         name: teamB?.name ?? null,

@@ -6,7 +6,6 @@ import { CompareSlotBadge } from './CompareSlotBadge';
 
 interface Side {
   select: ReactNode;
-  card: ReactNode;
   name: string | null;
   color: string;
 }
@@ -40,13 +39,7 @@ export function CompareLayout({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3">
-          {!isCareer && (
-            <div className="w-full sm:w-40">
-              <CompareYearSelect years={years} year={year} setYear={setYear} />
-            </div>
-          )}
-          <CompareModeToggle isCareer={isCareer} setIsCareer={setIsCareer} />
-          <div className="ml-auto flex gap-2">
+          <div className="flex gap-2">
             <button type="button" className={ACTION} onClick={onSwap} title="Swap A and B" aria-label="Swap A and B">
               <ArrowLeftRight size={11} aria-hidden="true" /> Swap
             </button>
@@ -54,12 +47,15 @@ export function CompareLayout({
               <Share2 size={11} aria-hidden="true" /> Share
             </button>
           </div>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {!isCareer && (
+              <div className="w-40">
+                <CompareYearSelect years={years} year={year} setYear={setYear} />
+              </div>
+            )}
+            <CompareModeToggle isCareer={isCareer} setIsCareer={setIsCareer} />
+          </div>
         </div>
-      </section>
-
-      <section className="mx-auto grid w-full max-w-7xl gap-4 md:grid-cols-2">
-        {a.card}
-        {b.card}
       </section>
 
       <section className="mx-auto w-full max-w-7xl">

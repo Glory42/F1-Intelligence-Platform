@@ -5,7 +5,7 @@ import { CompareSlotBadge } from './CompareSlotBadge';
 interface Props {
   slot: 'A' | 'B';
   entityType: 'driver' | 'team';
-  href: string;
+  href?: string;
   imageUrl: string | null;
   imageSmallUrl?: string | null;
   imageAlt: string;
@@ -15,15 +15,13 @@ interface Props {
   flag?: ReactNode;
 }
 
+const CARD = 'group border border-white/[0.06] bg-black hover:border-white/[0.12] hover:shadow-[0_0_15px_rgba(255,255,255,0.015)] p-4 flex items-center justify-between gap-3 transition-all duration-300 transform hover:-translate-y-0.5';
+
 export function CompareEntityCard({ slot, entityType, href, imageUrl, imageSmallUrl, imageAlt, borderColor, name, subtitle, flag }: Props) {
   const isDriver = entityType === 'driver';
 
-  return (
-    <a
-      href={href}
-      className="group border border-white/[0.06] bg-black hover:border-white/[0.12] hover:shadow-[0_0_15px_rgba(255,255,255,0.015)] p-4 flex items-center justify-between gap-3 transition-all duration-300 transform hover:-translate-y-0.5"
-      style={{ borderLeft: `3px solid ${borderColor}` }}
-    >
+  const content = (
+    <>
       <div className="flex items-center gap-4 min-w-0">
         <div
           className={
@@ -73,6 +71,11 @@ export function CompareEntityCard({ slot, entityType, href, imageUrl, imageSmall
         </div>
       </div>
       {flag}
-    </a>
+    </>
   );
+
+  const style = { borderLeft: `3px solid ${borderColor}` };
+  return href
+    ? <a href={href} className={CARD} style={style}>{content}</a>
+    : <div className={CARD} style={style}>{content}</div>;
 }

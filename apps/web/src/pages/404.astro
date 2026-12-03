@@ -1,14 +1,9 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ErrorState from '@/components/page/ErrorState.astro';
-import { buildNavGroups } from '@/components/layout/navLinks';
+import PopularPages from '@/components/page/PopularPages.astro';
 
 Astro.response.status = 404;
-
-// Every destination but home: the sidebar covers them on desktop, this panel on mobile.
-const popular = buildNavGroups()
-  .flatMap((group) => group.destinations)
-  .filter((destination) => destination.href !== '/');
 ---
 
 <BaseLayout title="Page not found" noindex>
@@ -32,20 +27,5 @@ const popular = buildNavGroups()
     </button>
   </ErrorState>
 
-  <nav aria-label="Popular pages" class="mx-auto max-w-2xl border-t border-white/[0.06] pt-8">
-    <p class="text-center font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground">./popular pages</p>
-    <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {popular.map(({ href, label, icon: Icon }) => (
-        <li>
-          <a
-            href={href}
-            class="flex h-10 items-center gap-2 rounded-md border border-white/[0.06] px-3 text-[12px] text-muted-foreground transition-colors hover:border-white/[0.12] hover:bg-white/[0.02] hover:text-foreground"
-          >
-            <Icon size={14} className="shrink-0" />
-            <span class="capitalize">{label}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
+  <PopularPages />
 </BaseLayout>

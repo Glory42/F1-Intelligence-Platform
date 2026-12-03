@@ -1,4 +1,8 @@
 ---
+import { Flag, Gauge } from 'lucide-react';
+import ErrorCar from './ErrorCar.astro';
+import '@/styles/error-scene.css';
+
 interface Props {
   code: '404' | '500';
   title: string;
@@ -6,14 +10,59 @@ interface Props {
 }
 
 const { code, title, message } = Astro.props;
+const status = code === '404' ? 'car off track' : 'power unit failure';
+const revLabel = code === '404' ? 'Rejoin the track' : 'Reset the engine';
 ---
 
-<section class="mx-auto flex max-w-2xl flex-col items-center py-12 text-center sm:py-16">
-  <p class="font-mono text-[9px] uppercase tracking-[0.25em] text-[#a855f7]">./error {code}</p>
-  <div class="mt-3 h-px w-16 bg-white/[0.08]" aria-hidden="true" />
-  <h1 class="mt-6 text-2xl font-bold sm:text-3xl">{title}</h1>
-  <p class="mt-3 max-w-md text-[13px] leading-relaxed text-muted-foreground">{message}</p>
-  <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-    <slot />
+<section
+  class="error-shell"
+  data-error-scene
+  data-code={code}
+  aria-labelledby="error-title"
+>
+  <div class="error-layout">
+    <div class="error-copy">
+      <p class="error-kicker">
+        <span class="error-dot" aria-hidden="true"></span>
+        ./error {code} <span class="error-slash">/</span> {status}
+      </p>
+      <h1 id="error-title" class="error-title">{title}</h1>
+      <p class="error-message">{message}</p>
+      <div class="error-actions">
+        <slot />
+      </div>
+      <div class="error-rev-row">
+        <button type="button" class="error-rev" data-error-rev>
+          <Gauge size={13} aria-hidden="true" /> {revLabel}
+        </button>
+        <span class="error-rev-hint">click the car or press R</span>
+      </div>
+      <p class="error-live" data-error-status role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="error-stage" aria-hidden="true">
+      <div class="error-stage-code">{code}</div>
+      <div class="error-speed">
+        <i style="--y: 32%; --w: 46%; --o: 0.35"></i>
+        <i style="--y: 41%; --w: 64%; --o: 0.55"></i>
+        <i style="--y: 49%; --w: 52%; --o: 0.8"></i>
+        <i style="--y: 58%; --w: 70%; --o: 0.45"></i>
+        <i style="--y: 67%; --w: 40%; --o: 0.3"></i>
+      </div>
+      <div class="error-track"><span></span></div>
+      <div class="error-car-rig" data-error-car>
+        <div class="error-car">
+          <ErrorCar code={code} />
+        </div>
+      </div>
+      <p class="error-stage-label"><Flag size={10} aria-hidden="true" /> sector 03 · {status}</p>
+    </div>
   </div>
 </section>
+
+<script>
+  import { initErrorScene } from './errorScene';
+
+  initErrorScene();
+  document.addEventListener('astro:page-load', initErrorScene);
+</script>

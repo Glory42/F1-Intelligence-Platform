@@ -163,20 +163,21 @@ export function DriverCompareTool({ allSeasons, initialDrivers, allDrivers }: Pr
             renderOption={driverOption}
             matches={driverMatches}
             noResultsLabel="No drivers found"
-          />
-        ),
-        card: driverA && (
-          <CompareEntityCard
-            slot="A"
-            entityType="driver"
-            href={`/drivers/${driverA.id}${isCareer ? '' : `?year=${year}`}`}
-            imageUrl={driverA.headshotUrl}
-            imageSmallUrl={driverA.headshotSmallUrl}
-            imageAlt={driverA.fullName}
-            borderColor={colorA}
-            name={driverA.fullName}
-            subtitle={driverSubtitle(driverA)}
-            flag={driverFlag(driverA)}
+            renderTrigger={(selected) => selected ? (
+              <CompareEntityCard
+                slot="A"
+                entityType="driver"
+                imageUrl={selected.headshotUrl}
+                imageSmallUrl={selected.headshotSmallUrl}
+                imageAlt={selected.fullName}
+                borderColor={colorA}
+                name={selected.fullName}
+                subtitle={driverSubtitle(selected)}
+                flag={driverFlag(selected)}
+              />
+            ) : (
+              <div className="border border-white/[0.06] bg-black p-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Select driver A</div>
+            )}
           />
         ),
         name: driverA?.fullName ?? null,
@@ -193,20 +194,21 @@ export function DriverCompareTool({ allSeasons, initialDrivers, allDrivers }: Pr
             renderOption={driverOption}
             matches={driverMatches}
             noResultsLabel="No drivers found"
-          />
-        ),
-        card: driverB && (
-          <CompareEntityCard
-            slot="B"
-            entityType="driver"
-            href={`/drivers/${driverB.id}${isCareer ? '' : `?year=${year}`}`}
-            imageUrl={driverB.headshotUrl}
-            imageSmallUrl={driverB.headshotSmallUrl}
-            imageAlt={driverB.fullName}
-            borderColor={colorB}
-            name={driverB.fullName}
-            subtitle={driverSubtitle(driverB)}
-            flag={driverFlag(driverB)}
+            renderTrigger={(selected) => selected ? (
+              <CompareEntityCard
+                slot="B"
+                entityType="driver"
+                imageUrl={selected.headshotUrl}
+                imageSmallUrl={selected.headshotSmallUrl}
+                imageAlt={selected.fullName}
+                borderColor={colorB}
+                name={selected.fullName}
+                subtitle={driverSubtitle(selected)}
+                flag={driverFlag(selected)}
+              />
+            ) : (
+              <div className="border border-white/[0.06] bg-black p-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Select driver B</div>
+            )}
           />
         ),
         name: driverB?.fullName ?? null,

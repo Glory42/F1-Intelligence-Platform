@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ErrorState from '@/components/page/ErrorState.astro';
+import PopularPages from '@/components/page/PopularPages.astro';
 
 Astro.response.status = 500;
 
@@ -35,4 +36,6 @@ const reportUrl = 'https://github.com/Glory42/F1-Intelligence-Platform/issues/ne
       Back to the dashboard
     </a>
   </ErrorState>
+
+  <PopularPages />
 </BaseLayout>
