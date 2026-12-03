@@ -11,11 +11,11 @@ test('renders both drivers season comparison from URL params against fixture dat
   await expect(page.getByText(/failed to load/i)).toHaveCount(0);
 });
 
-test('compare switches between drivers and teams from one place', async ({ page }) => {
+test('compare switches between drivers, teams and circuits from one place', async ({ page }) => {
   await page.goto('/compare/drivers');
 
   const views = page.getByRole('navigation', { name: 'Compare views' });
-  await expect(views.getByRole('link')).toHaveText(['Drivers', 'Teams']);
+  await expect(views.getByRole('link')).toHaveText(['Drivers', 'Teams', 'Circuits']);
   await expect(views.getByRole('link', { name: 'Drivers' })).toHaveAttribute('aria-current', 'page');
 
   await views.getByRole('link', { name: 'Teams' }).click();

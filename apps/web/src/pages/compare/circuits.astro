@@ -1,0 +1,38 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { api } from '@/lib/api';
+import { CircuitCompareTool } from '@/features/compare/components/CircuitCompareTool';
+import PageHeader from '@/components/page/PageHeader.astro';
+import PageTabs from '@/components/page/PageTabs.astro';
+import EmptyState from '@/components/page/EmptyState.astro';
+import { COMPARE_TABS } from '@/features/compare/compareTabs';
+import { missingPageStatus } from '@/lib/renderHealth';
+import type { Circuit } from '@/types';
+
+let circuits: Circuit[] = [];
+let error: string | null = null;
+try {
+  circuits = (await api.getCircuits()).sort((a, b) => a.name.localeCompare(b.name));
+} catch {
+  error = 'Failed to load circuits';
+}
+Astro.response.status = missingPageStatus(!error);
+---
+
+<BaseLayout title="Circuit Comparison">
+  <div class="space-y-6">
+    <PageHeader
+      kicker="./compare"
+      title="Circuit comparison"
+      subtitle="length, corners, overtaking and winners, side by side"
+    />
+
+    <PageTabs tabs={COMPARE_TABS} active="circuits" label="Compare views" />
+
+    {error ? (
+      <EmptyState tone="error" message="Couldn't load the circuits. Try again in a moment." />
+    ) : (
+      <div><CircuitCompareTool circuits={circuits} client:load /></div>
+    )}
+  </div>
+</BaseLayout>

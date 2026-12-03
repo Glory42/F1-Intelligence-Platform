@@ -147,7 +147,8 @@ second unrelated feature needs it.
   shift. It is a plain button, so Enter/Space work.
 - **Compare layout**: `CompareLayout.tsx`: head-to-head stats on the left, a sticky panel on the right with
   the two pickers, season/career controls and both entity cards (A/B badges match the stat columns, so
-  team-mates with the same colour stay tellable apart). Stacks panel-first below `lg`.
+  team-mates with the same colour stay tellable apart). Stacks panel-first below `lg`. Circuits use a
+  bespoke `CircuitCompareTool` in the same two-column shell, with no season/career toggle.
 - **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. Without it, pages use
   `activeSeasonYear()` (`lib/activeSeason.ts`): the current year once it has a completed race, otherwise the
   latest completed season. January therefore keeps showing the previous finale instead of an empty calendar.
@@ -174,7 +175,8 @@ second unrelated feature needs it.
 | `/drivers/[id]` | Season: `drivers/:id?year=` · Teammate: `drivers/:id/teammate-battle` · Career: `drivers/:id/career` + `drivers/:id/history` · Model: `predictions/history` |
 | `/teams` | Standings / Title odds / Pit crews tabs: `teams/standings` · `predictions/title-odds` + `teams/standings` + `races` (clinch sentence) · `teams/pit-stops` |
 | `/teams/[id]` | Season: `teams/:id?year=` · Pit crew: `teams/pit-stops` + `teams/:id/pit-stops` · History: `teams/:id/career` + `teams/:id/history` |
-| `/compare/drivers` · `/compare/teams` | `seasons` + `drivers?year=` / `teams?year=` + `search` in frontmatter; the compare island then fetches `:id?year=` / `:id/career` client-side |
+| `/compare/drivers` · `/compare/teams` | `seasons` + `drivers?year=` / `teams?year=` + `search` in frontmatter; the compare island then fetches `:id?year=` / `:id/career` client-side. Career rows include win/podium rates and points per entry, which compare across eras |
+| `/compare/circuits` | `races/circuits` in frontmatter; the island fetches `races/circuit/:key` for the selected pair. `?a=monza&b=spa` holds the pair, with swap and copy-link; stats, winners, overtake and safety-car rates |
 | `/history` | Records: `history/records` · Milestones: `history/milestones` · On this day: `history/on-this-day?date=MM-DD` (`?date=` param, nearest-day fallback) · Lineage: `history/lineages` |
 | `/docs` · `/docs/[slug]` | Astro content collection (`prerender = true`) |
 | `/health-quality` | `quality?year=`: dev-only, 404-guarded outside `import.meta.env.DEV` |

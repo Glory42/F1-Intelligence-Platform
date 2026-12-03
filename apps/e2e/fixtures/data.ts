@@ -21,6 +21,7 @@ export const circuit: Circuit = {
 // Raced before but not on the current calendar: splits "this season" from "all circuits".
 export const pastCircuit: Circuit = {
   ...circuit, id: 6, circuitKey: 'hockenheimring', name: 'Hockenheimring', country: 'Germany', city: 'Hockenheim',
+  lapCount: 67, trackLengthKm: '4.574', numberOfCorners: 17, drsZones: 2, overtakeRate: '0.550', scProbability: '0.400',
 };
 
 export const team: Team = {
@@ -314,6 +315,20 @@ export const circuitDetailResponse: CircuitDetailResponse = {
   weatherStats: { dry: 8, wet: 1, mixed: 0, unknown: 0 },
   qualifyingImpact: { poleToWinRate: 0.5, avgWinnerGridPos: 1.8 },
   safetyCarStats: { avgScLaps: 2.1, scRaceRate: 0.4 },
+};
+
+export const circuitDetailResponseB: CircuitDetailResponse = {
+  ...circuitDetailResponse,
+  circuit: pastCircuit,
+  history: [
+    { raceId: 2, raceName: 'German Grand Prix', raceDate: '2019-07-28', year: 2019, hasSprint: false, winner: driverB },
+  ],
+  dominance: {
+    all: { constructors: [{ team: teamB, wins: 4 }], drivers: [{ driver: driverB, wins: 4 }] },
+    modern: { constructors: [{ team: teamB, wins: 2 }], drivers: [{ driver: driverB, wins: 2 }] },
+    legacy: { constructors: [], drivers: [] },
+    nineties: { constructors: [], drivers: [] },
+  },
 };
 
 export const sprintRace: Race = {
