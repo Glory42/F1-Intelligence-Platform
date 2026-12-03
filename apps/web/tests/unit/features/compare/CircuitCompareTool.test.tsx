@@ -79,8 +79,8 @@ describe('CircuitCompareTool', () => {
     render(<CircuitCompareTool circuits={[circuit, hockenheim]} />);
     await waitFor(() => expect(screen.getByText('Max Verstappen (2025)')).toBeInTheDocument());
 
+    fireEvent.click(screen.getByRole('button', { name: /Circuit A/ }));
     const pickerA = screen.getByPlaceholderText('Search Circuit A...');
-    fireEvent.focus(pickerA);
     fireEvent.change(pickerA, { target: { value: 'hocken' } });
     fireEvent.click(screen.getAllByText('Hockenheimring')[0]);
 
