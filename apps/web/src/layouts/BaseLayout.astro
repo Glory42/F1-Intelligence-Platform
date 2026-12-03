@@ -95,11 +95,15 @@ const collapsedCookie = SIDEBAR_COLLAPSED_PAIR;
     )}
   </head>
   <body class="min-h-screen bg-background text-foreground antialiased font-sans">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <div class="sr-only" aria-live="polite" aria-atomic="true" data-route-announcer></div>
     <Sidebar />
     <MobileNav />
 
     <div class="flex min-h-screen flex-col md:pl-[var(--sidebar-w)] transition-[padding] duration-200 ease-spring">
       <main
+        id="main"
+        tabindex="-1"
         class="flex-1 mx-auto w-full max-w-[1400px] px-[max(24px,4vw)] pt-[72px] md:pt-10 pb-24 sm:pb-16"
         transition:animate={fade({ duration: '0.2s' })}
       >
@@ -117,7 +121,9 @@ const collapsedCookie = SIDEBAR_COLLAPSED_PAIR;
 
 <script>
   import { localiseTimes } from '@/lib/localTime';
+  import { initRouteFocus } from '@/lib/routeFocus';
 
+  initRouteFocus();
   document.addEventListener('astro:page-load', () => localiseTimes(document));
 </script>
 

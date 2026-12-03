@@ -260,6 +260,12 @@ transition: the car layer in `ThemeCar.astro` leads a clipped wipe while
 instant switch for `prefers-reduced-motion` and browsers without View Transitions. `lib/f1/teamColors.ts` and `lib/f1/teamLogos.ts` map a
 `team_key` to an official hex colour / static logo path under `public/teams/`.
 
+Every page opens with a **Skip to content** link to `#main`: it is the first tab stop and stays
+invisible until focused. `lib/routeFocus.ts` handles client-side navigation (links, back and forward):
+once the router has swapped the page it focuses the new `main h1` and writes the page title into a
+polite route announcer, so screen readers hear the new page. The initial load and deep links to an
+in-page target keep the browser's own focus.
+
 Text meets WCAG AA (4.5:1) on the page background in both themes, and the axe smoke test enforces it:
 - Secondary text is `text-muted-foreground` at full strength (5.8:1), never `/40`–`/70`.
 - Kickers (`./section` labels) use the accent at full colour, not a translucent tint.

@@ -398,7 +398,7 @@ apps/web/
 │   │       ├── index.astro        # Tabs: Standings · Title odds · Pit crews
 │   │       └── [id].astro         # Team profile: tabs This season · Pit crew · History
 │   ├── layouts/
-│   │   └── BaseLayout.astro       # Shared layout: Sidebar + MobileNav, slot, Footer, GlobalSearch; applies the sidebar cookie in a head script (pages are cached cookie-free); localiseTimes() on astro:page-load
+│   │   └── BaseLayout.astro       # Shared layout: skip link + route announcer, Sidebar + MobileNav, slot, Footer, GlobalSearch; applies the sidebar/theme cookies in head scripts (pages are cached cookie-free); localiseTimes() on astro:page-load
 │   ├── components/                # Generic, cross-feature only: domain UI lives in features/
 │   │   ├── layout/
 │   │   │   ├── Sidebar.astro      # Desktop collapsible sidebar: search, Season/Explore groups, docs, collapse toggle
@@ -633,6 +633,7 @@ apps/web/
 │   │   ├── canonicalHost.ts       # canonicalHostRedirect(): the production *.pages.dev address → 301 to the custom domain (previews stay)
 │   │   ├── icalendar.ts           # serializeCalendar() + foldLine(): RFC 5545 (CRLF, 75-octet folding, TEXT escaping)
 │   │   ├── localTime.ts           # formatUtc() / formatLocal() / localiseTimes(): the session/datetime/date formats LocalTime renders
+│   │   ├── routeFocus.ts          # After a client swap: announce the title and focus main h1; initial load/deep links untouched
 │   │   ├── countdown.ts           # countdown()/countdownLabel() + runCountdown(): hidden-tab pause, live state, stop on swap
 │   │   ├── sitemap.ts             # loadSitemapSources(year) + sitemapPaths() + renderUrlset(): the dynamic sitemap
 │   │   ├── shareImage.ts          # shareImageKey/Url(), raceShareImage(), predictionShareImage(), race/predictionShareCard(): shared with apps/og (ADR 0016)
