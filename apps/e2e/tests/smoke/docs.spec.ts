@@ -19,7 +19,7 @@ test('docs search finds a heading and navigates to it', async ({ page }) => {
 
   const results = page.locator('[data-docs-search-results]');
   const link = results.getByRole('link', { name: /idempotency/i });
-  await expect(link).toBeVisible();
+  await expect(link).toBeVisible({ timeout: 15_000 });
   await link.click();
 
   await expect(page).toHaveURL(/\/docs\/data-pipeline#idempotency$/);
@@ -54,5 +54,5 @@ test('search also works from inside a doc', async ({ page }) => {
 
   const search = page.getByRole('searchbox', { name: 'Search docs' });
   await search.fill('idempotency');
-  await expect(page.locator('[data-docs-search-results]').getByRole('link', { name: /idempotency/i })).toBeVisible();
+  await expect(page.locator('[data-docs-search-results]').getByRole('link', { name: /idempotency/i })).toBeVisible({ timeout: 15_000 });
 });

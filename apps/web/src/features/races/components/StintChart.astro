@@ -68,7 +68,7 @@ const stintLabel = (code: string, compound: string | null, used: boolean, lapSta
           return (
             <g role="img" aria-label={stintLabel(d.driver.code, s.compound, used, s.lapStart!, s.lapEnd!)}>
               <title>{stintLabel(d.driver.code, s.compound, used, s.lapStart!, s.lapEnd!)}</title>
-              <rect x={barX} y={rowY(i)} width={barW} height={ROW_H} fill={`hsl(var(--${compoundToken(s.compound, year)}))`} />
+              <rect class="stint-bar" x={barX} y={rowY(i)} width={barW} height={ROW_H} fill={`hsl(var(--${compoundToken(s.compound, year)}))`} />
               {used && <rect x={barX} y={rowY(i)} width={barW} height={ROW_H} fill="url(#used-set)" />}
             </g>
           );

@@ -5,12 +5,11 @@ import { getCollection, render } from 'astro:content';
 export const prerender = true;
 
 let cached: string | null = null;
+let pending: Promise<string> | null = null;
 
 const respond = (body: string) => new Response(body, { headers: { 'Content-Type': 'application/json' } });
 
-export const GET: APIRoute = async () => {
-  // Dev reruns this endpoint; render the collection once per process instead of per search.
-  if (cached) return respond(cached);
+async function build(): Promise<string> {
   const docs = (await getCollection('docs')).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
   const entries = [];
   for (const doc of docs) {
@@ -22,5 +21,11 @@ export const GET: APIRoute = async () => {
     }
   }
   cached = JSON.stringify(entries);
-  return respond(cached);
+  return cached;
+}
+
+export const GET: APIRoute = async () => {
+  // Dev reruns this endpoint; render once per process and share one build across concurrent searches.
+  if (!cached) pending ??= build().then((body) => (cached = body));
+  return respond(cached ?? await pending!);
 };

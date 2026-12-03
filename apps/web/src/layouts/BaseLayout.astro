@@ -30,10 +30,24 @@ const collapsedCookie = SIDEBAR_COLLAPSED_PAIR;
 ---
 
 <!doctype html>
-<html lang="en" class="dark scroll-smooth" data-sidebar="expanded">
+<html lang="en" class="dark scroll-smooth" data-sidebar="expanded" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- One cached copy serves every visitor: the theme is applied here, before first paint. -->
+    <script is:inline>
+      (function () {
+        var light = document.cookie.split('; ').includes('theme=light');
+        document.documentElement.dataset.theme = light ? 'light' : 'dark';
+        if (!window.themeSwapHooked) {
+          window.themeSwapHooked = true;
+          document.addEventListener('astro:before-swap', function (event) {
+            var next = document.cookie.split('; ').includes('theme=light');
+            event.newDocument.documentElement.dataset.theme = next ? 'light' : 'dark';
+          });
+        }
+      })();
+    </script>
     <!-- One cached copy serves every visitor, so the collapsed sidebar is applied here, before first paint,
          and on each client-side navigation (the router copies the new page's <html> attributes). -->
     <script is:inline define:vars={{ collapsedCookie }}>

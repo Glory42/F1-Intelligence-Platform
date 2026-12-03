@@ -1,0 +1,48 @@
+---
+import { Moon, Sun } from 'lucide-react';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-pressed="false"
+  aria-label="Switch to light theme"
+  title="Toggle theme"
+  class={`press flex h-8 w-full items-center gap-3 rounded-md px-3 text-[12px] text-muted-foreground hover:bg-white/[0.03] hover:text-foreground transition-colors duration-150 ${className}`}
+>
+  <Sun size={14} className="theme-icon-sun shrink-0" />
+  <Moon size={14} className="theme-icon-moon shrink-0" />
+  <span class="sidebar-label">
+    <span class="theme-label-light">Light</span>
+    <span class="theme-label-dark">Dark</span>
+  </span>
+</button>
+
+<script>
+  import { initTheme } from '@/lib/theme';
+
+  initTheme();
+</script>
+
+<style is:global>
+  .theme-icon-moon,
+  .theme-label-dark {
+    display: none;
+  }
+  html[data-theme='light'] .theme-icon-sun,
+  html[data-theme='light'] .theme-label-light {
+    display: none;
+  }
+  html[data-theme='light'] .theme-icon-moon {
+    display: inline-block;
+  }
+  html[data-theme='light'] .theme-label-dark {
+    display: inline;
+  }
+</style>
