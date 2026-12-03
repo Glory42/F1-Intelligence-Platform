@@ -1,7 +1,17 @@
 import { test, expect } from '@playwright/test';
 
-// The fallback copies to the clipboard; headless Chromium needs the permission granted.
-test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+// WebKit rejects Playwright's clipboard-write permission, so stub the clipboard in every browser:
+// the spec is about the control's copy path, not the platform clipboard.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const copies: string[] = [];
+    (window as unknown as { copies: string[] }).copies = copies;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => { copies.push(text); } },
+    });
+  });
+});
 
 const PAGES = ['/races/1', '/races/2/sprint', '/prediction/1', '/drivers/10', '/teams/1'];
 
@@ -22,7 +32,7 @@ test('copies the canonical URL and confirms without moving the layout', async ({
 
   await expect(page.locator('[data-share-label]')).toHaveText('Copied');
   await expect(page.getByRole('status')).toHaveText('Link copied to clipboard');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://f1.gorkemkaryol.dev/races/1');
+  expect(await page.evaluate(() => (window as unknown as { copies: string[] }).copies)).toEqual(['https://f1.gorkemkaryol.dev/races/1']);
 
   const after = await button.boundingBox();
   expect(after?.width).toBe(before?.width);
@@ -36,7 +46,7 @@ test('works from the keyboard too', async ({ page }) => {
   await page.keyboard.press('Enter');
 
   await expect(page.locator('[data-share-label]')).toHaveText('Copied');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://f1.gorkemkaryol.dev/teams/1');
+  expect(await page.evaluate(() => (window as unknown as { copies: string[] }).copies)).toEqual(['https://f1.gorkemkaryol.dev/teams/1']);
 });
 
 test('opens the native share sheet when the browser has one', async ({ page }) => {
@@ -70,5 +80,5 @@ test('a dismissed native sheet does not copy behind the visitor', async ({ page 
   await page.getByRole('button', { name: /^share /i }).click();
 
   await expect(page.getByRole('button', { name: /^share /i })).toContainText('Share');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('');
+  expect(await page.evaluate(() => (window as unknown as { copies: string[] }).copies)).toEqual([]);
 });
