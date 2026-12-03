@@ -6,6 +6,7 @@ import PredictionDriverTable from './PredictionDriverTable.astro';
 import DriverRadarCompare from './DriverRadarCompare.astro';
 import ModelWeightsGrid from './ModelWeightsGrid.astro';
 import WhatIfLab from './WhatIfLab.astro';
+import ShareButton from '@/components/data/ShareButton.astro';
 import type { PredictionPageData } from '../buildPredictionPageData';
 import type { PredictionCopy } from '../predictionCopy';
 
@@ -28,6 +29,11 @@ const kicker = race ? copy.kicker(race.roundNumber) : '';
     <a href="/prediction" class="font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors duration-150">
       ← prediction hub
     </a>
+    {race && (
+      <div class="ml-auto">
+        <ShareButton title={copy.pageTitle(race.name)} />
+      </div>
+    )}
   </div>
 
   {predictionFailed && !prediction ? (

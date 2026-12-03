@@ -8,6 +8,7 @@ import LongRunsTable from '@/features/races/components/LongRunsTable.astro';
 import RaceHeroInfo from '@/features/races/components/RaceHeroInfo.astro';
 import RacePredictionPanel from '@/features/races/components/RacePredictionPanel.astro';
 import SessionSwitcher from '@/features/races/components/SessionSwitcher.astro';
+import ShareButton from '@/components/data/ShareButton.astro';
 import RaceTabs from '@/features/races/components/RaceTabs.astro';
 import RaceTabPanel from '@/features/races/components/RaceTabPanel.astro';
 import RaceEventPanels from '@/features/races/components/RaceEventPanels.astro';
@@ -32,7 +33,10 @@ Astro.response.status = missingPageStatus(!error);
       <a href="/races" class="inline-block font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors duration-150">
         ← all races
       </a>
-      {race?.hasSprint && <SessionSwitcher raceId={race.id} current="gp" />}
+      <div class="ml-auto flex items-center gap-2">
+        {race?.hasSprint && <SessionSwitcher raceId={race.id} current="gp" />}
+        {race && <ShareButton title={race.name} />}
+      </div>
     </div>
 
     {error ? (

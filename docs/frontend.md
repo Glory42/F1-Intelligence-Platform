@@ -138,6 +138,10 @@ second unrelated feature needs it.
   preserved) and the server picks the panel from the URL, so deep links and no-JS both work. With JS, a click
   swaps panels locally and pushes the URL instead of refetching; arrow keys move between tabs, and
   module state is reset on `astro:before-swap`, so no observer outlives its page.
+- **Share**: `ShareButton` sits on race, sprint, prediction, driver and team pages. It uses `navigator.share`
+  where the browser has one, otherwise copies the canonical URL (`components/data/shareButton.ts`); the label
+  flips to "Copied" for 2 s, a live region announces it, and the label has a fixed width so the header doesn't
+  shift. It is a plain button, so Enter/Space work.
 - **Compare layout**: `CompareLayout.tsx`: head-to-head stats on the left, a sticky panel on the right with
   the two pickers, season/career controls and both entity cards (A/B badges match the stat columns, so
   team-mates with the same colour stay tellable apart). Stacks panel-first below `lg`.

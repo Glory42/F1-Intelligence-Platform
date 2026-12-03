@@ -415,6 +415,8 @@ apps/web/
 │   │   │   ├── StatTiles.astro        # Grid of label/value stat tiles
 │   │   │   ├── HeadToHead.astro       # Two-side head-to-head bar rows (driver teammate tab, team page)
 │   │   │   ├── headToHead.ts          # HeadToHeadRow type, importable by .ts loaders
+│   │   │   ├── ShareButton.astro      # Share/copy control (race, sprint, prediction, driver, team): native sheet or canonical-URL copy
+│   │   │   ├── shareButton.ts         # sharePage() decision (native → clipboard → cancelled/failed) + the delegated click binding
 │   │   │   ├── LineChart.astro        # Plain SVG multi-series line chart: nice ticks, spread end labels, dashed repeat colours, <desc> summary
 │   │   │   ├── chartScale.ts          # linearScale(), niceTicks(): d3-style scales for the plain-SVG charts
 │   │   │   ├── chartText.ts           # lineDashes() (repeated colour → dash pattern) + lineChartSummary() (last values, for <desc>)
