@@ -4,6 +4,7 @@ import {
   driverCareer, driverBCareer, driverDetailResponse, driverBDetailResponse,
   teamCareer, teamPitStops, teamDetailResponse, driverStandingsResponse, driversListResponse,
   globalSearchResponse,
+  statusResponse,
   teamsListResponse, teamBDetailResponse, teamBCareer,
   sprintPredictionResponse, sprintDetailResponse, sprintWeekendRaceDetailResponse,
   sprintRaceControlMessages, raceStrategyResponse, raceStrategyInsightsResponse, races2025, longRunRows, pitCrewRankings, teamStandingsResponse, race2026DetailResponse,
@@ -88,6 +89,7 @@ Bun.serve({
     if (url.pathname === '/api/races/circuit/monza/telemetry') return ok(circuitTelemetry);
 
     if (url.pathname === '/api/search') return ok(globalSearchResponse);
+    if (url.pathname === '/api/status') return ok(statusResponse);
 
     if (url.pathname === '/api/drivers') return ok(driversListResponse);
     if (url.pathname === '/api/drivers/10') return ok(driverDetailResponse);

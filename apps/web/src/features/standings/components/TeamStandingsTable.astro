@@ -1,6 +1,7 @@
 ---
 import { Trophy } from 'lucide-react';
 import { getTeamColor } from '@/lib/f1/teamColors';
+import LocalTime from '@/components/data/LocalTime.astro';
 import { getTeamLogo } from '@/lib/f1/teamLogos';
 import type { TeamStanding } from '@/types';
 import ExportButtons from '@/components/data/ExportButtons.astro';
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { standings, year } = Astro.props;
+const asOf = standings.map((s) => s.stats.updatedAt).filter((value): value is string => value !== null).sort().at(-1) ?? null;
 
 function isTopPos(pos: number | null, i: number) { return (pos ?? i + 1) < 4; }
 function champPos(pos: number | null, i: number) { return pos ?? i + 1; }
@@ -43,7 +45,12 @@ const COLUMNS = [
 ].join(' ');
 ---
 
-<div class="mb-2 flex justify-end">
+<div class="mb-2 flex items-center justify-between gap-3">
+  {asOf ? (
+    <p class="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">
+      data as of <LocalTime datetime={asOf} format="datetime" />
+    </p>
+  ) : <span />}
   <ExportButtons filename={`teams-${year}-standings`} columns={exportColumns} rows={exportRows} />
 </div>
 

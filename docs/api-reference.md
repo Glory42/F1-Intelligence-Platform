@@ -316,7 +316,9 @@ position, then `championshipPoints`.
 Every driver stats object (here, `/api/drivers/:id` `seasonStats`, and each `/career` entry) carries
 `totalPoints` (GP only), `sprintTotalPoints` (sprints only) and `championshipPoints` (their sum, what
 the championship counts). All three are one-decimal strings, e.g. `"300.0"`, `"24.0"`, `"324.0"`;
-`"0"` when the driver has no stats row yet. Team stats carry the same three fields.
+`"0"` when the driver has no stats row yet. Team stats carry the same three fields. Both also carry
+`updatedAt` (ISO timestamp, null when there is no stats row): when `compute_season_stats` last wrote
+the row. The standings pages show the latest one as "data as of".
 
 ### `GET /api/drivers/racecraft?year=N`
 
@@ -772,6 +774,38 @@ The constructor's all-time totals plus chassis and engine per season, matched vi
 Home-hub summary: `{ winner, predictedWinner, predictionHit, fastestStop: { driver, stationaryMs },
 topBattle }`: the longest race battle. Each part is null when its data doesn't exist. Cached by race status
 like the other race routes (30 s while there is no winner).
+
+## Status
+
+### `GET /api/status`
+
+Public, no auth, cached for an hour (`Cache-Control: public, max-age=3600`). Coverage and freshness
+only: never the dev-only quality tables. `seasons` lists every season newest first; percentages are of
+completed races.
+
+```json
+{
+  "data": {
+    "generatedAt": "2025-09-08T09:00:00.000Z",
+    "standingsUpdatedAt": "2025-09-07T16:00:00.000Z",
+    "lastRace": { "id": 1, "name": "Italian Grand Prix", "year": 2025, "roundNumber": 16, "raceDate": "2025-09-07", "status": "completed" },
+    "seasons": [
+      {
+        "year": 2025,
+        "races": 17,
+        "completed": 16,
+        "withResults": 16,
+        "withQualifying": 16,
+        "withPredictions": 15,
+        "resultsMissing": 0,
+        "qualifyingMissing": 0,
+        "predictionsMissing": 1,
+        "accuracyComputedAt": "2025-09-08T08:00:00.000Z"
+      }
+    ]
+  }
+}
+```
 
 ## Data Quality
 

@@ -1,0 +1,120 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/page/PageHeader.astro';
+import SectionKicker from '@/components/page/SectionKicker.astro';
+import EmptyState from '@/components/page/EmptyState.astro';
+import LocalTime from '@/components/data/LocalTime.astro';
+import { api } from '@/lib/api';
+import type { StatusResponse } from '@/types';
+
+let status: StatusResponse | null = null;
+try {
+  status = await api.getStatus();
+} catch {
+  status = null;
+}
+Astro.response.status = status ? 200 : 503;
+
+const seasons = status?.seasons ?? [];
+const coverage = (done: number, total: number): string =>
+  total > 0 ? `${Math.round((done / total) * 100)}%` : '–';
+const gaps = [
+  { label: 'Completed races without results', count: seasons.reduce((n, s) => n + s.resultsMissing, 0) },
+  { label: 'Completed races without qualifying', count: seasons.reduce((n, s) => n + s.qualifyingMissing, 0) },
+  { label: 'Completed races without a prediction', count: seasons.reduce((n, s) => n + s.predictionsMissing, 0) },
+  { label: 'Seasons without a precomputed scorecard', count: seasons.filter((s) => s.accuracyComputedAt === null).length },
+].filter((gap) => gap.count > 0);
+---
+
+<BaseLayout title="Status" noindex>
+  <div class="space-y-8">
+    <PageHeader
+      kicker="./status"
+      title="Data status"
+      subtitle="Coverage and freshness of the platform's Formula 1 data"
+    />
+
+    {status ? (
+      <>
+        <section aria-label="Freshness" class="grid gap-px bg-white/[0.04] sm:grid-cols-3">
+          <div class="bg-[#0a0a0a] p-4">
+            <p class="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">page generated</p>
+            <p class="mt-1 text-[12px]"><LocalTime datetime={status.generatedAt} format="datetime" /></p>
+          </div>
+          <div class="bg-[#0a0a0a] p-4">
+            <p class="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">standings as of</p>
+            <p class="mt-1 text-[12px]">
+              {status.standingsUpdatedAt
+                ? <LocalTime datetime={status.standingsUpdatedAt} format="datetime" />
+                : 'not computed yet'}
+            </p>
+          </div>
+          <div class="bg-[#0a0a0a] p-4">
+            <p class="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">last completed race</p>
+            {status.lastRace ? (
+              <p class="mt-1 text-[12px]">
+                <a href={`/races/${status.lastRace.id}`} class="hover:text-foreground transition-colors">{status.lastRace.name}</a>
+                <span class="text-muted-foreground"> · R{status.lastRace.roundNumber} · </span>
+                <LocalTime datetime={status.lastRace.raceDate} format="date" />
+              </p>
+            ) : (
+              <p class="mt-1 text-[12px] text-muted-foreground">no completed race</p>
+            )}
+          </div>
+        </section>
+
+        <section>
+          <SectionKicker label="./season coverage" />
+          <div class="overflow-x-auto border border-white/[0.06]">
+            <table class="w-full text-left text-[12px]">
+              <thead class="border-b border-white/[0.06] font-mono text-[8px] uppercase tracking-widest text-muted-foreground">
+                <tr>
+                  <th scope="col" class="px-4 py-2.5">Season</th>
+                  <th scope="col" class="px-4 py-2.5 text-right">Races</th>
+                  <th scope="col" class="px-4 py-2.5 text-right">Results</th>
+                  <th scope="col" class="px-4 py-2.5 text-right">Qualifying</th>
+                  <th scope="col" class="px-4 py-2.5 text-right">Predictions</th>
+                  <th scope="col" class="px-4 py-2.5 text-right">Scorecard</th>
+                </tr>
+              </thead>
+              <tbody>
+                {seasons.map((season) => (
+                  <tr class="border-t border-white/[0.04]">
+                    <td class="px-4 py-2.5 font-mono font-bold">{season.year}</td>
+                    <td class="px-4 py-2.5 text-right font-mono tabular-nums">{season.completed}/{season.races}</td>
+                    <td class="px-4 py-2.5 text-right font-mono tabular-nums">{coverage(season.withResults, season.completed)}</td>
+                    <td class="px-4 py-2.5 text-right font-mono tabular-nums">{coverage(season.withQualifying, season.completed)}</td>
+                    <td class="px-4 py-2.5 text-right font-mono tabular-nums">{coverage(season.withPredictions, season.completed)}</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-[10px] text-muted-foreground">
+                      {season.accuracyComputedAt
+                        ? <LocalTime datetime={season.accuracyComputedAt} format="date" />
+                        : '–'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <SectionKicker label="./known gaps" />
+          {gaps.length > 0 ? (
+            <ul class="border border-white/[0.06] divide-y divide-white/[0.04]">
+              {gaps.map((gap) => (
+                <li class="flex items-center justify-between gap-4 px-4 py-3 text-[12px]">
+                  <span>{gap.label}</span>
+                  <span class="font-mono font-bold tabular-nums">{gap.count}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="border border-white/[0.06] px-4 py-3 text-[12px] text-muted-foreground">No known gaps.</p>
+          )}
+        </section>
+      </>
+    ) : (
+      <EmptyState tone="error" message="The status data is unavailable right now. Try again in a moment." />
+    )}
+  </div>
+</BaseLayout>

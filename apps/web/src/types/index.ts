@@ -12,5 +12,6 @@ export type * from './sprint';
 export type * from './history';
 export type * from './quality';
 export type * from './search';
+export type * from './status';
 export type * from './home';
 export type * from './race-page';

@@ -193,6 +193,9 @@ apps/api/
 │       │   └── seasons.ts         # One file: GET /, season list. Too small for a controller/module split
 │       ├── search/
 │       │   └── search.ts          # One file: GET /, unique drivers/teams/circuits + every race with its winner
+│       ├── status/
+│       │   ├── status.ts          # GET /api/status: public coverage/freshness, 1 h cache, no auth
+│       │   └── status.service.ts  # findStatus(): per-season coverage counts, last completed race, latest stats write
 │       └── quality/
 │           └── quality.ts         # One file: GET /, latest data-quality report (dev-only, no write path);
 │                                   #   exports castSeverity() for its own test
@@ -294,6 +297,7 @@ A module with a second query area adds another `*.service.ts` beside the first (
 | GET | `/api/seasons` | - |
 | GET | `/api/home` | - (the dashboard in one composed answer) |
 | GET | `/api/search` | - |
+| GET | `/api/status` | - (public coverage/freshness) |
 | GET | `/api/quality` | `year` (dev-only report) |
 | GET | `/api/races` | `year`, `status` |
 | GET | `/api/races/circuits` | - |
@@ -359,6 +363,7 @@ apps/web/
 │   │   ├── 500.astro              # Branded render error: retry, report, noindex (status 500)
 │   │   ├── error-probe.astro      # Dev-only page that throws, so e2e proves the 500 path (404 outside DEV)
 │   │   ├── health-quality.astro   # Dev-only data-quality dashboard (404-guarded outside DEV)
+│   │   ├── status.astro           # Public /status: freshness, season coverage, known gaps (noindex; 503 fallback)
 │   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB)
 │   │   ├── search-docs.json.ts    # Prerendered docs index (title/description/slug) for the search palette
 │   │   ├── calendar.ics.ts        # Subscribable iCalendar feed: this + next season's SQ/sprint/qualifying/race sessions (503, never empty, when the season can't be read)
@@ -768,6 +773,7 @@ apps/e2e/
 │       ├── local-time.spec.ts      # Tokyo browser: race hero + prediction 'Computed' in local time, after a client-router click too
 │       ├── home-hub.spec.ts        # /: exactly three blocks: next race (schedule, circuit), last race recap, championship
 │       ├── global-search.spec.ts   # Cmd/Ctrl+K opens, shows results, Escape closes (client-side fetch)
+│       ├── status.spec.ts          # /status freshness/coverage/noindex + standings 'data as of'
 │       ├── prediction.spec.ts      # /prediction tabs + Scorecard, recap URL redirect
 │       ├── sprint-prediction.spec.ts # /prediction/sprint/2: sprint prediction detail page
 │       ├── race-detail.spec.ts     # /races/1: results, qualifying, prediction, long runs, incidents, overtakes tabs

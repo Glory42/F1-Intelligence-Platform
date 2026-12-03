@@ -178,6 +178,8 @@ second unrelated feature needs it.
 | `/history` | Records: `history/records` · Milestones: `history/milestones` · On this day: `history/on-this-day?date=MM-DD` (`?date=` param, nearest-day fallback) · Lineage: `history/lineages` |
 | `/docs` · `/docs/[slug]` | Astro content collection (`prerender = true`) |
 | `/health-quality` | `quality?year=`: dev-only, 404-guarded outside `import.meta.env.DEV` |
+| `/status` | `status`: public coverage/freshness per season (races, results, qualifying, predictions, scorecard), last completed race and known gaps. Server-rendered, `noindex`, linked from the sidebar utilities; 503 with a fallback when the API is down |
+| `/status` | `status`: public coverage/freshness per season (races, results, qualifying, predictions, scorecard), last completed race and known gaps. Server-rendered, `noindex`, linked from the sidebar utilities; 503 with a fallback when the API is down |
 | `/404` · `/500` | No data: one `ErrorState` panel each (`noindex`, branded recovery). Astro serves them for unmatched routes and thrown renders, so no visitor sees the bare Astro default |
 | `/error-probe` | No data: throws in dev so e2e proves the 500 path; 404 outside `import.meta.env.DEV` |
 | `/calendar.ics` | `races?year=` for this season and the next: every Sprint Qualifying, Sprint, Qualifying and Race start as an RFC 5545 feed (`lib/icalendar.ts`), linked from `/races` as `webcal://` and Google Calendar. No practice sessions: they aren't stored. 503 rather than an empty feed if this season can't be read, so subscribers never lose their events. Edge-cached like a page |

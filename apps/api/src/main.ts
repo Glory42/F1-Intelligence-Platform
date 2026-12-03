@@ -19,6 +19,7 @@ import seasonsModule from './modules/seasons/seasons';
 import homeModule from './modules/home/home';
 import sprintModule from './modules/sprint/sprint.module';
 import searchModule from './modules/search/search';
+import statusModule from './modules/status/status';
 import qualityModule from './modules/quality/quality';
 import type { Bindings } from './common/types';
 import { edgeCache } from './common/edge-cache';
@@ -131,6 +132,7 @@ app.route('/api/seasons', seasonsModule);
 app.route('/api/home', homeModule);
 app.route('/api/history', historyModule);
 app.route('/api/search', searchModule);
+app.route('/api/status', statusModule);
 app.route('/api/quality', qualityModule);
 
 app.onError((err, c) => {

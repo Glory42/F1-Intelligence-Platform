@@ -7,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 const PAGES = [
   '/', '/races?year=2026', '/races/1', '/races/1/race-story', '/races/1/telemetry',
   '/drivers?tab=title-fight&year=2025', '/prediction', '/prediction/1', '/history', '/circuits/monza',
-  '/a-page-that-never-existed',
+  '/a-page-that-never-existed', '/status',
 ];
 const BLOCKING = new Set(['serious', 'critical']);
 
