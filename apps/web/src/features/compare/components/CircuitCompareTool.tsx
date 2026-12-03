@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Share2 } from 'lucide-react';
 import { api } from '@/lib/api';
-import { getCountryFlag } from '@/lib/f1/countryFlags';
 import { openShareDialog } from '@/components/data/shareDialog';
 import { SITE_NAME } from '@/lib/site';
 import { SearchSelect } from '@/components/ui/search-select';
@@ -113,21 +112,6 @@ export function CircuitCompareTool({ circuits }: Props) {
     return top ? `${top.driver.fullName} · ${top.wins}` : '-';
   };
 
-  const card = (circuit: Circuit, color: string, slot: 'A' | 'B') => (
-    <div className="border border-white/[0.06] bg-black p-4" style={{ borderLeft: `3px solid ${color}` }}>
-      <div className="flex items-center gap-3 min-w-0">
-        <span className="text-xl shrink-0 select-none">{getCountryFlag(circuit.country)}</span>
-        <div className="min-w-0">
-          <p className="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">Circuit {slot}</p>
-          <a href={`/circuits/${circuit.circuitKey}`} className="block font-semibold text-sm truncate hover:text-[#a855f7] transition-colors">
-            {circuit.name}
-          </a>
-          <p className="font-mono text-[9px] text-muted-foreground truncate">{circuit.city}, {circuit.country}</p>
-        </div>
-      </div>
-    </div>
-  );
-
   return (
     <div className="space-y-6">
       <section className="space-y-3 border border-white/[0.06] bg-black p-4 sm:p-5">
@@ -181,14 +165,8 @@ export function CircuitCompareTool({ circuits }: Props) {
         </div>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
-        <aside className="space-y-3">
-          {circuitA && card(circuitA, COLOR_A, 'A')}
-          {circuitB && card(circuitB, COLOR_B, 'B')}
-        </aside>
-
-        <section className="min-w-0">
-          <div className="space-y-6 border border-white/[0.06] bg-black p-6">
+      <section className="mx-auto w-full max-w-5xl">
+        <div className="space-y-6 border border-white/[0.06] bg-black p-6">
             <div className="flex items-center justify-between gap-4 font-mono text-[9px] uppercase tracking-wider">
               <span className="flex min-w-0 items-center gap-2" style={{ color: COLOR_A }}>
                 <span className="border px-1.5 py-0.5" style={{ borderColor: `${COLOR_A}66` }}>A</span>
@@ -221,8 +199,7 @@ export function CircuitCompareTool({ circuits }: Props) {
               <TextRow label="Most wins · driver" a={topDriver(detailA)} b={topDriver(detailB)} />
             </div>
           </div>
-        </section>
-      </div>
+      </section>
     </div>
   );
 }

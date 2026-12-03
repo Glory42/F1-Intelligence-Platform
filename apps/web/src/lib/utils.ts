@@ -37,3 +37,8 @@ export function formatAgeFromDays(days: number): string {
   const years = Math.floor(days / 365.25);
   return `${years} y ${days - Math.floor(years * 365.25)} d`;
 }
+
+export function formatAgeCompact(days: number): string {
+  const years = Math.floor(days / 365.25);
+  return `${years}y ${days - Math.floor(years * 365.25)}d`;
+}

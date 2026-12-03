@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { formatAgeFromDays, formatStopSeconds, unwrapSettled } from '../../../src/lib/utils';
+import { formatAgeCompact, formatAgeFromDays, formatStopSeconds, unwrapSettled } from '../../../src/lib/utils';
 
 describe('unwrapSettled', () => {
   test('returns the value when the settled result is fulfilled', () => {
@@ -33,5 +33,9 @@ describe('formatAgeFromDays', () => {
   test('formats an age in days as years and days', () => {
     // Verstappen won the 2016 Spanish GP aged 18 years 228 days.
     expect(formatAgeFromDays(6802)).toBe('18 y 228 d');
+  });
+
+  test('keeps the headline value on one line', () => {
+    expect(formatAgeCompact(6802)).toBe('18y 228d');
   });
 });

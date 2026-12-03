@@ -365,7 +365,7 @@ apps/web/
 │   │   ├── health-quality.astro   # Dev-only data-quality dashboard (404-guarded outside DEV)
 │   │   ├── status.astro           # Public /status: freshness, season coverage, known gaps (noindex; 503 fallback)
 │   │   ├── offline.astro          # Prerendered offline fallback; links the last cached race
-│   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB); current-grid legend outside the tabs
+│   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB); current-grid legend under the subtitle
 │   │   ├── search-docs.json.ts    # Prerendered docs index (title/description/slug) for the search palette
 │   │   ├── docs-index.json.ts     # Prerendered headings index for in-docs search (slug/title/heading/anchor/depth)
 │   │   ├── calendar.ics.ts        # Subscribable iCalendar feed: this + next season's SQ/sprint/qualifying/race sessions (503, never empty, when the season can't be read)
@@ -583,7 +583,7 @@ apps/web/
 │   │   │   │   ├── DriverCompareTool.tsx  # Driver head-to-head comparison: entity-specific config over shared compare pieces
 │   │   │   │   ├── CircuitCompareTool.tsx # Circuit pair from ?a=/?b= (client fetch of both details): top picker, stats, winners, swap/share
 │   │   │   │   ├── TeamCompareTool.tsx    # Team head-to-head comparison: entity-specific config over shared compare pieces
-│   │   │   │   ├── CompareLayout.tsx      # Top selection bar (pickers, year/mode, swap/share) + A/B cards and stats below
+│   │   │   │   ├── CompareLayout.tsx      # Top selection bar (pickers, year/mode, swap/share) + centered head-to-head stats
 │   │   │   │   ├── ComparisonRow.tsx      # Generic stat comparison bar; shared by Driver/TeamCompareTool
 │   │   │   │   ├── CompareEntityCard.tsx  # Generic profile card (slot badge + avatar/logo + name + subtitle); shared by both tools
 │   │   │   │   ├── CompareSlotBadge.tsx   # A/B side badge in the entity's colour

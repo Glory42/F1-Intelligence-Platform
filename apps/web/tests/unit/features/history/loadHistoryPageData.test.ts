@@ -144,7 +144,7 @@ describe('loadHistoryPageData: milestones', () => {
     }]);
     expect(data.milestones?.headline.youngestPole).toBeNull();
     expect(data.milestones?.headline.oldestFirstWin).toEqual({
-      value: '52 y 308 d', detail: '1951 French Grand Prix',
+      value: '52y 308d', detail: '1951 French Grand Prix',
       holders: [{ name: 'Luigi Fagioli', nationality: 'netherlands', href: undefined, active: false }],
     });
   });

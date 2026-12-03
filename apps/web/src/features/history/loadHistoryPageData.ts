@@ -1,6 +1,6 @@
 import { api } from '@/lib/api';
 import { resolveTab } from '@/lib/pageTabs';
-import { formatAgeFromDays } from '@/lib/utils';
+import { formatAgeCompact, formatAgeFromDays } from '@/lib/utils';
 import { formatRate, parseMonthDay, recordHolders, todayMonthDay } from './historyView';
 import type { LeaderboardEntry, RecordHolder, RecordTileData } from './types';
 import type {
@@ -101,7 +101,7 @@ function milestoneRows(rows: MilestoneEntry[]): LeaderboardEntry[] {
 
 function firstTile(rows: MilestoneEntry[]): RecordTileData | null {
   const first = rows[0];
-  return first ? { value: formatAgeFromDays(first.days), holders: [holder(first)], detail: first.raceName } : null;
+  return first ? { value: formatAgeCompact(first.days), holders: [holder(first)], detail: first.raceName } : null;
 }
 
 function milestonesView(m: HistoryMilestones): MilestonesView {
