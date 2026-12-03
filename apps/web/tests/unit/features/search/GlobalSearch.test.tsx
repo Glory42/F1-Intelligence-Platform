@@ -1,9 +1,28 @@
 // @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
 import { GlobalSearch } from '@/features/search/components/GlobalSearch';
 import { server } from '../../../support/msw/server';
 import { http, HttpResponse } from 'msw';
+
+// jsdom's storage is unavailable in this setup (Node's experimental localStorage shadows it),
+// so give the palette a small in-memory one; the browser path is covered by the e2e spec.
+function stubLocalStorage() {
+  const items = new Map<string, string>();
+  Object.defineProperty(window, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => void items.set(key, value),
+      removeItem: (key: string) => void items.delete(key),
+      clear: () => items.clear(),
+    },
+  });
+}
+
+beforeEach(() => {
+  stubLocalStorage();
+});
 
 describe('GlobalSearch', () => {
   it('renders nothing until opened, then shows fetched results', async () => {
@@ -60,5 +79,42 @@ describe('GlobalSearch extensions', () => {
     fireEvent.click(screen.getByText('Retry'));
 
     await waitFor(() => expect(screen.getByText('Max Verstappen')).toBeInTheDocument());
+  });
+});
+
+describe('GlobalSearch filters and recents', () => {
+  it('narrows the groups with the filter pills', async () => {
+    render(<GlobalSearch initiallyOpen />);
+    await waitFor(() => expect(screen.getByText('Max Verstappen')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: 'teams' }));
+    expect(screen.getByText('Ferrari')).toBeInTheDocument();
+    expect(screen.queryByText('Autodromo Nazionale Monza')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'circuits' }));
+    expect(screen.getByText('Autodromo Nazionale Monza')).toBeInTheDocument();
+  });
+
+  it('shows the history views and docs under the pages filter', async () => {
+    render(<GlobalSearch initiallyOpen />);
+    await waitFor(() => expect(screen.getByText('Max Verstappen')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: 'pages' }));
+
+    expect(screen.getByText('History records')).toBeInTheDocument();
+    expect(screen.getByText('History milestones')).toBeInTheDocument();
+    expect(screen.getByText('Frontend')).toBeInTheDocument();
+  });
+
+  it('offers the last selections as Recent before anything is typed', async () => {
+    window.localStorage.setItem('f1-recent-searches', JSON.stringify([
+      { href: '/races/1', label: 'Italian Grand Prix', detail: '2025 · Round 16' },
+    ]));
+
+    render(<GlobalSearch initiallyOpen />);
+
+    await waitFor(() => expect(screen.getByText('Recent')).toBeInTheDocument());
+    expect(screen.getByText('Italian Grand Prix')).toBeInTheDocument();
+    expect(screen.getByText('2025 · Round 16')).toBeInTheDocument();
   });
 });
