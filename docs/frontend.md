@@ -145,6 +145,9 @@ second unrelated feature needs it.
   `in 3d 04h` on the home hub) so no-JS visitors see something useful; the client ticker repaints
   every second (30 s on home), stops at zero into a `Live`/`under way` state, and clears its interval
   while the tab is hidden. It returns a stop function that `astro:before-swap` calls.
+- **PWA**: `BaseLayout` links the manifest, icons and theme colour; production registers `public/sw.js`
+  versioned by `BUILD_ID`. The worker caches `/offline`, race-page navigations and built assets, never
+  `/api/`. The offline page offers the last cached race.
 - **Share**: `ShareButton` sits on race, sprint, prediction, driver and team pages. It uses `navigator.share`
   where the browser has one, otherwise copies the canonical URL (`components/data/shareButton.ts`); the label
   flips to "Copied" for 2 s, a live region announces it, and the label has a fixed width so the header doesn't
@@ -184,6 +187,7 @@ second unrelated feature needs it.
 | `/history` | Records: `history/records` · Milestones: `history/milestones` · On this day: `history/on-this-day?date=MM-DD` (`?date=` param, nearest-day fallback) · Lineage: `history/lineages` |
 | `/docs` · `/docs/[slug]` | Astro content collection (`prerender = true`). Docs search reads the prerendered `/docs-index.json` (headings), and code blocks get a Copy button; the sidebar and On-this-page rail expose `aria-current` |
 | `/health-quality` | `quality?year=`: dev-only, 404-guarded outside `import.meta.env.DEV` |
+| `/offline` | Static fallback cached by the service worker; links the last visited race from the `/__last-race` cache entry. `noindex`, standalone styling, no app shell |
 | `/status` | `status`: public coverage/freshness per season (races, results, qualifying, predictions, scorecard), last completed race and known gaps. Server-rendered, `noindex`, linked from the sidebar utilities; 503 with a fallback when the API is down |
 | `/status` | `status`: public coverage/freshness per season (races, results, qualifying, predictions, scorecard), last completed race and known gaps. Server-rendered, `noindex`, linked from the sidebar utilities; 503 with a fallback when the API is down |
 | `/404` · `/500` | No data: one `ErrorState` panel each (`noindex`, branded recovery). Astro serves them for unmatched routes and thrown renders, so no visitor sees the bare Astro default |
