@@ -54,6 +54,22 @@ test('renders the team radio tab with a custom player', async ({ page }) => {
   await expect(panel.locator('.radio-progress')).toBeVisible();
 });
 
+test('the team radio progress bar is a labelled slider with keyboard seeking', async ({ page }) => {
+  await page.goto('/races/1');
+  await page.getByRole('tab', { name: 'Team Radio' }).click();
+  const panel = page.locator('#panel-team-radio');
+
+  const slider = panel.getByRole('slider', { name: 'Seek VER radio at 13:45:52' });
+  await expect(slider).toBeVisible();
+  await expect(slider).toHaveAttribute('aria-valuetext', '0:00 of 0:00');
+
+  await slider.focus();
+  await page.keyboard.press('ArrowRight');
+
+  await expect(slider).toHaveValue('1');
+  await expect(panel.getByRole('button', { name: 'Play VER radio at 13:45:52' })).toBeVisible();
+});
+
 test('renders the strategy tab with stints per compound and the pit stops', async ({ page }) => {
   await page.goto('/races/1');
   await page.getByRole('tab', { name: 'Strategy' }).click();

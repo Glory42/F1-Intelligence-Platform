@@ -498,7 +498,7 @@ apps/web/
 │   │   │       ├── WeatherStrip.astro     # Race story: track/air temperature LineChart + rain spells
 │   │   │       ├── RaceControlTimeline.astro # Flags/SC/VSC/incident log, ordered by session time
 │   │   │       ├── OvertakesList.astro    # On-track overtakes list; resolves driver codes via a driverMap prop built from race results
-│   │   │       ├── TeamRadioList.astro    # Team radio clip list with a custom play/pause + progress-bar player (native <audio controls> didn't fit the dark UI)
+│   │   │       ├── TeamRadioList.astro    # Team radio list: labelled play button + native range seek (aria-valuetext), error state; hidden <audio>
 │   │   │       ├── RaceResultsTable.tsx   # Race results with team color dots; flColor prop for sprint (orange)
 │   │   │       ├── QualifyingGrid.tsx     # Qualifying session grid; labelPrefix prop ("Q" or "SQ")
 │   │   │       ├── RaceYearSelect.astro   # Year selector for race/sprint detail; variant="orange"|"purple", extraParams prop

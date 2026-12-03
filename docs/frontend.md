@@ -238,6 +238,9 @@ Year-scoped pages read `?year=` from `Astro.url.searchParams`, defaulting to the
   values, and a playhead. The race story's `RaceStoryPlayback` slider steps the playhead across both
   charts and reads out the running order, keyboard and touch included. The `<desc>` summary always lists
   every series, so hiding a line never hides it from assistive tech.
+- **Team radio** pairs each clip with a labelled play button and a native range slider
+  (`aria-valuetext` carries elapsed/total), so seeking works by keyboard, pointer and touch; a clip
+  that fails to load keeps its row and shows `unavailable`.
 - No chart libraries: charts are hand-rolled SVG (`LapChart.astro`, `CalibrationChart.astro`,
   `DriverRadarCompare.astro`). No heavy animation libraries. The radar's two drivers are labelled
   native `<select>`s, so keyboard and screen-reader selection is the platform's own; a change redraws

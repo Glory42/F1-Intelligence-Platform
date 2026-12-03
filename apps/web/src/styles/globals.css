@@ -703,3 +703,9 @@ main:focus,
 main h1[tabindex='-1']:focus {
   outline: none;
 }
+
+/* The radio seek input is transparent; its focus ring sits on the visible track. */
+.radio-seek:focus-visible ~ .radio-track {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
