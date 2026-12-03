@@ -212,9 +212,10 @@ smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own 
   (including a keyboard-only picker), `/history` (all four tabs, old-URL redirects),
   the sidebar, branding, the global search palette, the interactive 404/500 race-control scene (car
   click, popular links; the 500 via the dev-only `/error-probe` throw), the global share dialog (destinations, copy, keyboard open, close),
-  the CSV/JSON exports, the public status page plus its standings freshness labels, and the countdowns
-  (hidden-tab pause, no-JS fallback, live state), the race-story chart interactions, the team radio
-  slider, the PWA manifest/offline page, and the light theme
+  the CSV/JSON exports, the modal search palette (focus trap, focus restore, open-palette axe), the
+  public status page plus its standings freshness labels, and the countdowns (hidden-tab pause,
+  no-JS fallback, live state), the race-story chart interactions, the team radio slider, the PWA
+  manifest/offline page, and the light theme
   (persistence + axe): each asserts key content renders against the fixtures.
 - `accessibility.spec.ts` runs axe (`@axe-core/playwright`) on the key pages and fails on any
   `serious` or `critical` violation, colour contrast included. It also checks the skip link is the

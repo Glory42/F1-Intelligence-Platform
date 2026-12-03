@@ -610,7 +610,7 @@ apps/web/
 │   │   │   └── docsCopy.ts            # Wraps pre blocks, clipboard copy, label reset + status
 │   │   └── search/
 │   │       ├── components/
-│   │       │   ├── GlobalSearch.tsx   # Palette shell: input, filter pills, error/retry, group composition
+│   │       │   ├── GlobalSearch.tsx   # Modal palette shell: dialog/inert/focus trap + restore, filter pills, loading/error/retry, group composition
 │   │       │   ├── SearchEntityGroups.tsx # Drivers/teams/circuits rows + races (name/year/round/winner)
 │   │       │   ├── SearchPageGroups.tsx   # Recent selections, docs and the four history views
 │   │       │   └── GlobalSearchLoader.astro # #global-search-root host (persisted) + binds the loader: no client:* directive

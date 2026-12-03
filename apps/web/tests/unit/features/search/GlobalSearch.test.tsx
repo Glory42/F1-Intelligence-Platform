@@ -118,3 +118,88 @@ describe('GlobalSearch filters and recents', () => {
     expect(screen.getByText('2025 · Round 16')).toBeInTheDocument();
   });
 });
+
+describe('GlobalSearch dialog semantics', () => {
+  it('renders a modal dialog named Global search', async () => {
+    render(<GlobalSearch initiallyOpen />);
+
+    const dialog = screen.getByRole('dialog', { name: 'Global search' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    await waitFor(() => expect(screen.getByText('Max Verstappen')).toBeInTheDocument());
+  });
+
+  it('makes the page behind inert while open', async () => {
+    const outside = document.createElement('button');
+    outside.textContent = 'Outside';
+    document.body.append(outside);
+
+    try {
+      render(<GlobalSearch />);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+
+      await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+      expect(outside).toHaveAttribute('inert');
+    } finally {
+      outside.remove();
+    }
+  });
+
+  it('wraps Tab inside the palette', async () => {
+    render(<GlobalSearch initiallyOpen />);
+    await waitFor(() => expect(screen.getByText('Max Verstappen')).toBeInTheDocument());
+
+    const input = screen.getByPlaceholderText(/search drivers/i);
+    const last = screen.getByRole('button', { name: 'pages' });
+    last.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(input).toHaveFocus();
+
+    input.focus();
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(last).toHaveFocus();
+  });
+
+  it('returns focus to the trigger when the lazy loader mounts it open', async () => {
+    const trigger = document.createElement('button');
+    trigger.textContent = 'Open search';
+    document.body.append(trigger);
+    trigger.focus();
+
+    try {
+      render(<GlobalSearch initiallyOpen />);
+      await screen.findByRole('dialog');
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      await waitFor(() => expect(trigger).toHaveFocus());
+    } finally {
+      trigger.remove();
+    }
+  });
+
+  it('closes on Escape and returns focus to the trigger', async () => {
+    const trigger = document.createElement('button');
+    trigger.textContent = 'Open search';
+    document.body.append(trigger);
+    trigger.focus();
+
+    try {
+      render(<GlobalSearch />);
+      trigger.click();
+      window.dispatchEvent(new Event('open-global-search'));
+
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog).toBeInTheDocument();
+      expect(trigger).toHaveAttribute('inert');
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(trigger).not.toHaveAttribute('inert');
+      await waitFor(() => expect(trigger).toHaveFocus());
+    } finally {
+      trigger.remove();
+    }
+  });
+});

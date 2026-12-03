@@ -223,8 +223,11 @@ Year-scoped pages read `?year=` from `Astro.url.searchParams`, defaulting to the
   open (`features/search/loadGlobalSearch.ts`), so pages without another island ship no React at all.
 - **Global search** covers drivers, teams, circuits and races (`/api/search`), plus docs from the
   prerendered `/search-docs.json` and four static history views. Races/docs appear once the visitor
-  types; the last five selections are kept in `localStorage` and offered as Recent. A failed index
-  fetch renders Retry (not "No results"); the palette stays keyboard-driven (arrows, Enter, Escape).
+  types; the last five selections are kept in `localStorage` and offered as Recent. The palette is a
+  modal dialog: `role="dialog"`/`aria-modal`, the page behind is `inert`, Tab wraps inside it, and
+  closing (Escape, backdrop or selecting) returns focus to the trigger. A failed index renders an
+  alert with Retry (not "No results") and loading gets a polite status line; cmdk keeps arrows,
+  Enter and Escape working.
 - React hooks correctness is linted (`react-hooks/rules-of-hooks` error, `exhaustive-deps` warn).
 - **Avatars use the mirrored photos.** `components/identity/DriverAvatar.astro` renders the 64/160 px
   R2 `srcset` with explicit `width`/`height` and `decoding="async"`, keeps the driver-number tile

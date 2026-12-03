@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 // The palette chunk loads on first open, so the first Ctrl+K can take a moment.
 async function openSearch(page: Page) {
@@ -8,6 +9,8 @@ async function openSearch(page: Page) {
   await page.keyboard.press('Control+k');
   await expect(input).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.search-panel.closing')).toHaveCount(0);
+  // Axe samples computed colours: let the 180 ms entry fade finish first, especially on WebKit.
+  await expect(page.locator('.search-panel')).toHaveCSS('opacity', '1');
   return input;
 }
 
@@ -105,4 +108,33 @@ test('a recent search stays one keystroke away', async ({ page }) => {
   await openSearch(page);
   await expect(page.getByText('Recent')).toBeVisible();
   await expect(page.getByRole('option', { name: /italian grand prix/i })).toBeVisible();
+});
+
+test('the palette is a modal dialog that traps Tab and returns focus to its trigger', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.locator('[aria-keyshortcuts]');
+  await trigger.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Global search' });
+  await expect(dialog).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.search-panel')).toHaveCSS('opacity', '1');
+  await expect(page.getByPlaceholder(/search drivers, teams, and circuits/i)).toBeFocused();
+
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
+  await expect(dialog.locator(':focus')).toHaveCount(1);
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+});
+
+test('the open palette has no serious accessibility violations', async ({ page }) => {
+  await page.goto('/');
+  await openSearch(page);
+
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const blocking = violations
+    .filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''))
+    .map((violation) => `${violation.id}: ${violation.nodes.map((node) => `${node.target.join(' ')} => ${node.failureSummary}`).join(' | ')}`);
+  expect(blocking).toEqual([]);
 });
