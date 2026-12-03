@@ -9,6 +9,8 @@ async function openSearch(page: Page) {
   await page.keyboard.press('Control+k');
   await expect(input).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.search-panel.closing')).toHaveCount(0);
+  // Axe samples computed colours: let the 180 ms entry fade finish first, especially on WebKit.
+  await expect(page.locator('.search-panel')).toHaveCSS('opacity', '1');
   return input;
 }
 
@@ -115,6 +117,7 @@ test('the palette is a modal dialog that traps Tab and returns focus to its trig
 
   const dialog = page.getByRole('dialog', { name: 'Global search' });
   await expect(dialog).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.search-panel')).toHaveCSS('opacity', '1');
   await expect(page.getByPlaceholder(/search drivers, teams, and circuits/i)).toBeFocused();
 
   for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
