@@ -2,9 +2,12 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 // Key pages, one per kind of view: hub, lists, a race with its charts, standings with title odds.
+// The 500 page is not here: Astro's dev error path skips page CSS, so axe would grade it unstyled.
+// It shares ErrorState and BaseLayout with the 404 below, which is a normal route and gets checked.
 const PAGES = [
   '/', '/races?year=2026', '/races/1', '/races/1/race-story', '/races/1/telemetry',
   '/drivers?tab=title-fight&year=2025', '/prediction', '/prediction/1', '/history', '/circuits/monza',
+  '/a-page-that-never-existed',
 ];
 const BLOCKING = new Set(['serious', 'critical']);
 

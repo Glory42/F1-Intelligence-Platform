@@ -1,0 +1,38 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ErrorState from '@/components/page/ErrorState.astro';
+
+Astro.response.status = 500;
+
+const reportUrl = 'https://github.com/Glory42/F1-Intelligence-Platform/issues/new/choose';
+---
+
+<BaseLayout title="Something went wrong" noindex>
+  <ErrorState
+    code="500"
+    title="Something went wrong on our side"
+    message="This page couldn't be put together. It may be a passing fault: try again, and report it if it keeps happening."
+  >
+    <button
+      type="button"
+      onclick="location.reload()"
+      class="press inline-flex h-9 items-center gap-2 rounded-md bg-[#a855f7] px-4 text-[12px] font-medium text-black transition-colors hover:bg-[#b26bf8]"
+    >
+      Try again
+    </button>
+    <a
+      href={reportUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="press inline-flex h-9 items-center gap-2 rounded-md border border-white/[0.08] px-4 text-[12px] text-muted-foreground transition-colors hover:border-white/[0.16] hover:text-foreground"
+    >
+      Report a problem
+    </a>
+    <a
+      href="/"
+      class="inline-flex h-9 items-center px-2 text-[12px] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+    >
+      Back to the dashboard
+    </a>
+  </ErrorState>
+</BaseLayout>

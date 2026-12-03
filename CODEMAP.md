@@ -355,6 +355,9 @@ apps/web/
 │   │   ├── index.astro            # Home: season progress strip + next race, last race (Recap), championship blocks
 │   │   ├── prediction.astro       # Tabs: Upcoming (GP + sprint panels, model ratings) · Scorecard (history, calibration, Brier)
 │   │   ├── prediction/[id].astro  # Historical GP prediction: contribution breakdown, radar compare, what-if lab
+│   │   ├── 404.astro              # Branded not-found: search, popular pages, noindex (status 404)
+│   │   ├── 500.astro              # Branded render error: retry, report, noindex (status 500)
+│   │   ├── error-probe.astro      # Dev-only page that throws, so e2e proves the 500 path (404 outside DEV)
 │   │   ├── health-quality.astro   # Dev-only data-quality dashboard (404-guarded outside DEV)
 │   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB)
 │   │   ├── calendar.ics.ts        # Subscribable iCalendar feed: this + next season's SQ/sprint/qualifying/race sessions (503, never empty, when the season can't be read)
@@ -401,6 +404,7 @@ apps/web/
 │   │   │   ├── TabIntro.astro         # Tab lead line + term legend (replaces footnote paragraphs under tables)
 │   │   │   ├── SectionKicker.astro    # "./label" section heading with optional link
 │   │   │   ├── EmptyState.astro       # Bordered "nothing here yet" / error message
+│   │   │   ├── ErrorState.astro       # Shared 404/500 panel: kicker, heading, message, action slot
 │   │   │   ├── YearSelect.astro       # Year selector; hrefFor (seasonTabHref) or extraParams keeps tab/filter on year change
 │   │   │   └── YearSelectLinks.astro  # Year selector using anchor links; used by driver/team profile pages
 │   │   ├── data/                  # Data display
@@ -660,7 +664,7 @@ apps/web/
 ├── vitest.config.ts                # jsdom is opt-in per file via `// @vitest-environment jsdom`; default env is `node`
 ├── eslint.config.js              # Flat config: tiered `max-lines` (pages 300 / components 250 / lib 200), run via `bun run lint`
 ├── wrangler.toml                  # CF Pages config (name `f1-intelligence-web`): PUBLIC_API_URL (the API's custom domain f1-api.gorkemkaryol.dev) + Pages build vars
-├── astro.config.mjs               # site f1.gorkemkaryol.dev, output: 'server', Cloudflare adapter, React + sitemap (minus /health-quality, /compare; customSitemaps adds sitemap-dynamic.xml)
+├── astro.config.mjs               # site f1.gorkemkaryol.dev, output: 'server', Cloudflare adapter, React + sitemap (minus /health-quality, /compare, /404, /500; customSitemaps adds sitemap-dynamic.xml)
 ├── tailwind.config.mjs
 ├── postcss.config.cjs
 ├── .env.example                   # PUBLIC_API_URL
@@ -696,6 +700,8 @@ apps/web/
 | `/teams/[id]` | `teams/:id?year=N` + driver standings · `teams/:id/pit-stops` + `teams/pit-stops` · `teams/:id/career` + `teams/:id/history` | Tabs: This season · Pit crew · History |
 | `/history` | `history/records` · `history/milestones` · `history/on-this-day?date=` · `history/lineages` | History: tabs Records · Milestones · On this day · Lineage (F1DB, credited) |
 | `/health-quality` | `quality?year=N` + `seasons` | Dev-only data-quality dashboard |
+| `/404` · `/500` | none: static copy, `noindex` | Branded error pages Astro serves for unmatched routes and thrown renders |
+| `/error-probe` | none | Dev-only throw used by e2e; 404 outside DEV |
 
 ### Key Library Files
 
@@ -744,6 +750,7 @@ apps/e2e/
 │       ├── branding.spec.ts        # /: dashboard title carries the brand exactly once
 │       ├── sidebar.spec.ts         # Season/Explore groups, active destination, collapse persists across reloads
 │       ├── security.spec.ts        # security headers on pages; unknown query params 301 to the plain page
+│       ├── errors.spec.ts          # branded 404 (search, popular links) and 500 (thrown render via /error-probe); noindex + headers
 │       ├── sitemap.spec.ts         # /sitemap-dynamic.xml lists the season's detail pages
 │       ├── mobile.spec.ts          # 375 px: no page scrolls sideways; wide charts scroll in their panel; sticky scorecard season; axe on a phone
 │       ├── accessibility.spec.ts   # axe (@axe-core/playwright) on 10 key pages: no serious/critical violations (contrast included); team-mates' lines dashed

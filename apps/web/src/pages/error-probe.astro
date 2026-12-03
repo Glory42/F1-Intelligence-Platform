@@ -1,0 +1,7 @@
+---
+// Dev-only probe: the e2e suite needs one page that throws to prove the custom 500 renders.
+// A production request short-circuits to a real 404, like the dev-only /health-quality dashboard.
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+
+throw new Error('e2e probe: deliberate render failure');
+---
