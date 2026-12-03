@@ -1,0 +1,44 @@
+---
+import { playbackSummary, type LapSeriesEntry } from '@/components/data/lineChartInteractive';
+
+interface Props {
+  totalLaps: number;
+  series: LapSeriesEntry[];
+}
+
+const { totalLaps, series } = Astro.props;
+const payload = JSON.stringify(series).replace(/</g, '\\u003c');
+---
+
+<div class="panel p-5" data-race-playback>
+  <div class="flex flex-wrap items-center gap-3">
+    <label for="story-lap" class="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+      Lap <output data-lap-output for="story-lap">1</output> / {totalLaps}
+    </label>
+    <input
+      id="story-lap"
+      type="range"
+      min="1"
+      max={totalLaps}
+      step="1"
+      value="1"
+      data-lap-slider
+      class="h-1 min-w-[180px] flex-1 cursor-pointer accent-[#a855f7]"
+    />
+  </div>
+  <p class="mt-2 font-mono text-[10px] text-muted-foreground" data-lap-summary>{playbackSummary(series, 1)}</p>
+  <script type="application/json" is:inline set:html={payload} />
+</div>
+
+<script>
+  import { initLineCharts } from '@/components/data/lineChartInteractive';
+  import { initPlayback } from '@/features/races/raceStoryPlayback';
+
+  function init() {
+    initLineCharts();
+    initPlayback();
+  }
+
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

@@ -425,8 +425,9 @@ apps/web/
 │   │   │   ├── shareButton.ts         # sharePage() decision (native → clipboard → cancelled/failed) + the delegated click binding
 │   │   │   ├── ExportButtons.astro    # CSV/JSON export buttons + the per-table payload (one delegated listener)
 │   │   │   ├── exportTable.ts         # escapeCsv()/toCsv() (RFC 4180) + toJson() (visible labels) + download
-│   │   │   ├── LineChart.astro        # Plain SVG multi-series line chart: nice ticks, spread end labels, dashed repeat colours, <desc> summary
+│   │   │   ├── LineChart.astro        # Plain SVG multi-series line chart: ticks, end labels, dashes, <desc>; optional legend/tooltip/playhead
 │   │   │   ├── chartScale.ts          # linearScale(), niceTicks(): d3-style scales for the plain-SVG charts
+│   │   │   ├── lineChartInteractive.ts # Series toggles, hover tooltip, playhead on race-story-lap, playbackSummary()
 │   │   │   ├── chartText.ts           # lineDashes() (repeated colour → dash pattern) + lineChartSummary() (last values, for <desc>)
 │   │   │   └── labelLayout.ts         # spreadLabels(): nudge end-of-line chart labels apart without reordering
 │   │   ├── identity/
@@ -492,6 +493,7 @@ apps/web/
 │   │   │       ├── QualifyingGrid.tsx     # Qualifying session grid; labelPrefix prop ("Q" or "SQ")
 │   │   │       ├── RaceYearSelect.astro   # Year selector for race/sprint detail; variant="orange"|"purple", extraParams prop
 │   │   │       ├── RaceHeroInfo.astro     # Hero left column: status badge, meta, weekend schedule strip, conditions, countdown (accent prop)
+│   │   │       ├── RaceStoryPlayback.astro # Lap slider + running-order readout; drives both race-story chart playheads
 │   │   │       └── RacePredictionPanel.astro  # Hero right column: predicted winner + podium (accent prop)
 │   │   ├── telemetry/
 │   │   │   ├── telemetryCompare.ts    # lapDelta(), sectorBounds(), miniSectorWinners(): two resampled laps compared
