@@ -9,7 +9,7 @@ export function CompareStatus({ loading, error, entityLabel }: Props) {
     return (
       <div key="loading" className="fade-swap py-20 text-center">
         <div className="inline-block w-6 h-6 border-2 border-[#a855f7] border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="font-mono text-[9px] text-muted-foreground tracking-[0.25em] uppercase animate-pulse">Analyzing statistics...</p>
+        <p className="font-mono text-[9px] text-muted-foreground tracking-[0.25em] uppercase">Analyzing statistics...</p>
       </div>
     );
   }

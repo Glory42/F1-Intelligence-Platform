@@ -48,7 +48,10 @@ test('the qualifying grid fits three sessions on a phone', async ({ page }) => {
   expect(await grid.evaluate((t) => t.parentElement!.scrollWidth - t.parentElement!.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-for (const path of ['/races/1', '/races/1/race-story']) {
+for (const path of [
+  '/', '/races/1', '/races/1/race-story', '/prediction', '/teams/1?year=2026&tab=pit-crew',
+  '/compare/drivers?year=2025&a=10&b=11', '/docs/frontend',
+]) {
   test(`${path} has no serious accessibility violations on a phone`, async ({ page }) => {
     await page.goto(path);
     const { violations } = await new AxeBuilder({ page }).analyze();

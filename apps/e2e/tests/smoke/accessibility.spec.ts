@@ -5,10 +5,14 @@ import AxeBuilder from '@axe-core/playwright';
 // The 500 page is not here: Astro's dev error path skips page CSS, so axe would grade it unstyled.
 // It shares ErrorState and BaseLayout with the 404 below, which is a normal route and gets checked.
 const PAGES = [
-  '/', '/races?year=2026', '/races/1', '/races/1/race-story', '/races/1/telemetry',
-  '/drivers?tab=title-fight&year=2025', '/prediction', '/prediction/1', '/history', '/circuits/monza',
-  '/a-page-that-never-existed', '/status', '/compare/circuits?a=monza&b=hockenheimring',
-  '/docs',
+  '/', '/races?year=2026', '/races/1', '/races/2', '/races/1/race-story', '/races/1/telemetry',
+  '/drivers?year=2025', '/drivers?year=2025&tab=title-fight', '/drivers/10?year=2026&tab=teammate',
+  '/teams?year=2026', '/teams/1?year=2026&tab=pit-crew', '/teams?year=2026&tab=title-odds',
+  '/prediction', '/prediction/1', '/prediction/sprint/2', '/prediction?tab=scorecard&year=2025',
+  '/history', '/history?tab=milestones', '/circuits', '/circuits/monza',
+  '/compare/drivers?year=2025&a=10&b=11', '/compare/teams?year=2025&a=1&b=2',
+  '/compare/circuits?a=monza&b=hockenheimring', '/a-page-that-never-existed', '/status',
+  '/docs', '/docs/frontend',
 ];
 const BLOCKING = new Set(['serious', 'critical']);
 
@@ -19,7 +23,7 @@ for (const path of PAGES) {
 
     const blocking = violations
       .filter((v) => BLOCKING.has(v.impact ?? ''))
-      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+      .map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} => ${n.failureSummary}`).join(' | ')}`);
     expect(blocking).toEqual([]);
   });
 }
