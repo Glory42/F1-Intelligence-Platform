@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { api } from '@/lib/api';
 import type { Team, TeamDetailResponse, TeamYearStats, SeasonSummary } from '@/types';
 import { getTeamColor } from '@/lib/f1/teamColors';
+import { getTeamLogo } from '@/lib/f1/teamLogos';
 import { openShareDialog } from '@/components/data/shareDialog';
 import { SITE_NAME } from '@/lib/site';
 import { aggregateCareerStats, DEFAULT_COMPARE_YEAR } from '../compareStats';
@@ -10,6 +11,7 @@ import { useCompareController } from '../useCompareController';
 import { SearchSelect } from '@/components/ui/search-select';
 import { ComparisonRow } from './ComparisonRow';
 import { CompareStatus } from './CompareStatus';
+import { CompareEntityCard } from './CompareEntityCard';
 import { CompareLayout } from './CompareLayout';
 
 interface Props {
@@ -17,6 +19,10 @@ interface Props {
   initialTeams: Team[];
   allTeams: Team[];
 }
+
+const teamSubtitle = (
+  <span className="text-[11px] text-muted-foreground block mt-1">Constructor</span>
+);
 
 export function TeamCompareTool({ allSeasons, initialTeams, allTeams }: Props) {
   const years = useMemo(() => allSeasons.map((s) => s.year).sort((a, b) => b - a), [allSeasons]);
@@ -45,6 +51,9 @@ export function TeamCompareTool({ allSeasons, initialTeams, allTeams }: Props) {
 
   const teamACareer = comparison?.mode === 'career' ? comparison.a : null;
   const teamBCareer = comparison?.mode === 'career' ? comparison.b : null;
+
+  const logoA = useMemo(() => getTeamLogo(teamA?.teamKey || ''), [teamA]);
+  const logoB = useMemo(() => getTeamLogo(teamB?.teamKey || ''), [teamB]);
 
   const colorA = useMemo(() => getTeamColor(teamA?.teamKey || ''), [teamA]);
   const colorB = useMemo(() => getTeamColor(teamB?.teamKey || ''), [teamB]);
@@ -118,6 +127,18 @@ export function TeamCompareTool({ allSeasons, initialTeams, allTeams }: Props) {
             noResultsLabel="No constructors found"
           />
         ),
+        card: teamA && (
+          <CompareEntityCard
+            slot="A"
+            entityType="team"
+            href={`/teams/${teamA.id}${isCareer ? '' : `?year=${year}`}`}
+            imageUrl={logoA}
+            imageAlt={teamA.name}
+            borderColor={colorA}
+            name={teamA.name}
+            subtitle={teamSubtitle}
+          />
+        ),
         name: teamA?.name ?? null,
         color: colorA,
       }}
@@ -132,6 +153,18 @@ export function TeamCompareTool({ allSeasons, initialTeams, allTeams }: Props) {
             renderOption={teamOption}
             matches={teamMatches}
             noResultsLabel="No constructors found"
+          />
+        ),
+        card: teamB && (
+          <CompareEntityCard
+            slot="B"
+            entityType="team"
+            href={`/teams/${teamB.id}${isCareer ? '' : `?year=${year}`}`}
+            imageUrl={logoB}
+            imageAlt={teamB.name}
+            borderColor={colorB}
+            name={teamB.name}
+            subtitle={teamSubtitle}
           />
         ),
         name: teamB?.name ?? null,

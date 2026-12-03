@@ -6,6 +6,7 @@ import { CompareSlotBadge } from './CompareSlotBadge';
 
 interface Side {
   select: ReactNode;
+  card: ReactNode;
   name: string | null;
   color: string;
 }
@@ -56,7 +57,12 @@ export function CompareLayout({
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-5xl">
+      <section className="mx-auto grid w-full max-w-7xl gap-4 md:grid-cols-2">
+        {a.card}
+        {b.card}
+      </section>
+
+      <section className="mx-auto w-full max-w-7xl">
         {status ?? (
           <div key="content" className="fade-swap space-y-6 border border-white/[0.06] bg-black p-6">
             <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">

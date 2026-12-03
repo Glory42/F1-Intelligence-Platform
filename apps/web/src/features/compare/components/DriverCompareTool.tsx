@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { api } from '@/lib/api';
 import type { Driver, DriverDetailResponse, DriverYearStats, SeasonSummary } from '@/types';
 import { getTeamColor } from '@/lib/f1/teamColors';
+import { getNationalityFlag, getDriverFlagByCode } from '@/lib/f1/countryFlags';
 import { openShareDialog } from '@/components/data/shareDialog';
 import { SITE_NAME } from '@/lib/site';
 import { aggregateCareerStats, DEFAULT_COMPARE_YEAR } from '../compareStats';
@@ -9,6 +10,7 @@ import { useCompareController } from '../useCompareController';
 import { SearchSelect } from '@/components/ui/search-select';
 import { ComparisonRow } from './ComparisonRow';
 import { CompareStatus } from './CompareStatus';
+import { CompareEntityCard } from './CompareEntityCard';
 import { CompareLayout } from './CompareLayout';
 import { seasonStatConfig, careerStatConfig } from '../driverCompareConfig';
 
@@ -83,6 +85,20 @@ export function DriverCompareTool({ allSeasons, initialDrivers, allDrivers }: Pr
     </>
   );
 
+  const driverSubtitle = (d: Driver) => (
+    <div className="flex items-center gap-1.5 font-mono text-[9px] text-muted-foreground tracking-wider uppercase mt-1">
+      <span className="text-[#a855f7] font-bold">#{d.driverNumber || '-'}</span>
+      <span>•</span>
+      <span>{d.team?.name || 'No Team'}</span>
+    </div>
+  );
+
+  const driverFlag = (d: Driver) => (
+    <span className="text-2xl shrink-0 select-none opacity-80" title={d.nationality ?? undefined}>
+      {d.nationality ? getNationalityFlag(d.nationality) : getDriverFlagByCode(d.code)}
+    </span>
+  );
+
   const swap = () => {
     setDriverAId(driverBId);
     setDriverBId(driverAId);
@@ -149,6 +165,20 @@ export function DriverCompareTool({ allSeasons, initialDrivers, allDrivers }: Pr
             noResultsLabel="No drivers found"
           />
         ),
+        card: driverA && (
+          <CompareEntityCard
+            slot="A"
+            entityType="driver"
+            href={`/drivers/${driverA.id}${isCareer ? '' : `?year=${year}`}`}
+            imageUrl={driverA.headshotUrl}
+            imageSmallUrl={driverA.headshotSmallUrl}
+            imageAlt={driverA.fullName}
+            borderColor={colorA}
+            name={driverA.fullName}
+            subtitle={driverSubtitle(driverA)}
+            flag={driverFlag(driverA)}
+          />
+        ),
         name: driverA?.fullName ?? null,
         color: colorA,
       }}
@@ -163,6 +193,20 @@ export function DriverCompareTool({ allSeasons, initialDrivers, allDrivers }: Pr
             renderOption={driverOption}
             matches={driverMatches}
             noResultsLabel="No drivers found"
+          />
+        ),
+        card: driverB && (
+          <CompareEntityCard
+            slot="B"
+            entityType="driver"
+            href={`/drivers/${driverB.id}${isCareer ? '' : `?year=${year}`}`}
+            imageUrl={driverB.headshotUrl}
+            imageSmallUrl={driverB.headshotSmallUrl}
+            imageAlt={driverB.fullName}
+            borderColor={colorB}
+            name={driverB.fullName}
+            subtitle={driverSubtitle(driverB)}
+            flag={driverFlag(driverB)}
           />
         ),
         name: driverB?.fullName ?? null,

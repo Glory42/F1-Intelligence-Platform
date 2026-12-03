@@ -155,9 +155,10 @@ second unrelated feature needs it.
   native `<dialog>` shell for future modals; `shareDialog.ts` builds the intents and owns the delegated
   open/copy handlers. Escape, the close button and a backdrop click all close it.
 - **Compare layout**: `CompareLayout.tsx` separates choosing from comparing: one top bar with both pickers,
-  season/career and swap/share, then a single centered head-to-head stats panel (its header carries the
-  A/B names). `Swap` swaps the URL pair; `Share` opens the same global share dialog. Circuits use a
-  bespoke `CircuitCompareTool` with the same top-bar and stats shape, no season/career toggle.
+  season/career and swap/share, then the two entity cards side by side (photo, number/team, nationality)
+  and a centered head-to-head stats panel. `Swap` swaps the URL pair; `Share` opens the same global
+  share dialog. Circuits use a bespoke `CircuitCompareTool` with the same top-bar, cards and stats
+  shape, no season/career toggle.
 - **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. Without it, pages use
   `activeSeasonYear()` (`lib/activeSeason.ts`): the current year once it has a completed race, otherwise the
   latest completed season. January therefore keeps showing the previous finale instead of an empty calendar.

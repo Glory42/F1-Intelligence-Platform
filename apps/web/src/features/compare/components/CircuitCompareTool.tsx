@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Share2 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { getCountryFlag } from '@/lib/f1/countryFlags';
 import { openShareDialog } from '@/components/data/shareDialog';
 import { SITE_NAME } from '@/lib/site';
 import { SearchSelect } from '@/components/ui/search-select';
@@ -112,6 +113,21 @@ export function CircuitCompareTool({ circuits }: Props) {
     return top ? `${top.driver.fullName} · ${top.wins}` : '-';
   };
 
+  const card = (circuit: Circuit, color: string, slot: 'A' | 'B') => (
+    <div className="border border-white/[0.06] bg-black p-4" style={{ borderLeft: `3px solid ${color}` }}>
+      <div className="flex items-center gap-3 min-w-0">
+        <span className="text-xl shrink-0 select-none">{getCountryFlag(circuit.country)}</span>
+        <div className="min-w-0">
+          <p className="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">Circuit {slot}</p>
+          <a href={`/circuits/${circuit.circuitKey}`} className="block font-semibold text-sm truncate hover:text-[#a855f7] transition-colors">
+            {circuit.name}
+          </a>
+          <p className="font-mono text-[9px] text-muted-foreground truncate">{circuit.city}, {circuit.country}</p>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="space-y-6">
       <section className="space-y-3 border border-white/[0.06] bg-black p-4 sm:p-5">
@@ -165,7 +181,12 @@ export function CircuitCompareTool({ circuits }: Props) {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-5xl">
+      <section className="mx-auto grid w-full max-w-7xl gap-4 md:grid-cols-2">
+        {circuitA && card(circuitA, COLOR_A, 'A')}
+        {circuitB && card(circuitB, COLOR_B, 'B')}
+      </section>
+
+      <section className="mx-auto w-full max-w-7xl">
         <div className="space-y-6 border border-white/[0.06] bg-black p-6">
             <div className="flex items-center justify-between gap-4 font-mono text-[9px] uppercase tracking-wider">
               <span className="flex min-w-0 items-center gap-2" style={{ color: COLOR_A }}>

@@ -583,7 +583,7 @@ apps/web/
 │   │   │   │   ├── DriverCompareTool.tsx  # Driver head-to-head comparison: entity-specific config over shared compare pieces
 │   │   │   │   ├── CircuitCompareTool.tsx # Circuit pair from ?a=/?b= (client fetch of both details): top picker, stats, winners, swap/share
 │   │   │   │   ├── TeamCompareTool.tsx    # Team head-to-head comparison: entity-specific config over shared compare pieces
-│   │   │   │   ├── CompareLayout.tsx      # Top selection bar (pickers, year/mode, swap/share) + centered head-to-head stats
+│   │   │   │   ├── CompareLayout.tsx      # Top selection bar (pickers, year/mode, swap/share) + side-by-side entity cards + centered stats
 │   │   │   │   ├── ComparisonRow.tsx      # Generic stat comparison bar; shared by Driver/TeamCompareTool
 │   │   │   │   ├── CompareEntityCard.tsx  # Generic profile card (slot badge + avatar/logo + name + subtitle); shared by both tools
 │   │   │   │   ├── CompareSlotBadge.tsx   # A/B side badge in the entity's colour
