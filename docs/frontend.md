@@ -141,6 +141,10 @@ second unrelated feature needs it.
   preserved) and the server picks the panel from the URL, so deep links and no-JS both work. With JS, a click
   swaps panels locally and pushes the URL instead of refetching; arrow keys move between tabs, and
   module state is reset on `astro:before-swap`, so no observer outlives its page.
+- **Countdowns** (`lib/countdown.ts`): the server renders the current value (digits in the race hero,
+  `in 3d 04h` on the home hub) so no-JS visitors see something useful; the client ticker repaints
+  every second (30 s on home), stops at zero into a `Live`/`under way` state, and clears its interval
+  while the tab is hidden. It returns a stop function that `astro:before-swap` calls.
 - **Share**: `ShareButton` sits on race, sprint, prediction, driver and team pages. It uses `navigator.share`
   where the browser has one, otherwise copies the canonical URL (`components/data/shareButton.ts`); the label
   flips to "Copied" for 2 s, a live region announces it, and the label has a fixed width so the header doesn't
