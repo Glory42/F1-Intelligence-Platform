@@ -9,6 +9,7 @@ import ModelTrackRecord from '@/features/drivers/components/ModelTrackRecord.ast
 import { Trophy } from 'lucide-react';
 import YearSelectLinks from '@/components/page/YearSelectLinks.astro';
 import PageTabs from '@/components/page/PageTabs.astro';
+import ShareButton from '@/components/data/ShareButton.astro';
 import EmptyState from '@/components/page/EmptyState.astro';
 import { getTeamColor } from '@/lib/f1/teamColors';
 import { DRIVER_TABS, loadDriverPageData } from '@/features/drivers/loadDriverPageData';
@@ -28,11 +29,10 @@ const driver = data?.driver;
       <a href={`/drivers?year=${year}`} class="font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors duration-150">
         ← all drivers
       </a>
-      {yearLinks.length > 1 && (
-        <div class="ml-auto">
-          <YearSelectLinks items={yearLinks} currentYear={year} />
-        </div>
-      )}
+      <div class="ml-auto flex items-center gap-3">
+        {yearLinks.length > 1 && <YearSelectLinks items={yearLinks} currentYear={year} />}
+        {driver && <ShareButton title={driver.fullName} />}
+      </div>
     </div>
 
     {error ? (

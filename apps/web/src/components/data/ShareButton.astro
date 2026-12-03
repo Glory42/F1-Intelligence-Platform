@@ -1,0 +1,33 @@
+---
+import { Share2 } from 'lucide-react';
+import { SITE_NAME } from '@/lib/site';
+
+interface Props {
+  /** The page's short title, the same string BaseLayout puts before the site name. */
+  title: string;
+}
+
+const { title } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const shareTitle = `${title} | ${SITE_NAME}`;
+---
+
+<span class="inline-flex items-center" data-share>
+  <button
+    type="button"
+    class="press inline-flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1.5 font-mono text-[9px] tracking-[0.12em] uppercase text-muted-foreground transition-colors duration-150 hover:border-white/[0.15] hover:text-foreground data-[state=copied]:border-emerald-300/40 data-[state=copied]:text-emerald-300"
+    data-share-url={url}
+    data-share-title={shareTitle}
+    aria-label={`Share ${title}`}
+  >
+    <Share2 size={12} className="shrink-0" aria-hidden="true" />
+    <span class="inline-block min-w-[2.6rem] text-left" data-share-label>Share</span>
+  </button>
+  <span class="sr-only" role="status" aria-live="polite" data-share-status></span>
+</span>
+
+<script>
+  import { initShareButtons } from './shareButton';
+
+  initShareButtons();
+</script>

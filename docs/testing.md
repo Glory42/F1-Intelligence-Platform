@@ -209,8 +209,9 @@ smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own 
 - Smoke specs (`tests/smoke/`) cover the home hub, `/prediction`, `/prediction/sprint/[id]`,
   `/races/[id]` (+ sprint, race story, telemetry), `/circuits` + `/circuits/[key]`, `/drivers` +
   `/drivers/[id]`, `/teams` + `/teams/[id]`, both compare pages, `/history` (all four tabs, old-URL redirects),
-  the sidebar, branding, the global search palette, and the branded 404/500 pages (the 500 via the
-  dev-only `/error-probe` throw): each asserts key content renders against the fixtures.
+  the sidebar, branding, the global search palette, the branded 404/500 pages (the 500 via the dev-only
+  `/error-probe` throw), and the share/copy control (native sheet, clipboard fallback, dismissal): each
+  asserts key content renders against the fixtures.
 - `accessibility.spec.ts` runs axe (`@axe-core/playwright`) on the key pages and fails on any
   `serious` or `critical` violation, colour contrast included.
 - `mobile.spec.ts` loads the main pages at 375 px and fails if any of them scrolls sideways. It also
