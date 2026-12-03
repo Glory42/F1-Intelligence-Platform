@@ -37,7 +37,7 @@ export async function getWeatherForecast(lat: number, lng: number, now: Date = n
   return days;
 }
 
-type RaceSessionDates = Pick<Race, 'sprintQualifyingDate' | 'sprintDate' | 'qualifyingDate' | 'raceDate'>;
+export type RaceSessionDates = Pick<Race, 'sprintQualifyingDate' | 'sprintDate' | 'qualifyingDate' | 'raceDate'>;
 
 // The rows come back date-only; map the race's own sessions onto those dates.
 export function sessionLabelsForRace(race: RaceSessionDates | undefined): Record<string, string> {
@@ -53,4 +53,19 @@ export function sessionLabelsForRace(race: RaceSessionDates | undefined): Record
   add(race.qualifyingDate, 'QUALI');
   add(race.raceDate, 'RACE');
   return labels;
+}
+
+export type LabelledForecastDay = ForecastDay & { label: string };
+
+// Only the race weekend's Fri–Sun: a race three weeks out would otherwise show some later weekend's days.
+export function weekendForecast(forecast: ForecastDay[], race: RaceSessionDates): LabelledForecastDay[] {
+  const raceDay = race.raceDate.slice(0, 10);
+  const day = new Date(`${raceDay}T00:00:00Z`);
+  const friday = new Date(day);
+  friday.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 2) % 7));
+  const start = friday.toISOString().slice(0, 10);
+  const labels = sessionLabelsForRace(race);
+  return forecast
+    .filter((entry) => entry.date >= start && entry.date <= raceDay)
+    .map((entry) => ({ ...entry, label: labels[entry.date] ?? 'FP' }));
 }

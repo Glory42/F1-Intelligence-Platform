@@ -155,7 +155,7 @@ second unrelated feature needs it.
 
 | Route | Data source (per `?tab=` where the page has tabs) |
 |---|---|
-| `/` | `home`: one composed read (season, races, next/last race, prediction, pre-quali, standings, title odds, history, last-race recap/detail): season progress strip, next race, last race, championship top 5 |
+| `/` | `home`: one composed read (season, races, next/last race, prediction, pre-quali, standings, title odds, history, last-race recap/detail): season progress strip, next race, last race, championship top 5. The next-race block adds a Fri–Sun Open-Meteo forecast (`features/hub/loadNextRaceForecast.ts`), only within the feed's 16-day horizon and labelled by `sessionLabelsForRace`; a failed feed renders nothing |
 | `/prediction` | Upcoming tab: `predictions/upcoming` + `sprint/upcoming` + `predictions/standings` · Scorecard tab: `predictions/history?year=` + `predictions/accuracy` |
 | `/prediction/[id]` | `predictions/race/:id` |
 | `/prediction/sprint/[id]` | `sprint/race/:id` |
