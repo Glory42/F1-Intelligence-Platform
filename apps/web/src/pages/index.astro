@@ -5,9 +5,11 @@ import type { HomeResponse } from '@/types';
 import PageHeader from '@/components/page/PageHeader.astro';
 import SeasonProgress from '@/features/hub/components/SeasonProgress.astro';
 import NextRaceBlock from '@/features/hub/components/NextRaceBlock.astro';
+import SeasonCompleteBlock from '@/features/hub/components/SeasonCompleteBlock.astro';
 import LastRaceBlock from '@/features/hub/components/LastRaceBlock.astro';
 import ChampionshipBlock from '@/features/hub/components/ChampionshipBlock.astro';
 import { loadNextRaceForecast } from '@/features/hub/loadNextRaceForecast';
+import { isSeasonComplete } from '@/features/hub/seasonWrap';
 
 const today = new Date();
 let home: HomeResponse | null = null;
@@ -17,6 +19,8 @@ const weekendForecast = await loadNextRaceForecast(home?.nextRace ?? null, today
 const year = home?.year ?? today.getUTCFullYear();
 const races = home?.races ?? [];
 const roundsLeft = races.filter((r) => r.status !== 'completed').length;
+const lastRace = home?.lastRace ?? null;
+const seasonComplete = isSeasonComplete(races, lastRace);
 ---
 
 <BaseLayout title="Dashboard">
@@ -26,13 +30,24 @@ const roundsLeft = races.filter((r) => r.status !== 'completed').length;
     </PageHeader>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <NextRaceBlock
-        race={home?.nextRace ?? null}
-        prediction={home?.prediction ?? null}
-        preQuali={home?.preQuali ?? null}
-        today={today}
-        weekendForecast={weekendForecast}
-      />
+      {seasonComplete && lastRace && !home?.nextRace ? (
+        <SeasonCompleteBlock
+          year={year}
+          rounds={races}
+          drivers={home?.drivers ?? []}
+          teams={home?.teams ?? []}
+          seasons={home?.seasons ?? []}
+        />
+      ) : (
+        <NextRaceBlock
+          race={home?.nextRace ?? null}
+          prediction={home?.prediction ?? null}
+          preQuali={home?.preQuali ?? null}
+          today={today}
+          weekendForecast={weekendForecast}
+          seasonYear={year}
+        />
+      )}
       <LastRaceBlock
         race={home?.lastRace ?? null}
         recap={home?.recap ?? null}

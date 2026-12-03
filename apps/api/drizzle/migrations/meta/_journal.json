@@ -253,6 +253,13 @@
       "when": 1796207249751,
       "tag": "0035_wild_sage",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796318415052,
+      "tag": "0036_dark_silver_samurai",
+      "breakpoints": true
     }
   ]
 }

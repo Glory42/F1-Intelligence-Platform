@@ -743,8 +743,9 @@ Ties sort by wins, then name. Also:
 ### `GET /api/history/milestones`
 
 Five drivers each for `youngestWinner`, `youngestPole`, `youngestPodium`, `youngestStarter`,
-`oldestFirstWin` and `longestWaitForWin` (debut to first win): `{ f1dbId, name, nationality,
-coreId, active, days, raceName }`.
+`oldestFirstWin`, `longestWaitForWin` (debut to first win), `youngestChampion` and `oldestChampion`:
+`{ f1dbId, name, nationality, coreId, active, days, raceName }`. Champion ages are measured at the
+season's final race (the date F1DB's season standings carry); `raceName` is `"YYYY season"`.
 
 ### `GET /api/history/lineages`
 

@@ -20,7 +20,8 @@ export type HistoryRecords = {
 };
 
 export type MilestoneKey =
-  | 'youngestWinner' | 'youngestPole' | 'youngestPodium' | 'youngestStarter' | 'oldestFirstWin' | 'longestWaitForWin';
+  | 'youngestWinner' | 'youngestPole' | 'youngestPodium' | 'youngestStarter' | 'oldestFirstWin' | 'longestWaitForWin'
+  | 'youngestChampion' | 'oldestChampion';
 
 export type MilestoneEntry = {
   f1dbId: string; name: string; nationality: string | null; coreId: number | null; active: boolean; days: number; raceName: string;

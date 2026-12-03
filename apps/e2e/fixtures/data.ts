@@ -608,6 +608,8 @@ export const historyMilestones: HistoryMilestones = {
   youngestStarter: [milestone('max-verstappen', 'Max Verstappen', 6375, '2015 Formula 1 Rolex Australian Grand Prix', 'netherlands', 10)],
   oldestFirstWin: [milestone('luigi-fagioli', 'Luigi Fagioli', 19379, 'Grand Prix de France 1951', 'italy')],
   longestWaitForWin: [milestone('sergio-perez', 'Sergio Pérez', 3542, 'Formula 1 Rolex Sakhir Grand Prix 2020', 'mexico')],
+  youngestChampion: [milestone('max-verstappen', 'Max Verstappen', 8839, '2021 season', 'netherlands', 10)],
+  oldestChampion: [milestone('juan-manuel-fangio', 'Juan Manuel Fangio', 16878, '1957 season', 'argentina')],
 };
 
 export const constructorLineages: ConstructorLineage[] = [{

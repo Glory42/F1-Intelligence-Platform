@@ -103,7 +103,7 @@ export class HistoryService {
         .limit(MILESTONE_ROWS);
     };
 
-    const [links, youngestWinner, youngestPole, youngestPodium, youngestStarter, oldestFirstWin, longestWaitForWin] = await Promise.all([
+    const [links, youngestWinner, youngestPole, youngestPodium, youngestStarter, oldestFirstWin, longestWaitForWin, youngestChampion, oldestChampion] = await Promise.all([
       this.coreLinks(db),
       milestone(d.dateOfBirth, d.firstWinDate, d.firstWinName, 'asc'),
       milestone(d.dateOfBirth, d.firstPoleDate, d.firstPoleName, 'asc'),
@@ -111,6 +111,8 @@ export class HistoryService {
       milestone(d.dateOfBirth, d.firstRaceDate, d.firstRaceName, 'asc'),
       milestone(d.dateOfBirth, d.firstWinDate, d.firstWinName, 'desc'),
       milestone(d.firstRaceDate, d.firstWinDate, d.firstWinName, 'desc'),
+      milestone(d.dateOfBirth, d.firstChampionshipDate, d.firstChampionshipName, 'asc'),
+      milestone(d.dateOfBirth, d.lastChampionshipDate, d.lastChampionshipName, 'desc'),
     ]);
     const withLinks = (r: { f1dbId: string; name: string; nationality: string | null; matchKey: string; days: unknown; raceName: unknown }): MilestoneEntry => ({
       f1dbId: r.f1dbId, name: r.name, nationality: r.nationality, ...linkFields(links.drivers.get(r.matchKey)),
@@ -123,6 +125,8 @@ export class HistoryService {
       youngestStarter: youngestStarter.map(withLinks),
       oldestFirstWin: oldestFirstWin.map(withLinks),
       longestWaitForWin: longestWaitForWin.map(withLinks),
+      youngestChampion: youngestChampion.map(withLinks),
+      oldestChampion: oldestChampion.map(withLinks),
     };
   }
 

@@ -24,6 +24,12 @@ const {
 
     <PageTabs tabs={HISTORY_TABS} active={tab} label="History views" />
 
+    <div class="flex justify-end -mt-2">
+      <p class="flex items-center gap-1.5 font-mono text-[8px] tracking-[0.15em] uppercase text-muted-foreground">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden="true" /> on the current grid
+      </p>
+    </div>
+
     {tab === 'records' && (!records ? (
       <EmptyState message="Historical data hasn't been imported yet." />
     ) : (
@@ -34,10 +40,6 @@ const {
           <RecordTile label="Most pole positions" {...records.headline.poles} />
           <RecordTile label="Most race starts" {...records.headline.starts} />
         </section>
-
-        <p class="-mt-6 flex items-center justify-end gap-1.5 font-mono text-[8px] tracking-[0.15em] uppercase text-muted-foreground">
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden="true" /> on the current grid
-        </p>
 
         {records.chases.some((c) => c.chaser) && (
           <section>
@@ -81,11 +83,13 @@ const {
       <EmptyState message="Historical data hasn't been imported yet." />
     ) : (
       <div class="space-y-10">
-        <section aria-label="Headline milestones" class="grid gap-4 sm:grid-cols-3">
+        <section aria-label="Headline milestones" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {([
             ['Youngest winner', milestones.headline.youngestWinner],
             ['Youngest polesitter', milestones.headline.youngestPole],
             ['Oldest first-time winner', milestones.headline.oldestFirstWin],
+            ['Youngest champion', milestones.headline.youngestChampion],
+            ['Oldest champion', milestones.headline.oldestChampion],
           ] as const).map(([label, tile]) => tile && <RecordTile label={label} {...tile} />)}
         </section>
 
@@ -96,6 +100,12 @@ const {
             <Leaderboard title="Youngest polesitters" bars={false} entries={milestones.rows.youngestPole} />
             <Leaderboard title="Youngest podium finishers" bars={false} entries={milestones.rows.youngestPodium} />
             <Leaderboard title="Youngest starters" bars={false} entries={milestones.rows.youngestStarter} />
+            {milestones.rows.youngestChampion.length > 0 && (
+              <Leaderboard title="Youngest champions" bars={false} entries={milestones.rows.youngestChampion} />
+            )}
+            {milestones.rows.oldestChampion.length > 0 && (
+              <Leaderboard title="Oldest champions" bars={false} entries={milestones.rows.oldestChampion} />
+            )}
             <Leaderboard title="Oldest first-time winners" bars={false} entries={milestones.rows.oldestFirstWin} />
             <Leaderboard title="Longest wait for a first win" note="debut to first win" bars={false} entries={milestones.rows.longestWaitForWin} />
           </div>

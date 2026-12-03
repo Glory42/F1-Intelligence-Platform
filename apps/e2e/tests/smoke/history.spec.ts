@@ -37,7 +37,10 @@ test('history keeps milestones, on this day and lineage in tabs', async ({ page 
 
   await views.getByRole('link', { name: 'Milestones' }).click();
   await expect(page).toHaveURL(/\/history\?tab=milestones$/);
+  await expect(page.getByRole('group', { name: /^Youngest champion: 24 y/ })).toContainText('Max Verstappen');
+  await expect(page.getByRole('group', { name: /^Oldest champion: 46 y/ })).toContainText('Juan Manuel Fangio');
   await expect(page.getByRole('table', { name: 'Youngest winners' })).toContainText('18 y 228 d');
+  await expect(page.getByRole('table', { name: 'Youngest champions' })).toContainText('Max Verstappen');
   await expect(page.getByRole('table', { name: 'Oldest first-time winners' })).toContainText('Luigi Fagioli');
 });
 

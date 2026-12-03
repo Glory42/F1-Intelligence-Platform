@@ -15,9 +15,11 @@ interface Props {
   preQuali: PreQualiForecast | null;
   today: Date;
   weekendForecast: LabelledForecastDay[] | null;
+  seasonYear: number;
 }
 
-const { race, prediction, preQuali, today, weekendForecast } = Astro.props;
+const { race, prediction, preQuali, today, weekendForecast, seasonYear } = Astro.props;
+const raceSeasonYear = race ? Number(race.raceDate.slice(0, 4)) : null;
 const session = race ? nextSession(race, today) : null;
 const schedule = race ? weekendSessions(race, today) : [];
 const countdownInitial = session ? countdownText(parseCountdownDate(session.date), today) : '';
@@ -55,6 +57,9 @@ const facts = race
         </p>
         <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xl font-semibold">
           {race.name}
+          {raceSeasonYear != null && raceSeasonYear > seasonYear && (
+            <span class="border border-[#a855f7]/40 px-1.5 py-0.5 font-mono text-[9px] font-normal uppercase tracking-widest text-[#a855f7]">{raceSeasonYear} season</span>
+          )}
           {race.hasSprint && <span class="border border-[#f59e0b]/40 px-1.5 py-0.5 font-mono text-[9px] font-normal uppercase tracking-widest text-[#f59e0b]">sprint weekend</span>}
         </p>
         <p class="mt-0.5 text-[13px] text-muted-foreground">{race.circuit.name}</p>
@@ -63,7 +68,7 @@ const facts = race
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {session && (
           <div>
-            <p class="text-[12px] text-muted-foreground">{session.label} in</p>
+            <p class="text-[12px] text-muted-foreground">{session.label}</p>
             <p id="home-countdown" data-target={session.date} class="mt-1 font-mono text-3xl font-bold tabular-nums">{countdownInitial}</p>
           </div>
         )}
@@ -129,7 +134,7 @@ const facts = race
       </div>
     </div>
   ) : (
-    <p class="text-[13px] text-muted-foreground">The season is over. Next year's calendar is coming soon.</p>
+    <p class="text-[13px] text-muted-foreground">The next race appears when the calendar is published.</p>
   )}
 </HomeBlock>
 

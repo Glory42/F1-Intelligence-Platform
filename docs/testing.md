@@ -164,7 +164,7 @@ Vitest, config in `vitest.config.ts` (include `tests/unit/**/*.test.{ts,tsx}`, `
   `lib/f1/teamColors` / `lib/f1/teamLogos` / `features/history/f1dbCountries`, `features/compare/compareStats.ts`,
   the compare stat rows (`features/compare/{driver,team}CompareConfig.ts`: Championship Points reads the API's
   `championshipPoints`, never a client-side GP + sprint sum), `features/history/historyView.ts`, `features/races/{raceView,calendar,loadRaceEvents}` (race page and
-  calendar view logic), `components/data/{chartScale,labelLayout}`, the hub/circuits/drivers/teams feature helpers,
+  calendar view logic), `components/data/{chartScale,labelLayout,shareDialog,exportTable}`, the hub/circuits/drivers/teams feature helpers,
   `features/predictions/{buildPredictionPageData,predictionCopy}` (API mocked with `vi.mock`, not MSW).
 - **Page-data loaders are tested through MSW**: `features/drivers/loadDriverPageData`,
   `features/teams/loadTeamPageData`, `features/races/loadRacePageData` (GP and sprint) and
@@ -210,7 +210,7 @@ smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own 
   `/races/[id]` (+ sprint, race story, telemetry), `/circuits` + `/circuits/[key]`, `/drivers` +
   `/drivers/[id]`, `/teams` + `/teams/[id]`, both compare pages, `/history` (all four tabs, old-URL redirects),
   the sidebar, branding, the global search palette, the branded 404/500 pages (the 500 via the
-  dev-only `/error-probe` throw), the share/copy control (native sheet, clipboard fallback, dismissal),
+  dev-only `/error-probe` throw), the global share dialog (destinations, copy, keyboard open, close),
   the CSV/JSON exports, the public status page plus its standings freshness labels, and the countdowns
   (hidden-tab pause, no-JS fallback, live state), the race-story chart interactions, the PWA manifest/offline page, and the light theme
   (persistence + axe): each asserts key content renders against the fixtures.

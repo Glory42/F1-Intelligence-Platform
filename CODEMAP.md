@@ -365,7 +365,7 @@ apps/web/
 │   │   ├── health-quality.astro   # Dev-only data-quality dashboard (404-guarded outside DEV)
 │   │   ├── status.astro           # Public /status: freshness, season coverage, known gaps (noindex; 503 fallback)
 │   │   ├── offline.astro          # Prerendered offline fallback; links the last cached race
-│   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB)
+│   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB); current-grid legend outside the tabs
 │   │   ├── search-docs.json.ts    # Prerendered docs index (title/description/slug) for the search palette
 │   │   ├── docs-index.json.ts     # Prerendered headings index for in-docs search (slug/title/heading/anchor/depth)
 │   │   ├── calendar.ics.ts        # Subscribable iCalendar feed: this + next season's SQ/sprint/qualifying/race sessions (503, never empty, when the season can't be read)
@@ -406,6 +406,7 @@ apps/web/
 │   │   │   ├── NavGroups.astro    # The grouped destination list both Sidebar and MobileNav render
 │   │   │   ├── SiteLogo.astro     # Brand mark SVG
 │   │   │   ├── ThemeToggle.astro  # Sidebar/mobile light-dark switch (icons+label via data-theme CSS)
+│   │   │   ├── ThemeCar.astro     # Hidden car layer the theme view transition lifts above the page snapshots
 │   │   │   ├── navLinks.ts        # buildNavGroups() + buildNavUtilities(isDev) + activeDestination(): nav model
 │   │   │   └── Footer.astro       # Shared footer
 │   │   ├── page/                  # Page chrome
@@ -424,8 +425,9 @@ apps/web/
 │   │   │   ├── StatTiles.astro        # Grid of label/value stat tiles
 │   │   │   ├── HeadToHead.astro       # Two-side head-to-head bar rows (driver teammate tab, team page)
 │   │   │   ├── headToHead.ts          # HeadToHeadRow type, importable by .ts loaders
-│   │   │   ├── ShareButton.astro      # Share/copy control (race, sprint, prediction, driver, team): native sheet or canonical-URL copy
-│   │   │   ├── shareButton.ts         # sharePage() decision (native → clipboard → cancelled/failed) + the delegated click binding
+│   │   │   ├── ShareButton.astro      # Share trigger (race, sprint, prediction, driver, team): opens the global share dialog
+│   │   │   ├── ShareDialog.astro      # Global share modal: URL, WhatsApp, X, email, copy link
+│   │   │   ├── shareDialog.ts         # shareLinks(), openShareDialog(), copy + delegated trigger handlers
 │   │   │   ├── ExportButtons.astro    # CSV/JSON export buttons + the per-table payload (one delegated listener)
 │   │   │   ├── exportTable.ts         # escapeCsv()/toCsv() (RFC 4180) + toJson() (visible labels) + download
 │   │   │   ├── LineChart.astro        # Plain SVG multi-series line chart: ticks, end labels, dashes, <desc>; optional legend/tooltip/playhead
@@ -438,7 +440,9 @@ apps/web/
 │   │   │   └── DriverIdentity.astro / TeamIdentity.astro  # Headshot/logo + linked name cell inside a DataRow
 │   │   └── ui/                    # Shadcn/ui primitives + generic widgets
 │   │       ├── table.tsx
-│   │       └── search-select.tsx  # Generic autocomplete combobox; shared by Driver/TeamCompareTool
+│   │       ├── search-select.tsx  # Generic autocomplete combobox; shared by Driver/TeamCompareTool
+│   │       ├── Dialog.astro       # Reusable native <dialog> shell with a global open/close script
+│   │       └── dialog.ts         # openDialog() + delegated open/close/backdrop handlers
 │   ├── features/
 │   │   ├── predictions/              # Shared prediction UI: GP + sprint pages compose these (accent prop)
 │   │   │   ├── types.ts               # PredictionAccent, GP_ACCENT/SPRINT_ACCENT, PredictionPageKind, view-model interfaces
@@ -533,14 +537,16 @@ apps/web/
 │   │   ├── hub/                       # Home
 │   │   │   ├── raceHighlights.ts      # Podium, pole, fastest lap, retirements from a race's results
 │   │   │   ├── nextSession.ts         # nextSession(), weekendSessions(): done/next/upcoming session state for a race weekend
+│   │   │   ├── seasonWrap.ts          # isSeasonComplete(), nextSeasonOf(): post-finale home card + next calendar lookup
 │   │   │   ├── modelVerdict.ts        # The model's GP call for a race: pick, confidence, winner's rank, season tally
 │   │   │   ├── loadNextRaceForecast.ts # Fri-Sun Open-Meteo days for the next race, labels from sessionLabelsForRace; null beyond 16 days or on any failure
 │   │   │   ├── types.ts               # HomeFact
-│   │   │   └── components/            # Home's three blocks + header strip
+│   │   │   └── components/            # Home's blocks + header strip
 │   │   │       ├── HomeBlock.astro    # Shared block frame: ./kicker heading (region name) + footer links
 │   │   │       ├── HomeFacts.astro    # Compact label/value fact grid inside a block
 │   │   │       ├── SeasonProgress.astro # Header strip: one segment per round, next round highlighted
-│   │   │       ├── NextRaceBlock.astro # Countdown, weekend schedule (local times), weekend forecast, circuit facts, model top 3
+│   │   │       ├── NextRaceBlock.astro # Countdown, weekend schedule (local times), weekend forecast, circuit facts, model top 3; later-season opener gets a season badge
+│   │   │       ├── SeasonCompleteBlock.astro # Post-finale block: champions, 23/23 rounds, final round, next-season calendar
 │   │   │       ├── LastRaceBlock.astro # Podium, race facts, model check, Recap lines
 │   │   │       └── ChampionshipBlock.astro # Top 5 drivers + teams: points, gap, title odds
 │   │   ├── history/                   # F1DB all-time history: /history + driver/team career tabs
@@ -575,9 +581,9 @@ apps/web/
 │   │   ├── compare/
 │   │   │   ├── components/
 │   │   │   │   ├── DriverCompareTool.tsx  # Driver head-to-head comparison: entity-specific config over shared compare pieces
-│   │   │   │   ├── CircuitCompareTool.tsx # Circuit pair from ?a=/?b= (client fetch of both details): stats, winners, swap, copy link
+│   │   │   │   ├── CircuitCompareTool.tsx # Circuit pair from ?a=/?b= (client fetch of both details): top picker, stats, winners, swap/share
 │   │   │   │   ├── TeamCompareTool.tsx    # Team head-to-head comparison: entity-specific config over shared compare pieces
-│   │   │   │   ├── CompareLayout.tsx      # Two-column shell: stats left, sticky controls + A/B cards panel right; stacks on mobile
+│   │   │   │   ├── CompareLayout.tsx      # Top selection bar (pickers, year/mode, swap/share) + A/B cards and stats below
 │   │   │   │   ├── ComparisonRow.tsx      # Generic stat comparison bar; shared by Driver/TeamCompareTool
 │   │   │   │   ├── CompareEntityCard.tsx  # Generic profile card (slot badge + avatar/logo + name + subtitle); shared by both tools
 │   │   │   │   ├── CompareSlotBadge.tsx   # A/B side badge in the entity's colour
@@ -614,6 +620,8 @@ apps/web/
 │   │   ├── pageTabs.ts            # resolveTab() + tabHref() + seasonTabHref(): ?tab= link tabs that keep other params
 │   │   ├── careerYear.ts          # resolveCareerYear(): requested year → current year → latest active season
 │   │   ├── sidebarState.ts        # Sidebar collapse cookie: sidebarCookie() + SIDEBAR_COLLAPSED_PAIR (read by BaseLayout's head script)
+│   │   ├── theme.ts               # Theme cookie + currentTheme()/initTheme(): pre-paint theme is applied by BaseLayout, controls only sync it
+│   │   ├── themeTransition.ts     # Slipstream theme switch: car + root clip on one WAAPI timeline; instant fallback for reduced motion/no VT
 │   │   ├── pageHold.ts            # pageHoldSeconds(): how long a page/API answer is kept (mirrors the API's write windows, capped at 00:00 UTC)
 │   │   ├── renderHealth.ts        # AsyncLocalStorage per render: marks API outages so the page isn't cached; missingPageStatus() → 200/404/503
 │   │   ├── apiFailure.ts          # reportApiFailure() hook: api.ts reports, the server's renderHealth listens (api.ts also runs in islands)
@@ -667,8 +675,8 @@ apps/web/
 │   │   │   └── useCompareController.test.ts  # jsdom: URL hydration, career mode, location-adapter seam
 │   │   ├── components/
 │   │   │   ├── layout/navLinks.test.ts       # pure: sidebar groups, utilities, active-destination matching
-│   │   │   └── data/                         # chartScale, labelLayout, chartText
-│   │   ├── lib/                              # pure, `node` env: pageTabs / activeSeason / sidebarState / legacyRedirects / canonicalHost / pageCache / apiCache / pageQuery / securityHeaders / sitemap / icalendar / localTime (jsdom) / shareImage / utils
+│   │   │   └── data/                         # chartScale, labelLayout, chartText, shareDialog, exportTable
+│   │   ├── lib/                              # pure, `node` env: pageTabs / activeSeason / sidebarState / legacyRedirects / canonicalHost / pageCache / apiCache / pageQuery / securityHeaders / sitemap / icalendar / localTime (jsdom) / themeTransition (jsdom) / shareImage / utils
 │   │   │   └── f1/                           # predictionMath (all exports), predictionTerms, championshipMath, teamColors, teamLogos, tyres
 │   │   ├── features/races/ · features/telemetry/  # calendar, raceCalendarFeed, raceView + raceEventTabs, gridPenalties, weatherSpells, raceEventDisplay, tyreDegradation, pitBattles · telemetryCompare, trackMap
 │   │   ├── features/predictions/
@@ -677,7 +685,7 @@ apps/web/
 │   │   ├── features/history/
 │   │   │   └── historyView.test.ts / f1dbCountries.test.ts  # pure, `node` env: bars, holders, rates, chases, month-day, lineage, flags
 │   │   ├── features/hub/
-│   │   │   └── raceHighlights.test.ts / modelVerdict.test.ts / nextSession.test.ts  # pure, `node` env
+│   │   │   └── raceHighlights.test.ts / modelVerdict.test.ts / nextSession.test.ts / seasonWrap.test.ts  # pure, `node` env
 │   │   ├── features/drivers/
 │   │   │   └── teammateTally.test.ts         # pure, `node` env
 │   │   ├── features/circuits/
@@ -900,7 +908,7 @@ data-engine/
 │       ├── driver_registry.py     # register_session_drivers(): adds a session's missing drivers/teams; season_drivers(): one resolver by car number or code
 │       ├── session_records.py     # the adapter interface: Stint, PitStop, RaceControlMessage, Overtake, RadioClip, Car/PositionSample + one row mapper per table;
 │       │                          # SessionNotReady (source hasn't published the session yet: the worker retries only that)
-│       ├── f1db.py                # normalize_person_name() (join key with apps/api common/identity.ts f1dbPersonKey), career_milestones(), driver_row(),
+│       ├── f1db.py                # normalize_person_name() (join key with apps/api common/identity.ts f1dbPersonKey), career_milestones(), career_championships(), driver_row(),
 │       │                          # constructor_row(), constructor_seasons(): F1DB release → history_* rows
 │       ├── f1db_results.py        # match_f1db_driver(), race_row(), qualifying_row(): F1DB record → our rows
 │       ├── f1db_backfill.py       # plan_season(): pure diff of one season vs F1DB (codes, new drivers, merges, rows)
@@ -1016,7 +1024,7 @@ data-engine/
 │   ├── test_sync_season.py         # run() hands the round's drivers to the registry, refreshing known ones
 │   ├── test_driver_registry.py     # OpenF1 session entries (code fallbacks, team keys) + registering missing drivers/teams
 │   ├── test_season_drivers.py      # season_drivers: by car number, falling back to code
-│   ├── test_f1db.py                # normalize_person_name, career_milestones, driver_row
+│   ├── test_f1db.py                # normalize_person_name, career_milestones, career_championships, driver_row
 │   ├── test_import_f1db.py         # run() imports drivers/constructors/lineage, skips already-imported releases
 │   ├── test_f1db_results.py        # F1DB driver matching (accents, surname, aliases) + race/qualifying row building
 │   ├── test_f1db_backfill.py       # plan_season: stand-ins sharing a number, NAN codes, merges, wrong-driver deletes

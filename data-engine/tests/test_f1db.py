@@ -4,7 +4,8 @@ from pathlib import Path
 import pytest
 
 from src.utils.f1db import (
-    Milestones, career_milestones, constructor_row, constructor_seasons, driver_row, normalize_person_name,
+    ChampionshipMilestones, Milestones, career_championships, career_milestones, constructor_row, constructor_seasons,
+    driver_row, normalize_person_name,
 )
 from tests.support.f1db_fixtures import load_f1db_fixture
 
@@ -34,8 +35,9 @@ class TestDriverRow:
     def test_maps_bio_and_career_totals_with_milestones(self):
         verstappen = next(d for d in load_f1db_fixture("drivers") if d["id"] == "max-verstappen")
         milestones = Milestones(first_race=("2015-03-15", "Australian GP"), first_win=("2016-05-15", "Spanish GP"))
+        championships = ChampionshipMilestones(first=("2019-12-01", "2019 season"), last=("2024-12-08", "2024 season"))
 
-        row = driver_row(verstappen, milestones)
+        row = driver_row(verstappen, milestones, championships)
 
         assert row["f1db_id"] == "max-verstappen"
         assert row["match_key"] == "max verstappen"
@@ -44,6 +46,29 @@ class TestDriverRow:
         assert (row["championships"], row["race_starts"], row["race_wins"], row["podiums"], row["pole_positions"]) == (4, 249, 72, 135, 49)
         assert (row["first_race_date"], row["first_race_name"]) == ("2015-03-15", "Australian GP")
         assert (row["first_win_date"], row["first_pole_date"]) == ("2016-05-15", None)
+        assert (row["first_championship_date"], row["first_championship_name"]) == ("2019-12-01", "2019 season")
+        assert (row["last_championship_date"], row["last_championship_name"]) == ("2024-12-08", "2024 season")
+
+
+class TestCareerChampionships:
+    def test_uses_the_seasons_final_race_for_each_title(self):
+        standings = [
+            { "year": 2024, "driverId": "max-verstappen", "championshipWon": True },
+            { "year": 2019, "driverId": "max-verstappen", "championshipWon": True },
+            { "year": 2019, "driverId": "lewis-hamilton", "championshipWon": False },
+        ]
+        races = [
+            { "year": 2024, "round": 24, "date": "2024-12-08", "officialName": "Abu Dhabi 2024" },
+            { "year": 2019, "round": 21, "date": "2019-12-01", "officialName": "Abu Dhabi 2019" },
+        ]
+
+        titles = career_championships(standings, races)
+
+        assert titles == {
+            "max-verstappen": ChampionshipMilestones(
+                first=("2019-12-01", "2019 season"), last=("2024-12-08", "2024 season"),
+            ),
+        }
 
 
 class TestConstructorSeasons:

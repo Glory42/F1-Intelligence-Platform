@@ -23,8 +23,12 @@ describe('history (integration)', () => {
   beforeAll(async () => {
     await truncateAll(db);
     await createHistoryDriver(db, { f1dbId: 'lewis-hamilton', name: 'Lewis Hamilton', nationality: 'united-kingdom', raceWins: 106,
-      championships: 7, polePositions: 104, raceStarts: 380, dateOfBirth: '1985-01-07', firstWinDate: '2007-06-10', firstWinName: 'Canadian GP' });
-    await createHistoryDriver(db, { f1dbId: 'michael-schumacher', name: 'Michael Schumacher', raceWins: 91, championships: 7, raceStarts: 306 });
+      championships: 7, polePositions: 104, raceStarts: 380, dateOfBirth: '1985-01-07', firstWinDate: '2007-06-10', firstWinName: 'Canadian GP',
+      firstChampionshipDate: '2008-11-02', firstChampionshipName: '2008 season',
+      lastChampionshipDate: '2020-12-13', lastChampionshipName: '2020 season' });
+    await createHistoryDriver(db, { f1dbId: 'michael-schumacher', name: 'Michael Schumacher', raceWins: 91, championships: 7, raceStarts: 306,
+      dateOfBirth: '1969-01-03', firstChampionshipDate: '1994-11-13', firstChampionshipName: '1994 season',
+      lastChampionshipDate: '2004-10-24', lastChampionshipName: '2004 season' });
     await createHistoryDriver(db, { f1dbId: 'max-verstappen', name: 'Max Verstappen', raceWins: 72, championships: 4, polePositions: 49,
       raceStarts: 230, dateOfBirth: '1997-09-30', firstRaceDate: '2015-03-15', firstRaceName: 'Australian GP',
       firstWinDate: '2016-05-15', firstWinName: 'Spanish GP' });
@@ -112,6 +116,8 @@ describe('history (integration)', () => {
     expect(data.youngestWinner[0]).toMatchObject({ f1dbId: 'max-verstappen', days: 6802, raceName: 'Spanish GP' });
     expect(data.longestWaitForWin[0]).toMatchObject({ f1dbId: 'sergio-perez', raceName: 'Sakhir GP' });
     expect(data.youngestPole).toEqual([]);
+    expect(data.youngestChampion[0]).toMatchObject({ f1dbId: 'lewis-hamilton', raceName: '2008 season' });
+    expect(data.oldestChampion[0]).toMatchObject({ f1dbId: 'lewis-hamilton', raceName: '2020 season' });
   });
 
   it('groups constructor lineages into one family per team, linked to the current team', async () => {

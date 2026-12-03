@@ -134,9 +134,10 @@ second unrelated feature needs it.
   params (e.g. `year`) are preserved, and the frontmatter fetches only what the open tab needs. A tab can
   point at its own route instead (`href`: Compare's Drivers/Teams). `TabIntro.astro` opens a tab with a one-line
   lead-in and optional term definitions (racecraft, title odds, pit crews, teammate battle, …).
-- **Exports**: `ExportButtons` sits on race/sprint results, driver and team standings and the
-  prediction table. The payload is the rendered rows; the client builds CSV (RFC 4180 quoting) or
-  label-keyed JSON from it and downloads a stable, season/round-named file. No extra API call.
+- **Exports**: `ExportButtons` closes race/sprint results, driver and team standings and the
+  prediction table as a small `Download` footer under the table (never a gap between sections). The
+  payload is the rendered rows; the client builds CSV (RFC 4180 quoting) or label-keyed JSON from it and
+  downloads a stable, season/round-named file. No extra API call.
 - **Race tabs** are the same idea with a faster layer on top: `RaceTabs` renders real links (`?tab=`, other params
   preserved) and the server picks the panel from the URL, so deep links and no-JS both work. With JS, a click
   swaps panels locally and pushes the URL instead of refetching; arrow keys move between tabs, and
@@ -148,14 +149,15 @@ second unrelated feature needs it.
 - **PWA**: `BaseLayout` links the manifest, icons and theme colour; production registers `public/sw.js`
   versioned by `BUILD_ID`. The worker caches `/offline`, race-page navigations and built assets, never
   `/api/`. The offline page offers the last cached race.
-- **Share**: `ShareButton` sits on race, sprint, prediction, driver and team pages. It uses `navigator.share`
-  where the browser has one, otherwise copies the canonical URL (`components/data/shareButton.ts`); the label
-  flips to "Copied" for 2 s, a live region announces it, and the label has a fixed width so the header doesn't
-  shift. It is a plain button, so Enter/Space work.
-- **Compare layout**: `CompareLayout.tsx`: head-to-head stats on the left, a sticky panel on the right with
-  the two pickers, season/career controls and both entity cards (A/B badges match the stat columns, so
-  team-mates with the same colour stay tellable apart). Stacks panel-first below `lg`. Circuits use a
-  bespoke `CircuitCompareTool` in the same two-column shell, with no season/career toggle.
+- **Share**: `ShareButton` sits on race, sprint, prediction, driver and team pages and opens the global
+  share dialog (`components/data/ShareButton.astro` + `ShareDialog.astro`): WhatsApp, X, email and a
+  copy-link action, with the canonical URL shown once. `components/ui/Dialog.astro` is the reusable
+  native `<dialog>` shell for future modals; `shareDialog.ts` builds the intents and owns the delegated
+  open/copy handlers. Escape, the close button and a backdrop click all close it.
+- **Compare layout**: `CompareLayout.tsx` separates choosing from comparing: one top bar with both pickers,
+  season/career and swap/share, then the A/B entity cards and the head-to-head stats below. `Swap` swaps
+  the URL pair; `Share` opens the same global share dialog. Circuits use a bespoke
+  `CircuitCompareTool` with the same top-bar shape and no season/career toggle.
 - **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. Without it, pages use
   `activeSeasonYear()` (`lib/activeSeason.ts`): the current year once it has a completed race, otherwise the
   latest completed season. January therefore keeps showing the previous finale instead of an empty calendar.
@@ -170,7 +172,7 @@ second unrelated feature needs it.
 
 | Route | Data source (per `?tab=` where the page has tabs) |
 |---|---|
-| `/` | `home`: one composed read (season, races, next/last race, prediction, pre-quali, standings, title odds, history, last-race recap/detail): season progress strip, next race, last race, championship top 5. The next-race block adds a Fri–Sun Open-Meteo forecast (`features/hub/loadNextRaceForecast.ts`), only within the feed's 16-day horizon and labelled by `sessionLabelsForRace`; a failed feed renders nothing |
+| `/` | `home`: one composed read (season, races, next/last race, prediction, pre-quali, standings, title odds, history, last-race recap/detail): season progress strip, next race, last race, championship top 5. After the final round the next-race block is replaced by `SeasonCompleteBlock`: champions, final round and the next-season calendar if it exists. When a later season's opener becomes the next race, the next-race block shows it with a `YYYY season` badge while the home is still the completed season; the home switches fully once that race completes. The next-race block adds a Fri–Sun Open-Meteo forecast (`features/hub/loadNextRaceForecast.ts`), only within the feed's 16-day horizon and labelled by `sessionLabelsForRace`; a failed feed renders nothing |
 | `/prediction` | Upcoming tab: `predictions/upcoming` + `sprint/upcoming` + `predictions/standings` · Scorecard tab: `predictions/history?year=` + `predictions/accuracy` |
 | `/prediction/[id]` | `predictions/race/:id` |
 | `/prediction/sprint/[id]` | `sprint/race/:id` |
@@ -251,7 +253,10 @@ and mirrored on `astro:before-swap`, so the edge cache still holds one cookie-fr
 `border-white` utilities the dark-first components use; accent text passed as inline `rgb()`/hex is
 darkened for white, and chart chrome follows `--chart-grid`/`--chart-axis` (line labels use the
 foreground; stint bars get a hairline outline so light compounds stay visible). `theme.spec.ts` checks
-persistence and axe on key pages in light mode. `lib/f1/teamColors.ts` and `lib/f1/teamLogos.ts` map a
+persistence and axe on key pages in light mode. Switching themes runs a 640 ms Slipstream view
+transition: the car layer in `ThemeCar.astro` leads a clipped wipe while
+`lib/themeTransition.ts` drives the car and clip on the same WAAPI timeline. It falls back to the
+instant switch for `prefers-reduced-motion` and browsers without View Transitions. `lib/f1/teamColors.ts` and `lib/f1/teamLogos.ts` map a
 `team_key` to an official hex colour / static logo path under `public/teams/`.
 
 Text meets WCAG AA (4.5:1) on the page background in both themes, and the axe smoke test enforces it:

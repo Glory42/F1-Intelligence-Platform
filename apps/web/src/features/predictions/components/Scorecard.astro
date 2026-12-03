@@ -39,6 +39,11 @@ const hrefFor = (h: PredictionHistoryItem) => (h.isSprint ? `/prediction/sprint/
     { label: 'Brier (GP)', value: seasonScores ? seasonScores.model.brier.toFixed(3) : '-' },
   ]} />
 
+  <p class="-mt-4 text-[10px] leading-relaxed text-muted-foreground">
+    P1, Top 3 and Top 5 cover every decided GP and sprint. Brier is GP only and is summed across the whole field,
+    not a binary accuracy: lower is better, and equal chances score about 0.95.
+  </p>
+
   {decided.length > 0 && (
     <div class="grid grid-cols-1 gap-px bg-white/[0.06] sm:grid-cols-3">
       <div class="bg-black p-4">

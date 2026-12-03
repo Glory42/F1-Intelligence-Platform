@@ -1,0 +1,75 @@
+---
+import { Copy, Mail, MessageCircle, X } from 'lucide-react';
+import Dialog from '@/components/ui/Dialog.astro';
+---
+
+<Dialog id="share-dialog" label="Share this page">
+  <div class="p-5 sm:p-6">
+    <div class="flex items-start justify-between gap-4">
+      <div class="min-w-0">
+        <p class="font-mono text-[9px] uppercase tracking-[0.25em] text-[#a855f7]">./share</p>
+        <h2 class="mt-1 text-lg font-semibold">Share this page</h2>
+        <p data-share-dialog-title class="mt-1 max-w-[34ch] truncate font-mono text-[10px] text-muted-foreground"></p>
+      </div>
+      <button
+        type="button"
+        data-dialog-close
+        aria-label="Close share dialog"
+        class="press flex h-8 w-8 shrink-0 items-center justify-center border border-white/[0.08] text-muted-foreground transition-colors hover:border-white/[0.16] hover:text-foreground"
+      >
+        <X size={14} aria-hidden="true" />
+      </button>
+    </div>
+
+    <div class="mt-5 border border-white/[0.08] bg-white/[0.02] px-3 py-2.5">
+      <input
+        readonly
+        data-share-dialog-url
+        aria-label="Page URL"
+        class="w-full bg-transparent font-mono text-[11px] text-foreground outline-none"
+      />
+    </div>
+
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <a
+        data-share-link="whatsapp"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center gap-2 border border-white/[0.08] bg-white/[0.02] px-3 py-3 font-mono text-[9px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-[#a855f7]/40 hover:text-foreground"
+      >
+        <MessageCircle size={13} aria-hidden="true" /> WhatsApp
+      </a>
+      <a
+        data-share-link="x"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center gap-2 border border-white/[0.08] bg-white/[0.02] px-3 py-3 font-mono text-[9px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-[#a855f7]/40 hover:text-foreground"
+      >
+        <span class="flex h-3.5 w-3.5 items-center justify-center text-[11px] font-bold leading-none" aria-hidden="true">X</span>
+        Post on X
+      </a>
+      <a
+        data-share-link="email"
+        class="flex items-center gap-2 border border-white/[0.08] bg-white/[0.02] px-3 py-3 font-mono text-[9px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-[#a855f7]/40 hover:text-foreground"
+      >
+        <Mail size={13} aria-hidden="true" /> Email
+      </a>
+      <button
+        type="button"
+        data-share-copy
+        class="press flex items-center gap-2 border border-white/[0.08] bg-white/[0.02] px-3 py-3 font-mono text-[9px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-[#a855f7]/40 hover:text-foreground"
+      >
+        <Copy size={13} aria-hidden="true" /> Copy link
+      </button>
+    </div>
+
+    <p data-share-feedback role="status" aria-live="polite" class="mt-3 min-h-4 font-mono text-[9px] text-emerald-300"></p>
+    <p class="mt-1 font-mono text-[8px] uppercase tracking-widest text-muted-foreground">Opens in a new tab · no tracking</p>
+  </div>
+</Dialog>
+
+<script>
+  import { initShareDialog } from './shareDialog';
+
+  initShareDialog();
+</script>

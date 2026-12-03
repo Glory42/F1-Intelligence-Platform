@@ -18,6 +18,7 @@ const payload = JSON.stringify({ filename, columns, rows }).replace(/</g, '\\u00
     <button
       type="button"
       data-export-format={format}
+      title={`Download as ${format.toUpperCase()}`}
       class="border border-white/[0.08] px-2 py-1 font-mono text-[8px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-white/[0.16] hover:text-foreground"
     >
       {format}

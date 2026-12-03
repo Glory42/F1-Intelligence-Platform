@@ -1,3 +1,5 @@
+import { runThemeTransition } from './themeTransition';
+
 export const THEME_COOKIE = 'theme';
 
 export function currentTheme(): 'light' | 'dark' {
@@ -30,8 +32,11 @@ export function initTheme(): void {
     window.themeToggleBound = true;
     document.addEventListener('click', (event) => {
       const target = event.target;
-      if (!(target instanceof Element) || !target.closest('[data-theme-toggle]')) return;
-      setTheme(currentTheme() === 'light' ? 'dark' : 'light');
+      if (!(target instanceof Element)) return;
+      const button = target.closest<HTMLElement>('[data-theme-toggle]');
+      if (!button) return;
+      const next = currentTheme() === 'light' ? 'dark' : 'light';
+      runThemeTransition(button, () => setTheme(next));
     });
     document.addEventListener('astro:page-load', syncControls);
   }

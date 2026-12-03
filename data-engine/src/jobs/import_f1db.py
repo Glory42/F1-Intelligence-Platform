@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from src.db.client import get_conn
-from src.utils.f1db import career_milestones, constructor_row, constructor_seasons, driver_row
+from src.utils.f1db import career_championships, career_milestones, constructor_row, constructor_seasons, driver_row
 from src.utils.storage_guard import read_storage_tier
 from src.utils.upsert import upsert
 
@@ -18,8 +18,10 @@ def run(release_dir: str, version: str) -> None:
     root = Path(release_dir)
     print(f"[import_f1db] version={version} dir={root}")
 
-    milestones = career_milestones(_load(root, "races-race-results"), _load(root, "races"))
-    drivers = [driver_row(d, milestones.get(d["id"])) for d in _load(root, "drivers")]
+    races = _load(root, "races")
+    milestones = career_milestones(_load(root, "races-race-results"), races)
+    championships = career_championships(_load(root, "seasons-driver-standings"), races)
+    drivers = [driver_row(d, milestones.get(d["id"]), championships.get(d["id"])) for d in _load(root, "drivers")]
     constructors = [constructor_row(c) for c in _load(root, "constructors")]
     seasons = constructor_seasons(
         _load(root, "seasons-entrants-chassis"),
