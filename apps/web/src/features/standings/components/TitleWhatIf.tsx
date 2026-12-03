@@ -67,12 +67,12 @@ export function TitleWhatIf({ year, weekends, contenders, drivers }: Props) {
 
       <div className="grid gap-4 lg:grid-cols-[1fr_220px] items-start">
         <div className="overflow-auto max-h-[420px] border border-white/[0.06]">
-          <table className="w-full text-sm">
+          <table aria-label="Title permutations" className="w-full text-sm">
             <thead className="sticky top-0 bg-background">
               <tr className="text-left font-mono text-[9px] tracking-widest uppercase text-muted-foreground">
-                <th className="px-3 py-2 font-normal">Round</th>
+                <th scope="col" className="px-3 py-2 font-normal">Round</th>
                 {drivers.map((d) => (
-                  <th key={d.id} className="px-2 py-2 font-normal" style={{ color: d.color }}>{d.code}</th>
+                  <th key={d.id} scope="col" className="px-2 py-2 font-normal" style={{ color: d.color }}>{d.code}</th>
                 ))}
               </tr>
             </thead>

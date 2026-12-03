@@ -8,6 +8,13 @@ test('renders race results, qualifying, and prediction against fixture data', as
   await expect(page.getByText('Monza', { exact: false }).first()).toBeVisible();
   await expect(page.getByText('Max Verstappen').first()).toBeVisible();
 
+  const results = page.getByRole('table', { name: 'Race results' });
+  await expect(results.getByRole('columnheader', { name: 'Pos' })).toBeVisible();
+  await expect(results.getByRole('rowheader').first()).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Qualifying' }).click();
+  await expect(page.getByRole('table', { name: 'Qualifying results' }).getByRole('columnheader', { name: 'Grid' })).toBeVisible();
+
   await expect(page.getByText(/failed to load/i)).toHaveCount(0);
 });
 

@@ -709,3 +709,9 @@ main h1[tabindex='-1']:focus {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 3px;
 }
+
+/* One visible keyboard ring everywhere; Tailwind's per-component outline-none is removed. */
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}

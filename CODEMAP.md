@@ -402,7 +402,7 @@ apps/web/
 │   ├── components/                # Generic, cross-feature only: domain UI lives in features/
 │   │   ├── layout/
 │   │   │   ├── Sidebar.astro      # Desktop collapsible sidebar: search, Season/Explore groups, docs, collapse toggle
-│   │   │   ├── MobileNav.astro    # Mobile top bar + drawer with the same grouped list + focus-trap script
+│   │   │   ├── MobileNav.astro    # Mobile top bar + modal drawer: grouped list, inert background, focus trap + restore
 │   │   │   ├── NavGroups.astro    # The grouped destination list both Sidebar and MobileNav render
 │   │   │   ├── SiteLogo.astro     # Brand mark SVG
 │   │   │   ├── ThemeToggle.astro  # Sidebar/mobile light-dark switch (icons+label via data-theme CSS)
@@ -420,7 +420,7 @@ apps/web/
 │   │   │   ├── errorScene.ts          # Error hero: pointer steering + click-to-rev car
 │   │   │   ├── PopularPages.astro     # "Pit lane" quick links shared by 404 and 500
 │   │   │   ├── YearSelect.astro       # Year selector; hrefFor (seasonTabHref) or extraParams keeps tab/filter on year change
-│   │   │   └── YearSelectLinks.astro  # Year selector using anchor links; used by driver/team profile pages
+│   │   │   └── YearSelectLinks.astro  # Year selector using anchor links; keyboard menu (Escape/arrows/Home/End) from lib/yearSelectMenu.ts
 │   │   ├── data/                  # Data display
 │   │   │   ├── DataList.astro / DataRow.astro  # Standings-style row list with table roles (rows/cells) for a11y + tests
 │   │   │   ├── LocalTime.astro        # <time data-local-time>: UTC text (labelled) from the server, the visitor's zone after BaseLayout's script
@@ -442,7 +442,7 @@ apps/web/
 │   │   │   ├── DriverAvatar.astro     # Square driver photo: 64/160 srcset from the R2 mirror, width/height, decoding, number-tile fallback (onerror removes the img)
 │   │   │   └── DriverIdentity.astro / TeamIdentity.astro  # Headshot/logo + linked name cell inside a DataRow
 │   │   └── ui/                    # Shadcn/ui primitives + generic widgets
-│   │       ├── table.tsx
+│   │       ├── table.tsx          # Shadcn table primitives: TableHead scope=col, TableRowHead scope=row
 │   │       ├── search-select.tsx  # ARIA combobox autocomplete (text or entity-card trigger): arrows/Home/End/Enter/Escape, active option; shared by all compare tools
 │   │       ├── Dialog.astro       # Reusable native <dialog> shell with a global open/close script
 │   │       └── dialog.ts         # openDialog() + delegated open/close/backdrop handlers

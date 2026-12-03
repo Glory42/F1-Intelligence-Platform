@@ -14,7 +14,7 @@ const { items, currentYear } = Astro.props;
     aria-haspopup="true"
     aria-expanded="false"
     aria-label={`Season ${currentYear}: choose another`}
-    class="flex items-center gap-2 font-mono text-[9px] tracking-[0.12em] uppercase px-3 py-1.5 border border-[rgba(168,85,247,0.5)] text-[#a855f7] bg-[rgba(168,85,247,0.08)] hover:bg-[rgba(168,85,247,0.14)] transition-colors duration-150 focus:outline-none"
+    class="flex items-center gap-2 font-mono text-[9px] tracking-[0.12em] uppercase px-3 py-1.5 border border-[rgba(168,85,247,0.5)] text-[#a855f7] bg-[rgba(168,85,247,0.08)] hover:bg-[rgba(168,85,247,0.14)] transition-colors duration-150"
   >
     {currentYear}
     <span data-year-select-arrow class="text-[8px] transition-transform duration-150">▾</span>

@@ -1,4 +1,4 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableRowHead } from '@/components/ui/table';
 import type { RaceResult, LapSummary } from '@/types';
 import { getTeamColor } from '@/lib/f1/teamColors';
 import { formatMs } from '@/lib/utils';
@@ -15,7 +15,7 @@ export function RaceResultsTable({ results, year, laps, flColor = '#a855f7' }: P
 
   return (
     <div className="overflow-x-auto">
-      <Table>
+      <Table aria-label="Race results">
         <TableHeader>
           <TableRow>
             <TableHead className="w-10">Pos</TableHead>
@@ -29,11 +29,11 @@ export function RaceResultsTable({ results, year, laps, flColor = '#a855f7' }: P
         <TableBody>
           {results.map((r) => (
             <TableRow key={r.id} style={{ borderLeft: `2px solid ${getTeamColor(r.driver.team.teamKey)}`, background: r.fastestLap ? `color-mix(in srgb, ${flColor} 4%, transparent)` : undefined }}>
-              <TableCell>
+              <TableRowHead>
                 <span className={`font-mono text-sm font-bold ${r.finishPosition === 1 ? '' : r.finishPosition == null ? 'text-muted-foreground' : ''}`} style={r.finishPosition === 1 ? { color: flColor } : undefined}>
                   {r.finishPosition ?? 'DNF'}
                 </span>
-              </TableCell>
+              </TableRowHead>
               <TableCell>
                 <a href={`/drivers/${r.driver.id}?year=${year}`} className="font-mono text-[10px] font-bold tracking-widest hover:text-foreground transition-colors">
                   {r.driver.code}

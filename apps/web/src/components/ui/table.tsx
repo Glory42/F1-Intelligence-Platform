@@ -43,6 +43,7 @@ const TableHead = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <th
     ref={ref}
+    scope="col"
     className={cn('h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0', className)}
     {...props}
   />
@@ -61,4 +62,17 @@ const TableCell = React.forwardRef<
 ));
 TableCell.displayName = 'TableCell';
 
-export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell };
+const TableRowHead = React.forwardRef<
+  HTMLTableCellElement,
+  React.ThHTMLAttributes<HTMLTableCellElement>
+>(({ className, ...props }, ref) => (
+  <th
+    ref={ref}
+    scope="row"
+    className={cn('p-4 text-left align-middle font-medium [&:has([role=checkbox])]:pr-0', className)}
+    {...props}
+  />
+));
+TableRowHead.displayName = 'TableRowHead';
+
+export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableRowHead };
