@@ -18,13 +18,14 @@ function toTeamStats(s: typeof teamSeasonStats.$inferSelect): TeamSeasonStats {
     dnfCount: s.dnfCount, reliabilityScore: s.reliabilityScore ?? null,
     sprintTotalPoints: s.sprintTotalPoints,
     championshipPoints: championshipPoints(s.totalPoints, s.sprintTotalPoints),
+    updatedAt: s.updatedAt.toISOString(),
   };
 }
 
 const emptyTeamStats: TeamSeasonStats = {
   racesCompleted: 0, wins: 0, podiums: 0, totalPoints: '0',
   championshipPosition: null, avgFinishPosition: null, carPerformanceScore: null,
-  dnfCount: 0, reliabilityScore: null, sprintTotalPoints: '0', championshipPoints: '0',
+  dnfCount: 0, reliabilityScore: null, sprintTotalPoints: '0', championshipPoints: '0', updatedAt: null,
 };
 
 // Standings pass raw `teams` rows; career passes `{ teams, seasons }` entries: so the

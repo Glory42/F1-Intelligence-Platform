@@ -21,6 +21,8 @@ export type TeamSeasonStats = {
   // GP and sprint points are stored separately; championshipPoints is their sum.
   sprintTotalPoints: string;
   championshipPoints: string;
+  // When compute_season_stats last wrote the row; null for a team with no stats row yet.
+  updatedAt: string | null;
 };
 
 export type TeamDetailResponse = {

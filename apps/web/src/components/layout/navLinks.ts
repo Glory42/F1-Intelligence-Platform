@@ -1,4 +1,4 @@
-import { Home, Flag, Users, Building2, Cpu, ShieldCheck, Trophy, MapPin, ArrowLeftRight, BookOpen, type LucideIcon } from 'lucide-react';
+import { Home, Flag, Users, Building2, Cpu, ShieldCheck, Trophy, MapPin, ArrowLeftRight, BookOpen, Activity, type LucideIcon } from 'lucide-react';
 
 export interface NavDestination {
   href: string;
@@ -42,7 +42,10 @@ export interface NavUtility {
 }
 
 export function buildNavUtilities(isDev: boolean): NavUtility[] {
-  const utilities: NavUtility[] = [{ href: '/docs', label: 'docs', icon: BookOpen }];
+  const utilities: NavUtility[] = [
+    { href: '/docs', label: 'docs', icon: BookOpen },
+    { href: '/status', label: 'status', icon: Activity },
+  ];
   // The data-quality dashboard reads dev-only reporting tables: never ship its link.
   if (isDev) utilities.push({ href: '/health-quality', label: 'data quality', icon: ShieldCheck });
   return utilities;

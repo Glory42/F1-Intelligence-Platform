@@ -15,3 +15,4 @@ export type * from './quality';
 export type * from './home';
 export type * from './race-page';
 export type * from './search';
+export type * from './status';

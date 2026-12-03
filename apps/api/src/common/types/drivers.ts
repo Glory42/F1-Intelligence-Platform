@@ -38,6 +38,8 @@ export type DriverSeasonStats = {
   // GP and sprint points are stored separately; championshipPoints is their sum.
   sprintTotalPoints: string;
   championshipPoints: string;
+  // When compute_season_stats last wrote the row; null for a driver with no stats row yet.
+  updatedAt: string | null;
 };
 
 export type DriverDetailResponse = {

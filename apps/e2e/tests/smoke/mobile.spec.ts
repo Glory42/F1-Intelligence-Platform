@@ -8,7 +8,7 @@ const PAGES = [
   '/drivers?year=2025', '/drivers?year=2025&tab=title-fight', '/drivers/10?year=2026&tab=teammate',
   '/teams?year=2026', '/teams/1?year=2026&tab=pit-crew', '/prediction', '/prediction/1',
   '/prediction?tab=scorecard&year=2025', '/history?tab=milestones', '/circuits/monza',
-  '/compare/drivers?year=2025&a=10&b=11',
+  '/compare/drivers?year=2025&a=10&b=11', '/status',
 ];
 
 const pageOverflow = (page: Page) =>

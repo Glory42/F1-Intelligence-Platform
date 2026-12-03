@@ -9,7 +9,7 @@ import type {
   StrategyResponse, StrategyInsightsResponse, LongRunRow, PitCrewRanking, TeamStanding, TitleOddsResponse,
   RacecraftRow, TeammateBattle, RaceStoryResponse, TelemetryResponse, LapTelemetrySamples,
   HistoryRecords, HistoryMilestones, ConstructorLineage, DriverHistory, TeamHistory, RaceRecap, OnThisDay, TeamPitStop, CircuitTelemetry,
-  GlobalSearchResponse, HomeResponse, RacePageEvents, RacePagePrediction, RacePageResponse,
+  GlobalSearchResponse, HomeResponse, StatusResponse, RacePageEvents, RacePagePrediction, RacePageResponse,
 } from '../../web/src/types';
 
 export const circuit: Circuit = {
@@ -204,7 +204,7 @@ const driverSeasonStats: DriverSeasonStats = {
   totalPoints: '350', championshipPosition: 1, avgFinishPosition: '2.1',
   winRate: '0.500', avgPositionGain: '1.2', dnfCount: 1, dnfRate: '0.06',
   avgSector1Ms: null, avgSector2Ms: null, avgSector3Ms: null, topSpeedAvg: null, teammateQualiDelta: null,
-  sprintTotalPoints: '0', championshipPoints: '350.0',
+  sprintTotalPoints: '0', championshipPoints: '350.0', updatedAt: '2025-09-07T16:00:00.000Z',
 };
 
 const driverBSeasonStats: DriverSeasonStats = {
@@ -238,7 +238,7 @@ export const driverBDetailResponse: DriverDetailResponse = {
 const teamSeasonStats: TeamSeasonStats = {
   racesCompleted: 16, wins: 8, podiums: 15, totalPoints: '600',
   championshipPosition: 1, avgFinishPosition: '3.5', carPerformanceScore: '0.85',
-  dnfCount: 2, reliabilityScore: '0.90', sprintTotalPoints: '0', championshipPoints: '600.0',
+  dnfCount: 2, reliabilityScore: '0.90', sprintTotalPoints: '0', championshipPoints: '600.0', updatedAt: '2025-09-07T16:00:00.000Z',
 };
 
 export const teamCareer: TeamYearStats[] = [
@@ -277,6 +277,17 @@ export const driverStandingsResponse: DriverStanding[] = [
 ];
 
 export const driversListResponse: Driver[] = [driver, driverB];
+
+export const statusResponse: StatusResponse = {
+  generatedAt: '2025-09-08T09:00:00.000Z',
+  standingsUpdatedAt: '2025-09-07T16:00:00.000Z',
+  lastRace: { id: 1, name: 'Italian Grand Prix', year: 2025, roundNumber: 16, raceDate: '2025-09-07', status: 'completed' },
+  seasons: [{
+    year: 2025, races: 17, completed: 16, withResults: 16, withQualifying: 16, withPredictions: 16,
+    resultsMissing: 0, qualifyingMissing: 0, predictionsMissing: 0,
+    accuracyComputedAt: '2025-09-08T08:00:00.000Z',
+  }],
+};
 
 export const globalSearchResponse: GlobalSearchResponse = {
   drivers: [driver, driverB], teams: [team, teamB], circuits: [circuit],

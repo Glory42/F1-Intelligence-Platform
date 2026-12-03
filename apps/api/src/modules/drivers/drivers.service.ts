@@ -20,6 +20,7 @@ function toDriverStats(s: typeof driverSeasonStats.$inferSelect): DriverSeasonSt
     teammateQualiDelta: s.teammateQualiDelta ?? null,
     sprintTotalPoints: s.sprintTotalPoints,
     championshipPoints: championshipPoints(s.totalPoints, s.sprintTotalPoints),
+    updatedAt: s.updatedAt.toISOString(),
   };
 }
 
@@ -28,7 +29,7 @@ const emptyDriverStats: DriverSeasonStats = {
   totalPoints: '0', championshipPosition: null, avgFinishPosition: null,
   winRate: null, avgPositionGain: null, dnfCount: 0, dnfRate: null,
   avgSector1Ms: null, avgSector2Ms: null, avgSector3Ms: null,
-  topSpeedAvg: null, teammateQualiDelta: null, sprintTotalPoints: '0', championshipPoints: '0',
+  topSpeedAvg: null, teammateQualiDelta: null, sprintTotalPoints: '0', championshipPoints: '0', updatedAt: null,
 };
 
 const driverStatsAdapter: StatsAdapter<

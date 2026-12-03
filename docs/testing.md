@@ -211,7 +211,8 @@ smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own 
   `/drivers/[id]`, `/teams` + `/teams/[id]`, both compare pages, `/history` (all four tabs, old-URL redirects),
   the sidebar, branding, the global search palette, the branded 404/500 pages (the 500 via the
   dev-only `/error-probe` throw), the share/copy control (native sheet, clipboard fallback, dismissal),
-  and the CSV/JSON exports: each asserts key content renders against the fixtures.
+  the CSV/JSON exports, and the public status page plus its standings freshness labels: each asserts
+  key content renders against the fixtures.
 - `accessibility.spec.ts` runs axe (`@axe-core/playwright`) on the key pages and fails on any
   `serious` or `critical` violation, colour contrast included.
 - `mobile.spec.ts` loads the main pages at 375 px and fails if any of them scrolls sideways. It also

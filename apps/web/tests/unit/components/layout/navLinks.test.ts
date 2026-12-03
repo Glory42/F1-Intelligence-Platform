@@ -16,13 +16,13 @@ describe('buildNavGroups', () => {
 describe('buildNavUtilities', () => {
   const labels = (isDev: boolean) => buildNavUtilities(isDev).map((link) => link.label);
 
-  it('always links the docs', () => {
-    expect(labels(false)).toEqual(['docs']);
+  it('always links the docs and the public status page', () => {
+    expect(labels(false)).toEqual(['docs', 'status']);
   });
 
   // The data-quality dashboard reads dev-only reporting tables.
   it('adds the data-quality dashboard only in dev', () => {
-    expect(labels(true)).toEqual(['docs', 'data quality']);
+    expect(labels(true)).toEqual(['docs', 'status', 'data quality']);
   });
 });
 

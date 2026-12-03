@@ -7,7 +7,7 @@ import type {
   QualityReport, RaceSession, RacePageResponse, StrategyInsightsResponse, StrategyResponse, PitCrewRanking, LongRunRow,
   TitleOddsResponse, TeammateBattle, RacecraftRow, RaceStoryResponse, TelemetryResponse, QualifyingSession,
   HistoryRecords, HistoryMilestones, ConstructorLineage, DriverHistory, TeamHistory, RaceRecap, OnThisDay,
- TeamPitStop, CircuitTelemetry, GlobalSearchResponse } from '@/types';
+ TeamPitStop, CircuitTelemetry, GlobalSearchResponse, StatusResponse } from '@/types';
 import { defaultApiCache, fetchApiCached } from '@/lib/apiCache';
 import { isTransientApiStatus, reportApiFailure } from '@/lib/apiFailure';
 
@@ -131,6 +131,7 @@ export const api = {
 
   // Search
   getGlobalSearch: () => get<GlobalSearchResponse>('/api/search'),
+  getStatus: () => get<StatusResponse>('/api/status'),
 
   // Teams
   getTeams: (year: number) => get<Team[]>(`/api/teams?year=${year}`),
