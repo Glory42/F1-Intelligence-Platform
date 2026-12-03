@@ -54,3 +54,23 @@ test('a GP driver shows how qualifying moved their chance from the forecast befo
 
   await expect(page.getByText('▲ 17 after qualifying')).toBeVisible();
 });
+
+test('the feature-profile pickers are labelled native selects that redraw the radar', async ({ page }) => {
+  await page.goto('/prediction/1');
+
+  const radar = page.getByRole('img', { name: /Feature profile: VER against LEC/ });
+  await expect(radar).toBeVisible();
+
+  const alpha = page.getByLabel('Driver Alpha');
+  const beta = page.getByLabel('Driver Beta');
+  await expect(alpha).toHaveRole('combobox');
+  await expect(beta).toHaveRole('combobox');
+
+  await alpha.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('img', { name: /Feature profile: LEC against LEC/ })).toBeVisible();
+
+  await beta.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('img', { name: /Feature profile: LEC against VER/ })).toBeVisible();
+});
