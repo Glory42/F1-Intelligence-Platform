@@ -6,6 +6,8 @@ test("session times show in the visitor's timezone, also after a client-side nav
   await page.goto('/races/1');
   // The fixture GP starts 13:00 UTC: 22:00 in Tokyo.
   await expect(page.locator('time[data-local-time]').first()).toHaveText('7 September 2025 at 22:00 GMT+9');
+  // The hero's weekend schedule follows the same rule: 13:00 UTC is 22:00 in Tokyo.
+  await expect(page.getByRole('list', { name: 'Weekend schedule' }).locator('time').last()).toHaveText('Sun 22:00');
 
   await page.goto('/prediction');
   await page.locator('a[href="/prediction/1"]').first().click();

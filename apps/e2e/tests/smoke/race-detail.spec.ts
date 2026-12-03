@@ -150,3 +150,23 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('#panel-circuit')).toBeVisible();
   });
 });
+
+test('shows the stored weekend schedule in local time', async ({ page }) => {
+  await page.goto('/races/1');
+
+  const schedule = page.getByRole('list', { name: 'Weekend schedule' });
+  await expect(schedule.getByText('Qualifying', { exact: true })).toBeVisible();
+  await expect(schedule.getByText('Race', { exact: true })).toBeVisible();
+  await expect(schedule.locator('time').nth(0)).toHaveAttribute('datetime', '2025-09-06T14:00:00.000Z');
+  await expect(schedule.locator('time').nth(1)).toHaveAttribute('datetime', '2025-09-07T13:00:00.000Z');
+});
+
+test('a sprint weekend schedule lists sprint qualifying and the sprint', async ({ page }) => {
+  await page.goto('/races/2');
+
+  const schedule = page.getByRole('list', { name: 'Weekend schedule' });
+  await expect(schedule.getByText('Sprint Qualifying', { exact: true })).toBeVisible();
+  await expect(schedule.getByText('Sprint', { exact: true })).toBeVisible();
+  await expect(schedule.getByText('Race', { exact: true })).toBeVisible();
+  await expect(schedule.getByText('Practice', { exact: false })).toHaveCount(0);
+});

@@ -81,6 +81,7 @@ describe('loadRacePageData: grand prix', () => {
 
     expect(data.tabs.map((t) => t.id)).toEqual(['results', 'qualifying', 'laps', 'circuit']);
     expect(data.activeTab).toBe('results');
+    expect(data.schedule).toEqual([{ label: 'Race', date: '2025-09-07T13:00:00Z', state: 'done' }]);
   });
 
   test('a ?tab= picks the active tab, unknown ids fall back to the first', async () => {
