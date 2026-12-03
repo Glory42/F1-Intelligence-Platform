@@ -58,3 +58,11 @@ test('the championship block shows the top drivers and teams with their title od
   await expect(championship.getByRole('list', { name: 'Teams standings' })).toContainText('Red Bull Racing');
   await expect(championship).toContainText('after round 19 · 5 rounds left');
 });
+
+test('the next-race weather stays silent when the forecast feed is unreachable', async ({ page }) => {
+  await page.goto('/');
+
+  // e2e points WEATHER_API_URL at a closed port: the block must just omit the strip.
+  await expect(page.getByRole('list', { name: 'Weekend forecast' })).toHaveCount(0);
+  await expect(page.getByText(/failed to load/i)).toHaveCount(0);
+});

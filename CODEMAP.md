@@ -518,12 +518,13 @@ apps/web/
 │   │   │   ├── raceHighlights.ts      # Podium, pole, fastest lap, retirements from a race's results
 │   │   │   ├── nextSession.ts         # nextSession(), weekendSessions(): done/next/upcoming session state for a race weekend
 │   │   │   ├── modelVerdict.ts        # The model's GP call for a race: pick, confidence, winner's rank, season tally
+│   │   │   ├── loadNextRaceForecast.ts # Fri-Sun Open-Meteo days for the next race, labels from sessionLabelsForRace; null beyond 16 days or on any failure
 │   │   │   ├── types.ts               # HomeFact
 │   │   │   └── components/            # Home's three blocks + header strip
 │   │   │       ├── HomeBlock.astro    # Shared block frame: ./kicker heading (region name) + footer links
 │   │   │       ├── HomeFacts.astro    # Compact label/value fact grid inside a block
 │   │   │       ├── SeasonProgress.astro # Header strip: one segment per round, next round highlighted
-│   │   │       ├── NextRaceBlock.astro # Countdown, weekend schedule (local times), circuit facts, model top 3
+│   │   │       ├── NextRaceBlock.astro # Countdown, weekend schedule (local times), weekend forecast, circuit facts, model top 3
 │   │   │       ├── LastRaceBlock.astro # Podium, race facts, model check, Recap lines
 │   │   │       └── ChampionshipBlock.astro # Top 5 drivers + teams: points, gap, title odds
 │   │   ├── history/                   # F1DB all-time history: /history + driver/team career tabs
