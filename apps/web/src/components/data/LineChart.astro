@@ -24,9 +24,16 @@ interface Props {
   integerTicks?: boolean;
   /** Room right of the plot for the end-of-line labels. */
   labelWidth?: number;
+  /** Adds series toggles, a hover tooltip and a playhead driven by `race-story-lap`. */
+  interactive?: boolean;
+  valuePrefix?: string;
+  valueSuffix?: string;
 }
 
-const { series, ariaLabel, yDomain, formatY = (v: number) => String(v), xLabel, height = 220, width = 640, integerTicks = false, labelWidth = 48 } = Astro.props;
+const {
+  series, ariaLabel, yDomain, formatY = (v: number) => String(v), xLabel, height = 220, width = 640,
+  integerTicks = false, labelWidth = 48, interactive = false, valuePrefix = '', valueSuffix = '',
+} = Astro.props;
 
 const WIDTH = width;
 const HEIGHT = height;
@@ -58,7 +65,48 @@ const path = (points: LineSeries['points']) =>
   points
     .map((p, i) => (p.y == null ? '' : `${i > 0 && points[i - 1].y != null ? 'L' : 'M'}${x(p.x)},${y(p.y)}`))
     .join('');
+
+// The client needs the plotted values for tooltips and the playhead dots; keep it compact.
+const chartData = interactive
+  ? JSON.stringify(series.map((s) => ({
+      id: s.id, label: s.label, color: s.color, points: s.points.map((p) => [p.x, p.y]),
+    }))).replace(/</g, '\\u003c')
+  : undefined;
 ---
+
+<div
+  class="relative"
+  data-line-chart={interactive ? '' : undefined}
+  data-interactive={interactive ? 'true' : undefined}
+  data-x-min={interactive ? xMin : undefined}
+  data-x-max={interactive ? xMax : undefined}
+  data-y-min={interactive ? yMin : undefined}
+  data-y-max={interactive ? yMax : undefined}
+  data-pad-left={interactive ? PAD.left : undefined}
+  data-pad-right={interactive ? PAD.right : undefined}
+  data-pad-top={interactive ? PAD.top : undefined}
+  data-pad-bottom={interactive ? PAD.bottom : undefined}
+  data-width={interactive ? WIDTH : undefined}
+  data-height={interactive ? HEIGHT : undefined}
+  data-prefix={valuePrefix}
+  data-suffix={valueSuffix}
+  data-series={chartData}
+>
+{interactive && (
+  <div class="mb-2 flex flex-wrap gap-1.5">
+    {series.map((s) => (
+      <button
+        type="button"
+        data-series-toggle={s.id}
+        aria-pressed="true"
+        class="inline-flex items-center gap-1.5 border border-white/[0.08] px-2 py-1 font-mono text-[8px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-white/[0.16] hover:text-foreground aria-pressed:border-white/[0.2] aria-pressed:text-foreground"
+      >
+        <span class="h-1.5 w-1.5 rounded-full" style={`background:${s.color}`} aria-hidden="true" />
+        {s.label}
+      </button>
+    ))}
+  </div>
+)}
 
 {/* Below ~80% of its design width the 9px labels shrink past legibility, so a phone scrolls instead;
     tabindex lets a keyboard scroll it too. */}
@@ -78,11 +126,28 @@ const path = (points: LineSeries['points']) =>
   {series.map((s, i) => {
     const last = lastPoints[i];
     return (
-      <g>
+      <g data-series-group={interactive ? s.id : undefined}>
         <path d={path(s.points)} fill="none" stroke={s.color} stroke-width="2" stroke-dasharray={dashes[i] || undefined} />
         {last && last.y != null && <text x={x(last.x) + 6} y={labelYs[i]} fill={readableOnBlack(s.color)} class="font-mono" font-size="9">{s.label}</text>}
       </g>
     );
   })}
+  {interactive && (
+    <>
+      <line
+        data-hover-line
+        x1={PAD.left} x2={PAD.left} y1={PAD.top} y2={HEIGHT - PAD.bottom}
+        stroke="rgba(255,255,255,0.25)" stroke-dasharray="3 3" visibility="hidden"
+      />
+      <g data-playhead visibility="hidden">
+        <line x1={PAD.left} x2={PAD.left} y1={PAD.top} y2={HEIGHT - PAD.bottom} stroke="rgba(255,255,255,0.4)" />
+        <g data-playhead-dots />
+      </g>
+    </>
+  )}
 </svg>
+</div>
+{interactive && (
+  <div data-chart-tooltip class="pointer-events-none absolute top-10 z-20 hidden min-w-[110px] border border-white/10 bg-black/95 px-2 py-1.5 shadow-xl"></div>
+)}
 </div>

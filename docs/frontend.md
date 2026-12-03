@@ -223,6 +223,11 @@ Year-scoped pages read `?year=` from `Astro.url.searchParams`, defaulting to the
 - **Charts are images with words.** Each chart `<svg>` has `role="img"` and an `aria-label`; `LineChart`
   adds a `<desc>` with every line's last value, and dashes a line whose colour repeats (team-mates share a
   team colour), so nothing relies on colour alone. End-of-line labels name each line directly.
+- **Race-story charts are interactive** (`components/data/lineChartInteractive.ts`): `LineChart` can
+  render a legend whose buttons hide/show a driver (`aria-pressed`), a hover/tap tooltip with the lap's
+  values, and a playhead. The race story's `RaceStoryPlayback` slider steps the playhead across both
+  charts and reads out the running order, keyboard and touch included. The `<desc>` summary always lists
+  every series, so hiding a line never hides it from assistive tech.
 - No chart libraries: charts are hand-rolled SVG (`LapChart.astro`, `CalibrationChart.astro`,
   `DriverRadarCompare.astro`). No heavy animation libraries.
 - Small co-located `<script>` blocks in `.astro` files are fine for view-local behaviour
