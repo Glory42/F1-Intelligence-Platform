@@ -650,7 +650,7 @@ conventional (non-sprint) weekend.
 
 ### `GET /api/search`
 
-Returns all unique drivers (their latest profiles), teams, and circuits across all seasons for autocomplete search.
+Returns all unique drivers (their latest profiles), teams and circuits, plus every race with its season, round, circuit and winner, for the global search palette.
 
 ```json
 {
@@ -700,10 +700,24 @@ Returns all unique drivers (their latest profiles), teams, and circuits across a
         "scProbability": "0.600",
         "imageUrl": null
       }
+    ],
+    "races": [
+      {
+        "id": 2101,
+        "name": "Italian Grand Prix",
+        "year": 2025,
+        "roundNumber": 16,
+        "circuitKey": "monza",
+        "circuitName": "Autodromo Nazionale Monza",
+        "winner": { "code": "VER", "fullName": "Max Verstappen" }
+      }
     ]
   }
 }
 ```
+
+The palette also fetches the prerendered `/search-docs.json` (docs titles/descriptions, built from the
+content collection) and keeps its own static list of history views; neither is part of this endpoint.
 
 ---
 

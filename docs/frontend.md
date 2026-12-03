@@ -196,6 +196,10 @@ Year-scoped pages read `?year=` from `Astro.url.searchParams`, defaulting to the
   (`client:load`). Everything else is server-rendered.
 - `GlobalSearch` has no directive: `GlobalSearchLoader.astro` imports React and cmdk on the first
   open (`features/search/loadGlobalSearch.ts`), so pages without another island ship no React at all.
+- **Global search** covers drivers, teams, circuits and races (`/api/search`), plus docs from the
+  prerendered `/search-docs.json` and four static history views. Races/docs appear once the visitor
+  types; the last five selections are kept in `localStorage` and offered as Recent. A failed index
+  fetch renders Retry (not "No results"); the palette stays keyboard-driven (arrows, Enter, Escape).
 - React hooks correctness is linted (`react-hooks/rules-of-hooks` error, `exhaustive-deps` warn).
 - **Avatars use the mirrored photos.** `components/identity/DriverAvatar.astro` renders the 64/160 px
   R2 `srcset` with explicit `width`/`height` and `decoding="async"`, keeps the driver-number tile
@@ -255,8 +259,7 @@ from `@/types`). Each file re-exports the matching `apps/api/src/common/types/` 
 type-only (`export type * from '../../../api/src/common/types/…'`): the API owns the contract, so a
 response change is made once there and `astro check` (and the e2e fixtures' `tsc`) fail wherever the web
 or its fixtures disagree. No workspace or package is involved; type-only imports are erased at build.
-The one web-defined response type is `GlobalSearchResponse` (`types/search.ts`), because `/api/search`
-builds its shape inline. Feature-only view models stay in that feature's `types.ts`.
+Feature-only view models stay in that feature's `types.ts`.
 The web keeps no copy of either model's weights or labels: every Prediction carries `featureInfo` (label, short
 label, importance) and each driver's per-feature contributions, for the GP and sprint alike, so
 `buildPredictionPageData` turns both into the same view and only the driver table's pace column differs.

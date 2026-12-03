@@ -33,12 +33,37 @@ describe('useGlobalSearch', () => {
     expect(result.current.results.circuits).toHaveLength(1);
   });
 
+  it('loads the docs index alongside the entities', async () => {
+    const { result } = renderHook(() => useGlobalSearch({ initiallyOpen: true }));
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.docs.map((doc) => doc.title)).toEqual(['Frontend']);
+  });
+
+  it('shows a retry after a failed index fetch, then loads on retry', async () => {
+    server.use(http.get(`${API_URL}/api/search`, () =>
+      HttpResponse.json({ data: null, error: { code: 'DOWN', message: 'down' } }, { status: 500 })));
+
+    const { result } = renderHook(() => useGlobalSearch());
+    act(() => pressCtrlK());
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.error).toBe(true);
+    expect(result.current.results.drivers).toHaveLength(0);
+
+    server.resetHandlers();
+    act(() => result.current.retry());
+
+    await waitFor(() => expect(result.current.error).toBe(false));
+    expect(result.current.results.drivers).toHaveLength(1);
+  });
+
   it('does not refetch once results have already been fetched', async () => {
     let callCount = 0;
     server.use(
       http.get(`${API_URL}/api/search`, () => {
         callCount++;
-        return HttpResponse.json({ data: { drivers: [], teams: [], circuits: [] }, error: null });
+        return HttpResponse.json({ data: { drivers: [], teams: [], circuits: [], races: [] }, error: null });
       })
     );
 

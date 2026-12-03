@@ -192,7 +192,7 @@ apps/api/
 │       │   ├── seasons.service.ts # findAllSeasons(): year, raceCount, completedCount (shared with the dashboard)
 │       │   └── seasons.ts         # One file: GET /, season list. Too small for a controller/module split
 │       ├── search/
-│       │   └── search.ts          # One file: GET /, global search query (unique drivers, teams, circuits)
+│       │   └── search.ts          # One file: GET /, unique drivers/teams/circuits + every race with its winner
 │       └── quality/
 │           └── quality.ts         # One file: GET /, latest data-quality report (dev-only, no write path);
 │                                   #   exports castSeverity() for its own test
@@ -360,6 +360,7 @@ apps/web/
 │   │   ├── error-probe.astro      # Dev-only page that throws, so e2e proves the 500 path (404 outside DEV)
 │   │   ├── health-quality.astro   # Dev-only data-quality dashboard (404-guarded outside DEV)
 │   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB)
+│   │   ├── search-docs.json.ts    # Prerendered docs index (title/description/slug) for the search palette
 │   │   ├── calendar.ics.ts        # Subscribable iCalendar feed: this + next season's SQ/sprint/qualifying/race sessions (503, never empty, when the season can't be read)
 │   │   ├── sitemap-dynamic.xml.ts # Detail pages (season's races, predictions, drivers, teams + all circuits) the build-time sitemap can't see
 │   │   ├── compare/
@@ -579,10 +580,13 @@ apps/web/
 │   │   │   └── OnThisPage.astro       # Sticky right-rail TOC of a doc's h2 sections; scrollspy via IntersectionObserver
 │   │   └── search/
 │   │       ├── components/
-│   │       │   ├── GlobalSearch.tsx   # React global search palette (cmdk): render only
+│   │       │   ├── GlobalSearch.tsx   # Palette shell: input, filter pills, error/retry, group composition
+│   │       │   ├── SearchEntityGroups.tsx # Drivers/teams/circuits rows + races (name/year/round/winner)
+│   │       │   ├── SearchPageGroups.tsx   # Recent selections, docs and the four history views
 │   │       │   └── GlobalSearchLoader.astro # #global-search-root host (persisted) + binds the loader: no client:* directive
 │   │       ├── loadGlobalSearch.ts    # Imports React/cmdk on first open; Cmd/Ctrl+K and open-global-search triggers
-│   │       └── useGlobalSearch.ts     # Search-open state hook (keyboard shortcut, sidebar/top-bar search button bridge, fetch-on-open, close animation)
+│   │       ├── searchModel.ts         # SearchFilter/Selection/Doc types, HISTORY_LINKS, shared row class
+│   │       └── useGlobalSearch.ts     # Open state + fetch (API + /search-docs.json), localStorage recents, error/retry, close animation
 │   ├── lib/                       # App plumbing + shared F1 reference data (single-feature logic lives in its feature)
 │   │   ├── api.ts                 # Typed API client: all fetch calls, uses PUBLIC_API_URL
 │   │   ├── site.ts                # SITE_NAME: the brand string

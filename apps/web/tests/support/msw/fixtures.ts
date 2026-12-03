@@ -1,4 +1,4 @@
-import type { Driver, Team, Circuit, GlobalSearchResponse } from '@/types';
+import type { Driver, Team, Circuit, GlobalSearchResponse, SearchRace } from '@/types';
 
 export const team: Team = {
   id: 1, seasonId: 2025, teamKey: 'red-bull', name: 'Red Bull Racing', nationality: 'Austrian',
@@ -26,4 +26,12 @@ export const circuit: Circuit = {
   numberOfCorners: 11, drsZones: 2, scProbability: '0.300', imageUrl: null,
 };
 
-export const globalSearchResponse: GlobalSearchResponse = { drivers: [driver], teams: [teamB], circuits: [circuit] };
+export const searchRace: SearchRace = {
+  id: 1, name: 'Italian Grand Prix', year: 2025, roundNumber: 16,
+  circuitKey: 'monza', circuitName: 'Autodromo Nazionale Monza',
+  winner: { code: 'VER', fullName: 'Max Verstappen' },
+};
+
+export const globalSearchResponse: GlobalSearchResponse = {
+  drivers: [driver], teams: [teamB], circuits: [circuit], races: [searchRace],
+};

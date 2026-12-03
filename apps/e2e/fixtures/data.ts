@@ -278,7 +278,14 @@ export const driverStandingsResponse: DriverStanding[] = [
 
 export const driversListResponse: Driver[] = [driver, driverB];
 
-export const globalSearchResponse: GlobalSearchResponse = { drivers: [driver, driverB], teams: [team, teamB], circuits: [circuit] };
+export const globalSearchResponse: GlobalSearchResponse = {
+  drivers: [driver, driverB], teams: [team, teamB], circuits: [circuit],
+  races: [{
+    id: 1, name: 'Italian Grand Prix', year: 2025, roundNumber: 16,
+    circuitKey: 'monza', circuitName: 'Autodromo Nazionale Monza',
+    winner: { code: 'VER', fullName: 'Max Verstappen' },
+  }],
+};
 
 export const circuitDetailResponse: CircuitDetailResponse = {
   outlinePath: 'M0,750L1000,750L1000,250L0,250Z',

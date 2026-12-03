@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import { readsQuery } from '../../common/query-params';
 import type { Bindings, Driver } from '../../common/types';
 import { createDb, type Db } from '../../config/database';
-import { drivers, teams, circuits, seasons } from '../../db/schema';
+import { drivers, teams, circuits, seasons, races, raceResults } from '../../db/schema';
 import { toDriver, toTeam, toCircuit } from '../../common/mappers';
 import { CACHE_REFERENCE } from '../../common/cache';
 import { isSamePerson, personKey } from '../../common/identity';
@@ -28,7 +28,7 @@ function latestRowPerPerson<T extends { driver: DriverRow }>(rows: T[]): T[] {
 
 async function getGlobalSearchData(db: Db) {
 
-  const [teamRows, driverRows, allCircuits] = await Promise.all([
+  const [teamRows, driverRows, allCircuits, raceRows] = await Promise.all([
     db
       .selectDistinctOn([teams.teamKey], { team: teams })
       .from(teams)
@@ -41,6 +41,24 @@ async function getGlobalSearchData(db: Db) {
       .innerJoin(teams, eq(drivers.teamId, teams.id))
       .orderBy(desc(seasons.year)),
     db.select().from(circuits),
+    db
+      .select({
+        id: races.id,
+        name: races.name,
+        year: seasons.year,
+        roundNumber: races.roundNumber,
+        circuitKey: circuits.circuitKey,
+        circuitName: circuits.name,
+        winnerCode: drivers.code,
+        winnerFirstName: drivers.firstName,
+        winnerLastName: drivers.lastName,
+      })
+      .from(races)
+      .innerJoin(seasons, eq(races.seasonId, seasons.id))
+      .innerJoin(circuits, eq(races.circuitId, circuits.id))
+      .leftJoin(raceResults, and(eq(raceResults.raceId, races.id), eq(raceResults.finishPosition, 1)))
+      .leftJoin(drivers, eq(raceResults.driverId, drivers.id))
+      .orderBy(desc(seasons.year), asc(races.roundNumber)),
   ]);
 
   const mappedDrivers: Driver[] = latestRowPerPerson(driverRows).map(({ driver: d, team: t }) => toDriver(d, t));
@@ -49,6 +67,17 @@ async function getGlobalSearchData(db: Db) {
     drivers: mappedDrivers,
     teams: teamRows.map((r) => r.team).map(toTeam),
     circuits: allCircuits.map(toCircuit),
+    races: raceRows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      year: r.year,
+      roundNumber: r.roundNumber,
+      circuitKey: r.circuitKey,
+      circuitName: r.circuitName,
+      winner: r.winnerCode && r.winnerFirstName && r.winnerLastName
+        ? { code: r.winnerCode, fullName: `${r.winnerFirstName} ${r.winnerLastName}` }
+        : null,
+    })),
   };
 }
 

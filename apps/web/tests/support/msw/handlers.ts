@@ -9,6 +9,9 @@ function ok(data: unknown) {
 
 export const handlers = [
   http.get(`${API_URL}/api/search`, () => ok(globalSearchResponse)),
+  http.get('*/search-docs.json', () => HttpResponse.json([
+    { slug: 'frontend', title: 'Frontend', description: 'Astro SSR app, routing and page conventions' },
+  ])),
 
   http.get(`${API_URL}/api/drivers`, () => ok([driver, driverB])),
   http.get(`${API_URL}/api/drivers/:id`, ({ params }) => {
