@@ -8,6 +8,7 @@ const PAGES = [
   '/', '/races?year=2026', '/races/1', '/races/1/race-story', '/races/1/telemetry',
   '/drivers?tab=title-fight&year=2025', '/prediction', '/prediction/1', '/history', '/circuits/monza',
   '/a-page-that-never-existed', '/status', '/compare/circuits?a=monza&b=hockenheimring',
+  '/docs',
 ];
 const BLOCKING = new Set(['serious', 'critical']);
 

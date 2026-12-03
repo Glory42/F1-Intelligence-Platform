@@ -1,0 +1,40 @@
+<span class="sr-only" role="status" aria-live="polite" data-docs-copy-status></span>
+
+<script>
+  import { initDocsCopy } from '../docsCopy';
+
+  initDocsCopy();
+</script>
+
+<style is:global>
+  .docs-pre-wrapper {
+    position: relative;
+  }
+  .docs-copy-button {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.75);
+    padding: 0.15rem 0.45rem;
+    font-family: inherit;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: color 150ms, border-color 150ms;
+  }
+  .docs-copy-button:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .docs-copy-button[data-state='copied'] {
+    color: #6ee7b7;
+    border-color: rgba(110, 231, 183, 0.4);
+  }
+  .docs-copy-button[data-state='failed'] {
+    color: #fca5a5;
+    border-color: rgba(252, 165, 165, 0.4);
+  }
+</style>

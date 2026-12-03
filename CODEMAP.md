@@ -366,6 +366,7 @@ apps/web/
 │   │   ├── status.astro           # Public /status: freshness, season coverage, known gaps (noindex; 503 fallback)
 │   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB)
 │   │   ├── search-docs.json.ts    # Prerendered docs index (title/description/slug) for the search palette
+│   │   ├── docs-index.json.ts     # Prerendered headings index for in-docs search (slug/title/heading/anchor/depth)
 │   │   ├── calendar.ics.ts        # Subscribable iCalendar feed: this + next season's SQ/sprint/qualifying/race sessions (503, never empty, when the season can't be read)
 │   │   ├── sitemap-dynamic.xml.ts # Detail pages (season's races, predictions, drivers, teams + all circuits) the build-time sitemap can't see
 │   │   ├── compare/
@@ -587,8 +588,13 @@ apps/web/
 │   │   │   ├── useCompareController.ts # Thin useReducer wiring over compareReducer.ts: URL sync via injectable
 │   │   │   │                          #   locationAdapter, discriminated season/career `comparison` result
 │   │   │   └── compareTabs.ts         # COMPARE_TABS: Drivers/Teams/Circuits route tabs shared by the compare pages
-│   │   ├── docs/components/
-│   │   │   └── OnThisPage.astro       # Sticky right-rail TOC of a doc's h2 sections; scrollspy via IntersectionObserver
+│   │   ├── docs/
+│   │   │   ├── components/
+│   │   │   │   ├── OnThisPage.astro   # Sticky right-rail TOC of a doc's h2 sections; scrollspy sets aria-current
+│   │   │   │   ├── DocsSearch.astro   # Search input + results dropdown on the docs index and every doc
+│   │   │   │   └── DocsCodeCopy.astro # Code-block Copy buttons + confirmation live region
+│   │   │   ├── docsSearch.ts          # Fetches /docs-index.json on demand; filters headings, Enter/Escape
+│   │   │   └── docsCopy.ts            # Wraps pre blocks, clipboard copy, label reset + status
 │   │   └── search/
 │   │       ├── components/
 │   │       │   ├── GlobalSearch.tsx   # Palette shell: input, filter pills, error/retry, group composition
@@ -776,6 +782,7 @@ apps/e2e/
 │       ├── local-time.spec.ts      # Tokyo browser: race hero + prediction 'Computed' in local time, after a client-router click too
 │       ├── home-hub.spec.ts        # /: exactly three blocks: next race (schedule, circuit), last race recap, championship
 │       ├── global-search.spec.ts   # Cmd/Ctrl+K opens, shows results, Escape closes (client-side fetch)
+│       ├── docs.spec.ts            # in-docs heading search, code copy, sidebar/TOC aria-current
 │       ├── status.spec.ts          # /status freshness/coverage/noindex + standings 'data as of'
 │       ├── prediction.spec.ts      # /prediction tabs + Scorecard, recap URL redirect
 │       ├── sprint-prediction.spec.ts # /prediction/sprint/2: sprint prediction detail page

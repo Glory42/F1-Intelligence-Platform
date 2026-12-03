@@ -20,10 +20,11 @@ const { sections } = Astro.props;
     <div class="font-mono text-[8px] text-muted-foreground tracking-[0.3em] uppercase mb-3 px-2">
       On this page
     </div>
-    {sections.map(section => (
+    {sections.map((section, index) => (
       <a
         href={`#${section.slug}`}
         data-toc-slug={section.slug}
+        aria-current={index === 0 ? 'location' : undefined}
         class="px-2 py-1.5 font-mono text-[10px] transition-colors rounded-none text-muted-foreground hover:text-foreground border-l border-transparent hover:border-white/20"
       >
         {section.text}
@@ -46,6 +47,7 @@ const { sections } = Astro.props;
       .map(slug => document.getElementById(slug!))
       .filter((el): el is HTMLElement => el !== null);
     if (headings.length === 0) return;
+    links.get(headings[0].id)?.setAttribute('aria-current', 'location');
 
     const setActive = (slug: string) => {
       for (const [linkSlug, link] of links) {
@@ -54,6 +56,8 @@ const { sections } = Astro.props;
         link.classList.toggle('border-[#a855f7]', isActive);
         link.classList.toggle('text-muted-foreground', !isActive);
         link.classList.toggle('border-transparent', !isActive);
+        if (isActive) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       }
     };
 
