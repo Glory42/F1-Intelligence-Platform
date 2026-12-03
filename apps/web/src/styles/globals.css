@@ -679,3 +679,27 @@ html.theme-vt::view-transition-new(theme-car) { animation: none; opacity: 0; }
   .theme-car-lines i { right: 200px; }
   .theme-car-beam { right: 0; }
 }
+
+/* First tab stop on every page: hidden until focused, then pinned above the shell. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.375rem;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+main:focus,
+main h1[tabindex='-1']:focus {
+  outline: none;
+}

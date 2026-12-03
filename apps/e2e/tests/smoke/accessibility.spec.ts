@@ -24,6 +24,39 @@ for (const path of PAGES) {
   });
 }
 
+test('the skip link is the first tab stop and lands on the content', async ({ page }) => {
+  await page.goto('/races/1');
+
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: /skip to content/i });
+  await expect(skip).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
+});
+
+test('client navigation focuses the new heading and announces the page', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('main h1')).not.toBeFocused();
+
+  await page.getByRole('link', { name: 'drivers' }).first().click();
+  await expect(page).toHaveURL(/\/drivers/);
+  await expect(page.locator('main h1')).toBeFocused();
+  await expect(page.locator('[data-route-announcer]')).toContainText(/driver/i);
+});
+
+test('back and forward keep focus on the page heading', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'drivers' }).first().click();
+  await expect(page.locator('main h1')).toBeFocused();
+
+  await page.goBack();
+  await expect(page.locator('main h1')).toBeFocused();
+
+  await page.goForward();
+  await expect(page.locator('main h1')).toBeFocused();
+});
+
 test('team-mates on the race story chart are told apart by dash, not only colour', async ({ page }) => {
   await page.goto('/races/1/race-story');
 

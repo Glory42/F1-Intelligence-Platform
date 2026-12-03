@@ -215,7 +215,8 @@ smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own 
   (hidden-tab pause, no-JS fallback, live state), the race-story chart interactions, the PWA manifest/offline page, and the light theme
   (persistence + axe): each asserts key content renders against the fixtures.
 - `accessibility.spec.ts` runs axe (`@axe-core/playwright`) on the key pages and fails on any
-  `serious` or `critical` violation, colour contrast included.
+  `serious` or `critical` violation, colour contrast included. It also checks the skip link is the
+  first tab stop and that client navigation (and back/forward) focuses and announces the new page.
 - `mobile.spec.ts` loads the main pages at 375 px and fails if any of them scrolls sideways. It also
   checks that wide charts keep their labels legible in their own scroller and that the scorecard's
   season column stays put.
