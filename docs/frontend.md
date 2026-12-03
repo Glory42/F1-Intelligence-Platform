@@ -178,7 +178,7 @@ second unrelated feature needs it.
 | `/compare/drivers` · `/compare/teams` | `seasons` + `drivers?year=` / `teams?year=` + `search` in frontmatter; the compare island then fetches `:id?year=` / `:id/career` client-side. Career rows include win/podium rates and points per entry, which compare across eras |
 | `/compare/circuits` | `races/circuits` in frontmatter; the island fetches `races/circuit/:key` for the selected pair. `?a=monza&b=spa` holds the pair, with swap and copy-link; stats, winners, overtake and safety-car rates |
 | `/history` | Records: `history/records` · Milestones: `history/milestones` · On this day: `history/on-this-day?date=MM-DD` (`?date=` param, nearest-day fallback) · Lineage: `history/lineages` |
-| `/docs` · `/docs/[slug]` | Astro content collection (`prerender = true`) |
+| `/docs` · `/docs/[slug]` | Astro content collection (`prerender = true`). Docs search reads the prerendered `/docs-index.json` (headings), and code blocks get a Copy button; the sidebar and On-this-page rail expose `aria-current` |
 | `/health-quality` | `quality?year=`: dev-only, 404-guarded outside `import.meta.env.DEV` |
 | `/status` | `status`: public coverage/freshness per season (races, results, qualifying, predictions, scorecard), last completed race and known gaps. Server-rendered, `noindex`, linked from the sidebar utilities; 503 with a fallback when the API is down |
 | `/status` | `status`: public coverage/freshness per season (races, results, qualifying, predictions, scorecard), last completed race and known gaps. Server-rendered, `noindex`, linked from the sidebar utilities; 503 with a fallback when the API is down |
@@ -187,7 +187,7 @@ second unrelated feature needs it.
 | `/calendar.ics` | `races?year=` for this season and the next: every Sprint Qualifying, Sprint, Qualifying and Race start as an RFC 5545 feed (`lib/icalendar.ts`), linked from `/races` as `webcal://` and Google Calendar. No practice sessions: they aren't stored. 503 rather than an empty feed if this season can't be read, so subscribers never lose their events. Edge-cached like a page |
 | `/sitemap-dynamic.xml` | `races?year=` + `predictions/history?year=` + `drivers?year=` + `teams?year=` + `races/circuits`: the current season's detail pages, which the build-time `@astrojs/sitemap` can't list (`customSitemaps` adds it to `sitemap-index.xml`). Edge-cached like a page |
 
-**Prerendering:** only `/docs` and `/docs/[slug]` set `prerender = true`. The build emits their HTML
+**Prerendering:** only `/docs`, `/docs/[slug]` and `/docs-index.json` set `prerender = true`. The build emits their HTML
 and Cloudflare Pages excludes `/docs/*` from the Worker (`_routes.json`), so they cost no render at all.
 No data page is prerendered, for two reasons: their secondary views are query variants (`?tab=winners`)
 and a static asset ignores the query string, so a prerendered tabbed page would serve the wrong tab for

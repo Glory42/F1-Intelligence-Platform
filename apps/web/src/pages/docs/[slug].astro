@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import OnThisPage from '@/features/docs/components/OnThisPage.astro';
+import DocsSearch from '@/features/docs/components/DocsSearch.astro';
+import DocsCodeCopy from '@/features/docs/components/DocsCodeCopy.astro';
 import { getCollection, render } from 'astro:content';
 
 export const prerender = true;
@@ -41,16 +43,21 @@ const sections = headings.filter(h => h.depth === 2);
       <span class="font-mono text-[9px] text-muted-foreground tracking-[0.2em] uppercase">{slug}</span>
     </div>
 
+    <div class="mb-8">
+      <DocsSearch />
+    </div>
+
     <div class="lg:grid lg:grid-cols-[200px_1fr] xl:grid-cols-[200px_1fr_200px] lg:gap-12 lg:items-start">
 
       <!-- sidebar nav (lg+) -->
-      <nav class="hidden lg:flex flex-col gap-0.5 sticky top-16">
+      <nav class="hidden lg:flex flex-col gap-0.5 sticky top-16" aria-label="All docs">
         <div class="font-mono text-[8px] text-muted-foreground tracking-[0.3em] uppercase mb-3 px-2">
           All docs
         </div>
         {allDocs.map(doc => (
           <a
             href={`/docs/${doc.id}`}
+            aria-current={doc.id === slug ? 'page' : undefined}
             class={`px-2 py-1.5 font-mono text-[10px] transition-colors rounded-none ${
               doc.id === slug
                 ? 'text-[#a855f7] border-l border-[#a855f7]'
@@ -96,4 +103,6 @@ const sections = headings.filter(h => h.depth === 2);
     </div>
 
   </div>
+
+  <DocsCodeCopy />
 </BaseLayout>

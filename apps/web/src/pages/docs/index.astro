@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { Github } from 'lucide-react';
+import DocsSearch from '@/features/docs/components/DocsSearch.astro';
 
 export const prerender = true;
 
@@ -55,6 +56,10 @@ const pipeline = [
         <Github size={13} />
         Check on GitHub
       </a>
+    </div>
+
+    <div class="-mt-6">
+      <DocsSearch />
     </div>
 
     <!-- what is this -->

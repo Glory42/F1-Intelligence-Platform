@@ -46,6 +46,7 @@ const { sections } = Astro.props;
       .map(slug => document.getElementById(slug!))
       .filter((el): el is HTMLElement => el !== null);
     if (headings.length === 0) return;
+    links.get(headings[0].id)?.setAttribute('aria-current', 'location');
 
     const setActive = (slug: string) => {
       for (const [linkSlug, link] of links) {
@@ -54,6 +55,8 @@ const { sections } = Astro.props;
         link.classList.toggle('border-[#a855f7]', isActive);
         link.classList.toggle('text-muted-foreground', !isActive);
         link.classList.toggle('border-transparent', !isActive);
+        if (isActive) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       }
     };
 
