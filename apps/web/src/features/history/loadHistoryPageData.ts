@@ -26,7 +26,7 @@ export interface RecordsView {
 }
 
 export interface MilestonesView {
-  headline: Record<'youngestWinner' | 'youngestPole' | 'oldestFirstWin', RecordTileData | null>;
+  headline: Record<'youngestWinner' | 'youngestPole' | 'oldestFirstWin' | 'youngestChampion' | 'oldestChampion', RecordTileData | null>;
   rows: Record<MilestoneKey, LeaderboardEntry[]>;
 }
 
@@ -106,11 +106,15 @@ function firstTile(rows: MilestoneEntry[]): RecordTileData | null {
 
 function milestonesView(m: HistoryMilestones): MilestonesView {
   return {
-    headline: { youngestWinner: firstTile(m.youngestWinner), youngestPole: firstTile(m.youngestPole), oldestFirstWin: firstTile(m.oldestFirstWin) },
+    headline: {
+      youngestWinner: firstTile(m.youngestWinner), youngestPole: firstTile(m.youngestPole), oldestFirstWin: firstTile(m.oldestFirstWin),
+      youngestChampion: firstTile(m.youngestChampion), oldestChampion: firstTile(m.oldestChampion),
+    },
     rows: {
       youngestWinner: milestoneRows(m.youngestWinner), youngestPole: milestoneRows(m.youngestPole),
       youngestPodium: milestoneRows(m.youngestPodium), youngestStarter: milestoneRows(m.youngestStarter),
       oldestFirstWin: milestoneRows(m.oldestFirstWin), longestWaitForWin: milestoneRows(m.longestWaitForWin),
+      youngestChampion: milestoneRows(m.youngestChampion), oldestChampion: milestoneRows(m.oldestChampion),
     },
   };
 }

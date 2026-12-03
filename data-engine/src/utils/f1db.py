@@ -21,6 +21,45 @@ class Milestones:
     first_pole: tuple[str, str] | None = None
 
 
+@dataclass
+class ChampionshipMilestones:
+    first: tuple[str, str] | None = None
+    last: tuple[str, str] | None = None
+
+
+def career_championships(standings: list[dict], races: list[dict]) -> dict[str, ChampionshipMilestones]:
+    """F1DB season standings + race calendar → each champion's first and last title season.
+    The age is measured at the season's final race, the only date the standings file carries."""
+    last_race: dict[int, tuple[str, int]] = {}
+    for race in races:
+        year = race.get("year")
+        date = race.get("date")
+        if year is None or not date:
+            continue
+        key = (date, int(race.get("round") or 0))
+        if year not in last_race or key > last_race[year]:
+            last_race[year] = key
+
+    titles: dict[str, list[tuple[int, str]]] = {}
+    for row in standings:
+        if not row.get("championshipWon"):
+            continue
+        year = int(row["year"])
+        final_race = last_race.get(year)
+        if final_race is None:
+            continue
+        titles.setdefault(row["driverId"], []).append((year, final_race[0]))
+
+    return {
+        driver: ChampionshipMilestones(
+            first=(min(titles_for_driver)[1], f"{min(titles_for_driver)[0]} season"),
+            last=(max(titles_for_driver)[1], f"{max(titles_for_driver)[0]} season"),
+        )
+        for driver, titles_for_driver in titles.items()
+    }
+
+
+
 def career_milestones(race_results: list[dict], races: list[dict]) -> dict[str, Milestones]:
     """F1DB race results → each driver's first start / win / podium / pole as (date, race name)."""
     race_by_id = {r["id"]: r for r in races}
@@ -45,8 +84,9 @@ def _milestone_columns(prefix: str, event: tuple[str, str] | None) -> dict:
     return {f"{prefix}_date": event[0] if event else None, f"{prefix}_name": event[1] if event else None}
 
 
-def driver_row(record: dict, milestones: Milestones | None) -> dict:
+def driver_row(record: dict, milestones: Milestones | None, championships: ChampionshipMilestones | None = None) -> dict:
     m = milestones or Milestones()
+    c = championships or ChampionshipMilestones()
     return {
         "f1db_id": record["id"],
         "match_key": normalize_person_name(record["name"]),
@@ -68,6 +108,8 @@ def driver_row(record: dict, milestones: Milestones | None) -> dict:
         **_milestone_columns("first_win", m.first_win),
         **_milestone_columns("first_podium", m.first_podium),
         **_milestone_columns("first_pole", m.first_pole),
+        **_milestone_columns("first_championship", c.first),
+        **_milestone_columns("last_championship", c.last),
     }
 
 

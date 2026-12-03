@@ -72,7 +72,7 @@ const initialParts = initial ? [initial.days, initial.hours, initial.minutes, in
   </div>
 
   {schedule.length > 0 && (
-    <ol aria-label="Weekend schedule" class="flex flex-wrap gap-px bg-white/[0.04]">
+    <ol aria-label="Weekend schedule" class="inline-flex flex-wrap gap-px bg-white/[0.04]">
       {schedule.map((session) => (
         <li
           aria-current={session.state === 'next' ? 'step' : undefined}

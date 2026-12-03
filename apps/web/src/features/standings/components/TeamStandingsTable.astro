@@ -45,15 +45,6 @@ const COLUMNS = [
 ].join(' ');
 ---
 
-<div class="mb-2 flex items-center justify-between gap-3">
-  {asOf ? (
-    <p class="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">
-      data as of <LocalTime datetime={asOf} format="datetime" />
-    </p>
-  ) : <span />}
-  <ExportButtons filename={`teams-${year}-standings`} columns={exportColumns} rows={exportRows} />
-</div>
-
 <div class="border border-white/[0.06]">
   <div class={`${COLUMNS} px-5 py-2.5 border-b border-white/[0.06]`}>
     <div class="text-[11px] text-muted-foreground">Pos</div>
@@ -114,4 +105,16 @@ const COLUMNS = [
         </div>
       </a>
   ))}
+</div>
+
+<div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+  {asOf ? (
+    <p class="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">
+      data as of <LocalTime datetime={asOf} format="datetime" />
+    </p>
+  ) : <span />}
+  <div class="flex items-center gap-2">
+    <span class="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">Download</span>
+    <ExportButtons filename={`teams-${year}-standings`} columns={exportColumns} rows={exportRows} />
+  </div>
 </div>

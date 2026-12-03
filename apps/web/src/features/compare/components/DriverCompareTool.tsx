@@ -3,6 +3,8 @@ import { api } from '@/lib/api';
 import type { Driver, DriverDetailResponse, DriverYearStats, SeasonSummary } from '@/types';
 import { getTeamColor } from '@/lib/f1/teamColors';
 import { getNationalityFlag, getDriverFlagByCode } from '@/lib/f1/countryFlags';
+import { openShareDialog } from '@/components/data/shareDialog';
+import { SITE_NAME } from '@/lib/site';
 import { aggregateCareerStats, DEFAULT_COMPARE_YEAR } from '../compareStats';
 import { useCompareController } from '../useCompareController';
 import { SearchSelect } from '@/components/ui/search-select';
@@ -96,6 +98,20 @@ export function DriverCompareTool({ allSeasons, initialDrivers, allDrivers }: Pr
       {d.nationality ? getNationalityFlag(d.nationality) : getDriverFlagByCode(d.code)}
     </span>
   );
+
+  const swap = () => {
+    setDriverAId(driverBId);
+    setDriverBId(driverAId);
+  };
+
+  const share = () => {
+    const a = driverA?.fullName ?? 'Driver A';
+    const b = driverB?.fullName ?? 'Driver B';
+    openShareDialog({
+      title: `${a} vs ${b} · ${isCareer ? 'career' : year} | ${SITE_NAME}`,
+      url: window.location.href,
+    });
+  };
 
   const stats = comparison?.mode === 'season' ? (
     <>
@@ -201,6 +217,8 @@ export function DriverCompareTool({ allSeasons, initialDrivers, allDrivers }: Pr
       setYear={setYear}
       isCareer={isCareer}
       setIsCareer={setIsCareer}
+      onSwap={swap}
+      onShare={share}
       status={loading || error ? <CompareStatus loading={loading} error={error} entityLabel="drivers" /> : null}
       stats={stats}
     />

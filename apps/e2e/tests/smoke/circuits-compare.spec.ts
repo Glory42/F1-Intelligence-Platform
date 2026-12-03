@@ -33,15 +33,18 @@ test('swapping updates the URL and the sides', async ({ page }) => {
   await expect(page).toHaveURL(/a=hockenheimring&b=monza/);
 });
 
-test('copy link copies the comparison URL', async ({ page }) => {
+test('share opens the comparison dialog with the live URL', async ({ page }) => {
   await stubClipboard(page);
   await page.goto('/compare/circuits?a=monza&b=hockenheimring');
-  // The copy handler is a React prop: wait until the island has fetched its details.
+  // The share payload is built after the island has fetched its details.
   await expect(page.getByText('Max Verstappen (2025)')).toBeVisible();
   const url = page.url();
 
-  await page.getByRole('button', { name: /copy link/i }).click();
+  await page.getByRole('button', { name: 'Share this comparison' }).click();
 
-  await expect(page.getByRole('button', { name: /copied/i })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Share this page' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-share-dialog-url]')).toHaveValue(url);
+  await dialog.getByRole('button', { name: 'Copy link' }).click();
   expect(await page.evaluate(() => (window as unknown as { copies: string[] }).copies)).toEqual([url]);
 });

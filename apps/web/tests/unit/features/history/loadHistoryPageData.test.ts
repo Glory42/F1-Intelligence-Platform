@@ -130,6 +130,7 @@ describe('loadHistoryPageData: milestones', () => {
     const milestones: HistoryMilestones = {
       youngestWinner: [verstappen], youngestPole: [], youngestPodium: [verstappen], youngestStarter: [],
       oldestFirstWin: [milestone('Luigi Fagioli', 19_301, '1951 French Grand Prix', null)], longestWaitForWin: [],
+      youngestChampion: [], oldestChampion: [],
     };
     server.use(apiOk('/api/history/milestones', milestones));
 

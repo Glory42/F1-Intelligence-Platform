@@ -1,0 +1,57 @@
+---
+// Fixed layer used only while the theme view transition runs; hidden otherwise.
+---
+<div class="theme-car-rig" data-theme-car aria-hidden="true">
+  <div class="theme-car-trail"></div>
+  <div class="theme-car-lines">
+    <i style="--y: 34%; --w: 44%; --o: 0.55; --skew: -0.6deg"></i>
+    <i style="--y: 43%; --w: 62%; --o: 0.75; --skew: -0.4deg"></i>
+    <i class="big" style="--y: 49.4%; --w: 52%; --o: 0.9"></i>
+    <i style="--y: 55%; --w: 68%; --o: 0.6; --skew: 0.4deg"></i>
+    <i style="--y: 63%; --w: 40%; --o: 0.4; --skew: 0.8deg"></i>
+  </div>
+  <div class="theme-car-beam"></div>
+  <svg class="theme-car" viewBox="0 0 300 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="theme-car-body" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#4c1d95"/>
+        <stop offset="0.55" stop-color="#8b5cf6"/>
+        <stop offset="1" stop-color="#c084fc"/>
+      </linearGradient>
+      <linearGradient id="theme-car-nose" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#a855f7"/>
+        <stop offset="1" stop-color="#f3e8ff"/>
+      </linearGradient>
+    </defs>
+    <rect x="16" y="26" width="18" height="44" rx="2" fill="#17131f"/>
+    <rect x="12" y="24" width="7" height="48" rx="1.5" fill="#a855f7"/>
+    <rect x="24" y="30" width="5" height="36" fill="#2c2338"/>
+    <rect x="43" y="6" width="34" height="19" rx="6" fill="#09090b"/>
+    <rect x="43" y="71" width="34" height="19" rx="6" fill="#09090b"/>
+    <rect x="47" y="8" width="26" height="3" rx="1.5" fill="#2c2338"/>
+    <rect x="47" y="85" width="26" height="3" rx="1.5" fill="#2c2338"/>
+    <path d="M57 8v15M63 8v15M57 73v15M63 73v15" stroke="#a855f7" stroke-width="1.2" opacity=".7"/>
+    <path d="M30 32h198l26 12-26 20H30l-8-16z" fill="#17131f"/>
+    <path d="M74 34h134l20 14-20 14H74l-12-14z" fill="url(#theme-car-body)"/>
+    <rect x="207" y="8" width="32" height="17" rx="5.5" fill="#09090b"/>
+    <rect x="207" y="72" width="32" height="17" rx="5.5" fill="#09090b"/>
+    <rect x="211" y="10" width="24" height="3" rx="1.5" fill="#2c2338"/>
+    <rect x="211" y="84" width="24" height="3" rx="1.5" fill="#2c2338"/>
+    <path d="M219 10v13M225 10v13M219 74v13M225 74v13" stroke="#a855f7" stroke-width="1.1" opacity=".65"/>
+    <path d="M54 38h74l14 10-14 10H54L40 48z" fill="url(#theme-car-body)"/>
+    <path d="M54 40h70l10 8-10 8H54l-8-8z" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+    <ellipse cx="156" cy="48" rx="22" ry="10" fill="#0d0a12"/>
+    <ellipse cx="156" cy="48" rx="14" ry="7" fill="#2a2036"/>
+    <path d="M136 48a20 12 0 0 1 40 0" fill="none" stroke="#e9d5ff" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="156" cy="48" r="5.5" fill="#f5f3ff"/>
+    <path d="M153 45h6v2h-6z" fill="#7c3aed"/>
+    <path d="M170 42h58l34 6-34 6h-58l-8-6z" fill="url(#theme-car-nose)"/>
+    <path d="M228 42h12l18 6-18 6h-12z" fill="#a855f7"/>
+    <path d="M252 30h20l10 5-10 4h-20z" fill="#c084fc"/>
+    <path d="M252 66h20l10-5-10-4h-20z" fill="#c084fc"/>
+    <path d="M268 35h8l6 2-6 2h-8zM268 61h8l6-2-6-2h-8z" fill="#f5f3ff"/>
+    <path d="M32 34h38l-10 5H28z" fill="#c084fc" opacity=".85"/>
+    <text x="88" y="52" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#f5f3ff" opacity=".92">01</text>
+    <path d="M96 44h48" stroke="rgba(255,255,255,.5)" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>
+</div>

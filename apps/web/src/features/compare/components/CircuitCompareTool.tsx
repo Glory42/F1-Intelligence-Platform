@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, Copy } from 'lucide-react';
+import { ArrowLeftRight, Share2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { getCountryFlag } from '@/lib/f1/countryFlags';
+import { openShareDialog } from '@/components/data/shareDialog';
+import { SITE_NAME } from '@/lib/site';
 import { SearchSelect } from '@/components/ui/search-select';
 import { ComparisonRow } from './ComparisonRow';
 import type { Circuit, CircuitDetailResponse } from '@/types';
@@ -32,7 +34,6 @@ export function CircuitCompareTool({ circuits }: Props) {
   const [bId, setBId] = useState(circuits[1]?.id ?? circuits[0]?.id ?? 0);
   const [hydrated, setHydrated] = useState(false);
   const [details, setDetails] = useState<Record<string, CircuitDetailResponse | null>>({});
-  const [copied, setCopied] = useState(false);
 
   const circuitA = byId.get(aId);
   const circuitB = byId.get(bId);
@@ -79,14 +80,12 @@ export function CircuitCompareTool({ circuits }: Props) {
     setBId(aId);
   };
 
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard unavailable: leave the button as is.
-    }
+  const share = () => {
+    if (!circuitA || !circuitB) return;
+    openShareDialog({
+      title: `${circuitA.name} vs ${circuitB.name} | ${SITE_NAME}`,
+      url: window.location.href,
+    });
   };
 
   const number = (value: string | null | undefined) => Number(value ?? 0);
@@ -130,90 +129,100 @@ export function CircuitCompareTool({ circuits }: Props) {
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] gap-6 items-start">
-      <aside className="lg:order-2 lg:sticky lg:top-6 border border-white/[0.06] bg-black p-4 space-y-4">
-        <div className="space-y-2">
-          <SearchSelect<Circuit>
-            items={circuits}
-            selectedId={aId}
-            onSelect={setAId}
-            placeholder="Search Circuit A..."
-            getInputLabel={(circuit) => circuit.name}
-            renderOption={(circuit) => circuit.name}
-            matches={(circuit, query) => `${circuit.name} ${circuit.city} ${circuit.country}`.toLowerCase().includes(query)}
-            noResultsLabel="No circuits found"
-          />
-          <div className="text-center font-mono text-[9px] tracking-widest text-muted-foreground uppercase">vs</div>
-          <SearchSelect<Circuit>
-            items={circuits}
-            selectedId={bId}
-            onSelect={setBId}
-            placeholder="Search Circuit B..."
-            getInputLabel={(circuit) => circuit.name}
-            renderOption={(circuit) => circuit.name}
-            matches={(circuit, query) => `${circuit.name} ${circuit.city} ${circuit.country}`.toLowerCase().includes(query)}
-            noResultsLabel="No circuits found"
-          />
+    <div className="space-y-6">
+      <section className="space-y-3 border border-white/[0.06] bg-black p-4 sm:p-5">
+        <div className="grid grid-cols-1 items-center gap-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <div className="min-w-0">
+            <SearchSelect<Circuit>
+              items={circuits}
+              selectedId={aId}
+              onSelect={setAId}
+              placeholder="Search Circuit A..."
+              getInputLabel={(circuit) => circuit.name}
+              renderOption={(circuit) => circuit.name}
+              matches={(circuit, query) => `${circuit.name} ${circuit.city} ${circuit.country}`.toLowerCase().includes(query)}
+              noResultsLabel="No circuits found"
+            />
+          </div>
+          <span className="text-center font-mono text-[9px] uppercase tracking-widest text-muted-foreground">vs</span>
+          <div className="min-w-0">
+            <SearchSelect<Circuit>
+              items={circuits}
+              selectedId={bId}
+              onSelect={setBId}
+              placeholder="Search Circuit B..."
+              getInputLabel={(circuit) => circuit.name}
+              renderOption={(circuit) => circuit.name}
+              matches={(circuit, query) => `${circuit.name} ${circuit.city} ${circuit.country}`.toLowerCase().includes(query)}
+              noResultsLabel="No circuits found"
+            />
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center justify-end gap-2 border-t border-white/[0.06] pt-3">
           <button
             type="button"
             onClick={swap}
+            title="Swap A and B"
+            aria-label="Swap A and B"
             className="inline-flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-white/[0.16] hover:text-foreground"
           >
-            <ArrowLeftRight size={11} /> Swap
+            <ArrowLeftRight size={11} aria-hidden="true" /> Swap
           </button>
           <button
             type="button"
-            onClick={copyLink}
+            onClick={share}
+            title="Share this comparison"
+            aria-label="Share this comparison"
             className="inline-flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-white/[0.16] hover:text-foreground"
           >
-            <Copy size={11} /> {copied ? 'Copied' : 'Copy link'}
+            <Share2 size={11} aria-hidden="true" /> Share
           </button>
         </div>
+      </section>
 
-        <div className="border-t border-white/[0.06] pt-4 space-y-3">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
+        <aside className="space-y-3">
           {circuitA && card(circuitA, COLOR_A, 'A')}
           {circuitB && card(circuitB, COLOR_B, 'B')}
-        </div>
-      </aside>
+        </aside>
 
-      <section className="lg:order-1 min-w-0">
-        <div className="border border-white/[0.06] bg-black p-6 space-y-6">
-          <div className="flex items-center justify-between gap-4 font-mono text-[9px] tracking-wider uppercase">
-            <span className="flex items-center gap-2 min-w-0" style={{ color: COLOR_A }}>
-              <span className="border px-1.5 py-0.5" style={{ borderColor: `${COLOR_A}66` }}>A</span>
-              <span className="truncate text-white/80">{circuitA?.name ?? '-'}</span>
-            </span>
-            <span className="flex items-center gap-2 min-w-0 justify-end" style={{ color: COLOR_B }}>
-              <span className="truncate text-white/80">{circuitB?.name ?? '-'}</span>
-              <span className="border px-1.5 py-0.5" style={{ borderColor: `${COLOR_B}66` }}>B</span>
-            </span>
-          </div>
+        <section className="min-w-0">
+          <div className="space-y-6 border border-white/[0.06] bg-black p-6">
+            <div className="flex items-center justify-between gap-4 font-mono text-[9px] uppercase tracking-wider">
+              <span className="flex min-w-0 items-center gap-2" style={{ color: COLOR_A }}>
+                <span className="border px-1.5 py-0.5" style={{ borderColor: `${COLOR_A}66` }}>A</span>
+                <span className="truncate text-white/80">{circuitA?.name ?? '-'}</span>
+              </span>
+              <span className="flex min-w-0 items-center justify-end gap-2" style={{ color: COLOR_B }}>
+                <span className="truncate text-white/80">{circuitB?.name ?? '-'}</span>
+                <span className="border px-1.5 py-0.5" style={{ borderColor: `${COLOR_B}66` }}>B</span>
+              </span>
+            </div>
 
-          <div className="space-y-4">
-            {statRows.map((row) => (
-              <ComparisonRow
-                key={row.label}
-                label={row.label}
-                valA={row.a}
-                valB={row.b}
-                format={row.format}
-                colorA={COLOR_A}
-                colorB={COLOR_B}
-              />
-            ))}
-          </div>
+            <div className="space-y-4">
+              {statRows.map((row) => (
+                <ComparisonRow
+                  key={row.label}
+                  label={row.label}
+                  valA={row.a}
+                  valB={row.b}
+                  format={row.format}
+                  colorA={COLOR_A}
+                  colorB={COLOR_B}
+                />
+              ))}
+            </div>
 
-          <div>
-            <p className="mb-1 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">./winners</p>
-            <TextRow label="Latest winner" a={latestWinner(detailA)} b={latestWinner(detailB)} />
-            <TextRow label="Most wins · constructor" a={topConstructor(detailA)} b={topConstructor(detailB)} />
-            <TextRow label="Most wins · driver" a={topDriver(detailA)} b={topDriver(detailB)} />
+            <div>
+              <p className="mb-1 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">./winners</p>
+              <TextRow label="Latest winner" a={latestWinner(detailA)} b={latestWinner(detailB)} />
+              <TextRow label="Most wins · constructor" a={topConstructor(detailA)} b={topConstructor(detailB)} />
+              <TextRow label="Most wins · driver" a={topDriver(detailA)} b={topDriver(detailB)} />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { CircuitCompareTool } from '@/features/compare/components/CircuitCompareTool';
+import { openShareDialog } from '@/components/data/shareDialog';
 import { server } from '../../../support/msw/server';
 import { circuit, driver, driverB, team } from '../../../support/msw/fixtures';
 import type { Circuit, CircuitDetailResponse, Driver } from '@/types';
+
+vi.mock('@/components/data/shareDialog', () => ({ openShareDialog: vi.fn() }));
 
 const API = 'http://localhost:8787';
 const hockenheim: Circuit = {
@@ -60,13 +63,16 @@ describe('CircuitCompareTool', () => {
     await waitFor(() => expect(window.location.search).toBe('?a=hockenheimring&b=monza'));
   });
 
-  it('copies the comparison URL and confirms', async () => {
+  it('shares the comparison URL through the global share dialog', async () => {
     render(<CircuitCompareTool circuits={[circuit, hockenheim]} />);
     await waitFor(() => expect(screen.getByText('Max Verstappen (2025)')).toBeInTheDocument());
 
-    fireEvent.click(screen.getByRole('button', { name: /copy link/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share this comparison' }));
 
-    expect(await screen.findByRole('button', { name: /copied/i })).toBeInTheDocument();
+    expect(openShareDialog).toHaveBeenCalledWith({
+      title: 'Autodromo Nazionale Monza vs Hockenheimring | F1 Intelligence Platform',
+      url: expect.stringContaining('/compare/circuits?a=monza&b=hockenheimring'),
+    });
   });
 
   it('changes a side from the picker', async () => {

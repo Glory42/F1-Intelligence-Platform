@@ -352,7 +352,8 @@ Imported by `import_f1db`; separate from the season-scoped core tables that feed
 - `history_drivers`: one row per F1DB driver: `f1db_id` (UNIQUE), `match_key` (normalised name,
   indexed: the join to core drivers), bio (`abbreviation`, `date_of_birth`, `date_of_death`, `nationality`), career totals
   (`championships`, `race_starts`, `race_wins`, `podiums`, `pole_positions`, `fastest_laps`,
-  `career_points`, `sprint_wins`, `grand_slams`) and `first_{race,podium,pole,win}_{date,name}`.
+  `career_points`, `sprint_wins`, `grand_slams`), `first_{race,podium,pole,win}_{date,name}` and
+  `first|last_championship_{date,name}` (the final race date of the first/last title season).
 - `history_constructors`: `f1db_id` (UNIQUE), `name`, `full_name`, `country`, career totals.
 - `history_constructor_seasons`: `(constructor_f1db_id, year)` UNIQUE; `chassis`, `engine` display names.
 - `history_constructor_lineage`: F1DB chronology: `(parent_f1db_id, position)` UNIQUE, member

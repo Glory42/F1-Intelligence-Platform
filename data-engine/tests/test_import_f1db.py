@@ -12,6 +12,7 @@ def _release_dir(tmp_path):
         "f1db-constructors.json": load_f1db_fixture("constructors"),
         "f1db-races-race-results.json": load_f1db_fixture("race_results_verstappen_2015_2019"),
         "f1db-races.json": load_f1db_fixture("races_verstappen_2015_2019"),
+        "f1db-seasons-driver-standings.json": load_f1db_fixture("seasons_driver_standings"),
         "f1db-seasons-entrants-chassis.json": load_f1db_fixture("entrants_chassis_red_bull"),
         "f1db-seasons-entrants-engines.json": load_f1db_fixture("entrants_engines_red_bull"),
         "f1db-constructors-chronology.json": load_f1db_fixture("constructors_chronology"),
@@ -40,6 +41,7 @@ class TestRun:
 
         verstappen = next(r for r in writes["history_drivers"] if r["f1db_id"] == "max-verstappen")
         assert (verstappen["race_wins"], verstappen["first_win_date"]) == (72, "2016-05-15")
+        assert (verstappen["first_championship_date"], verstappen["first_championship_name"]) == ("2019-12-01", "2019 season")
         assert {r["f1db_id"] for r in writes["history_constructors"]} == {"ferrari", "red-bull"}
         assert ("red-bull", 2026, "RB22", "Red Bull Ford") in [
             (r["constructor_f1db_id"], r["year"], r["chassis"], r["engine"]) for r in writes["history_constructor_seasons"]

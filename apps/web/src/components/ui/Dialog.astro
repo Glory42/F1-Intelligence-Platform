@@ -1,0 +1,21 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  class?: string;
+}
+
+const { id, label, class: className = '' } = Astro.props;
+---
+
+<dialog id={id} class={`site-dialog ${className}`} aria-label={label}>
+  <div class="site-dialog-panel" data-dialog-panel>
+    <slot />
+  </div>
+</dialog>
+
+<script>
+  import { initDialogs } from './dialog';
+
+  initDialogs();
+</script>

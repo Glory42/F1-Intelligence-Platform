@@ -3,6 +3,8 @@ import { api } from '@/lib/api';
 import type { Team, TeamDetailResponse, TeamYearStats, SeasonSummary } from '@/types';
 import { getTeamColor } from '@/lib/f1/teamColors';
 import { getTeamLogo } from '@/lib/f1/teamLogos';
+import { openShareDialog } from '@/components/data/shareDialog';
+import { SITE_NAME } from '@/lib/site';
 import { aggregateCareerStats, DEFAULT_COMPARE_YEAR } from '../compareStats';
 import { seasonStatConfig, careerStatConfig } from '../teamCompareConfig';
 import { useCompareController } from '../useCompareController';
@@ -63,6 +65,20 @@ export function TeamCompareTool({ allSeasons, initialTeams, allTeams }: Props) {
   const teamMatches = (t: Team, q: string) => t.name.toLowerCase().includes(q);
   const teamInputLabel = (t: Team) => t.name;
   const teamOption = (t: Team) => t.name;
+
+  const swap = () => {
+    setTeamAId(teamBId);
+    setTeamBId(teamAId);
+  };
+
+  const share = () => {
+    const a = teamA?.name ?? 'Constructor A';
+    const b = teamB?.name ?? 'Constructor B';
+    openShareDialog({
+      title: `${a} vs ${b} · ${isCareer ? 'career' : year} | ${SITE_NAME}`,
+      url: window.location.href,
+    });
+  };
 
   const stats = comparison?.mode === 'season' ? (
     <>
@@ -159,6 +175,8 @@ export function TeamCompareTool({ allSeasons, initialTeams, allTeams }: Props) {
       setYear={setYear}
       isCareer={isCareer}
       setIsCareer={setIsCareer}
+      onSwap={swap}
+      onShare={share}
       status={loading || error ? <CompareStatus loading={loading} error={error} entityLabel="teams" /> : null}
       stats={stats}
     />

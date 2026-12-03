@@ -23,3 +23,15 @@ test('compare switches between drivers, teams and circuits from one place', asyn
   await expect(page).toHaveURL(/\/compare\/teams(\?.*)?$/);
   await expect(page.getByRole('navigation', { name: 'Compare views' }).getByRole('link', { name: 'Teams' })).toHaveAttribute('aria-current', 'page');
 });
+
+test('drivers can be swapped and the comparison shared', async ({ page }) => {
+  await page.goto('/compare/drivers?year=2025&a=10&b=11');
+  await expect(page.getByText('Championship Points').first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Swap A and B' }).click();
+  await expect(page).toHaveURL(/a=11/);
+  await expect(page).toHaveURL(/b=10/);
+
+  await page.getByRole('button', { name: 'Share this comparison' }).click();
+  await expect(page.getByRole('dialog', { name: 'Share this page' })).toBeVisible();
+});

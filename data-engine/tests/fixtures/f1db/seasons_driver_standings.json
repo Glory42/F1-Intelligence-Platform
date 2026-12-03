@@ -1,0 +1,20 @@
+[
+  {
+    "year": 2019,
+    "positionDisplayOrder": 1,
+    "positionNumber": 1,
+    "positionText": "1",
+    "driverId": "max-verstappen",
+    "points": 278,
+    "championshipWon": true
+  },
+  {
+    "year": 2019,
+    "positionDisplayOrder": 2,
+    "positionNumber": 2,
+    "positionText": "2",
+    "driverId": "lewis-hamilton",
+    "points": 250,
+    "championshipWon": false
+  }
+]

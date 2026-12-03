@@ -29,6 +29,10 @@ export const historyDrivers = pgTable('history_drivers', {
   firstPodiumName: varchar('first_podium_name', { length: 200 }),
   firstPoleDate: date('first_pole_date'),
   firstPoleName: varchar('first_pole_name', { length: 200 }),
+  firstChampionshipDate: date('first_championship_date'),
+  firstChampionshipName: varchar('first_championship_name', { length: 200 }),
+  lastChampionshipDate: date('last_championship_date'),
+  lastChampionshipName: varchar('last_championship_name', { length: 200 }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [
   uniqueIndex('history_drivers_f1db_idx').on(t.f1dbId),
