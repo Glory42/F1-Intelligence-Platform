@@ -108,13 +108,13 @@ function milestonesView(m: HistoryMilestones): MilestonesView {
   return {
     headline: {
       youngestWinner: firstTile(m.youngestWinner), youngestPole: firstTile(m.youngestPole), oldestFirstWin: firstTile(m.oldestFirstWin),
-      youngestChampion: firstTile(m.youngestChampion), oldestChampion: firstTile(m.oldestChampion),
+      youngestChampion: firstTile(m.youngestChampion ?? []), oldestChampion: firstTile(m.oldestChampion ?? []),
     },
     rows: {
       youngestWinner: milestoneRows(m.youngestWinner), youngestPole: milestoneRows(m.youngestPole),
       youngestPodium: milestoneRows(m.youngestPodium), youngestStarter: milestoneRows(m.youngestStarter),
       oldestFirstWin: milestoneRows(m.oldestFirstWin), longestWaitForWin: milestoneRows(m.longestWaitForWin),
-      youngestChampion: milestoneRows(m.youngestChampion), oldestChampion: milestoneRows(m.oldestChampion),
+      youngestChampion: milestoneRows(m.youngestChampion ?? []), oldestChampion: milestoneRows(m.oldestChampion ?? []),
     },
   };
 }
