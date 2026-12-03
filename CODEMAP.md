@@ -370,7 +370,8 @@ apps/web/
 │   │   ├── sitemap-dynamic.xml.ts # Detail pages (season's races, predictions, drivers, teams + all circuits) the build-time sitemap can't see
 │   │   ├── compare/
 │   │   │   ├── drivers.astro      # /compare/drivers: driver head-to-head comparison tool
-│   │   │   └── teams.astro        # /compare/teams: team head-to-head comparison tool
+│   │   │   ├── teams.astro        # /compare/teams: team head-to-head comparison tool
+│   │   │   └── circuits.astro     # /compare/circuits: circuit stats/winners comparison, URL-backed pair
 │   │   ├── docs/
 │   │   │   ├── index.astro        # Docs index: card grid of all docs
 │   │   │   └── [slug].astro       # Individual doc page: all-docs sidebar, content, on-this-page rail
@@ -569,6 +570,7 @@ apps/web/
 │   │   ├── compare/
 │   │   │   ├── components/
 │   │   │   │   ├── DriverCompareTool.tsx  # Driver head-to-head comparison: entity-specific config over shared compare pieces
+│   │   │   │   ├── CircuitCompareTool.tsx # Circuit pair from ?a=/?b= (client fetch of both details): stats, winners, swap, copy link
 │   │   │   │   ├── TeamCompareTool.tsx    # Team head-to-head comparison: entity-specific config over shared compare pieces
 │   │   │   │   ├── CompareLayout.tsx      # Two-column shell: stats left, sticky controls + A/B cards panel right; stacks on mobile
 │   │   │   │   ├── ComparisonRow.tsx      # Generic stat comparison bar; shared by Driver/TeamCompareTool
@@ -584,7 +586,7 @@ apps/web/
 │   │   │   │                          #   transitions + stale-request guarding; no React import, tested directly
 │   │   │   ├── useCompareController.ts # Thin useReducer wiring over compareReducer.ts: URL sync via injectable
 │   │   │   │                          #   locationAdapter, discriminated season/career `comparison` result
-│   │   │   └── compareTabs.ts         # COMPARE_TABS: Drivers/Teams route tabs shared by both compare pages
+│   │   │   └── compareTabs.ts         # COMPARE_TABS: Drivers/Teams/Circuits route tabs shared by the compare pages
 │   │   ├── docs/components/
 │   │   │   └── OnThisPage.astro       # Sticky right-rail TOC of a doc's h2 sections; scrollspy via IntersectionObserver
 │   │   └── search/

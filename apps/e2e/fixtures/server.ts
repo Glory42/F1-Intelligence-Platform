@@ -1,6 +1,6 @@
 import {
   predictionResponse, raceDetailResponse, raceControlMessages, raceOvertakes, teamRadioClips, predictionHistory, predictionHistory2026, seasonAccuracy, intelStandings,
-  seasons, modelInfo, circuit, pastCircuit, circuitDetailResponse, circuitTelemetry,
+  seasons, modelInfo, circuit, pastCircuit, circuitDetailResponse, circuitDetailResponseB, circuitTelemetry,
   driverCareer, driverBCareer, driverDetailResponse, driverBDetailResponse,
   teamCareer, teamPitStops, teamDetailResponse, driverStandingsResponse, driversListResponse,
   globalSearchResponse,
@@ -86,6 +86,7 @@ Bun.serve({
     if (url.pathname === '/api/predictions/race/1') return ok(predictionResponse);
     if (url.pathname === '/api/races/circuits') return ok([circuit, pastCircuit]);
     if (url.pathname === '/api/races/circuit/monza') return ok(circuitDetailResponse);
+    if (url.pathname === '/api/races/circuit/hockenheimring') return ok(circuitDetailResponseB);
     if (url.pathname === '/api/races/circuit/monza/telemetry') return ok(circuitTelemetry);
 
     if (url.pathname === '/api/search') return ok(globalSearchResponse);

@@ -54,5 +54,8 @@ export const careerStatConfig: StatRowConfig<CareerTotals>[] = [
   { label: 'Career Podiums', value: (c) => c.podiums },
   { label: 'Career Poles', value: (c) => c.poles },
   { label: 'Career Entries', value: (c) => c.entries },
+  { label: 'Win rate', value: (c) => (c.entries > 0 ? (c.wins / c.entries) * 100 : 0), format: (v) => `${v.toFixed(1)}%` },
+  { label: 'Podium rate', value: (c) => (c.entries > 0 ? (c.podiums / c.entries) * 100 : 0), format: (v) => `${v.toFixed(1)}%` },
+  { label: 'Points per entry', value: (c) => (c.entries > 0 ? c.points / c.entries : 0), format: (v) => v.toFixed(2) },
   { label: 'Total DNFs', value: (c) => c.dnfs, lowerBetter: true },
 ];
