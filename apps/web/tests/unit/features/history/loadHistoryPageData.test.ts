@@ -148,4 +148,18 @@ describe('loadHistoryPageData: milestones', () => {
       holders: [{ name: 'Luigi Fagioli', nationality: 'netherlands', href: undefined, active: false }],
     });
   });
+
+  test('still renders when an older API response has no champion milestones', async () => {
+    const verstappen = milestone('Max Verstappen', 6_802, '2016 Spanish Grand Prix', 10);
+    const legacy = {
+      youngestWinner: [verstappen], youngestPole: [], youngestPodium: [], youngestStarter: [],
+      oldestFirstWin: [], longestWaitForWin: [],
+    } as unknown as HistoryMilestones;
+    server.use(apiOk('/api/history/milestones', legacy));
+
+    const data = await loadHistoryPageData(page('?tab=milestones'), NOW);
+
+    expect(data.milestones?.headline.youngestChampion).toBeNull();
+    expect(data.milestones?.rows.youngestChampion).toEqual([]);
+  });
 });
