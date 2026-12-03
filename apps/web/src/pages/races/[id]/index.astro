@@ -13,14 +13,15 @@ import RaceTabPanel from '@/features/races/components/RaceTabPanel.astro';
 import RaceEventPanels from '@/features/races/components/RaceEventPanels.astro';
 import CircuitStatsGrid from '@/features/races/components/CircuitStatsGrid.astro';
 import { loadRacePageData } from '@/features/races/loadRacePageData';
+import { TAB_PARAM } from '@/lib/pageTabs';
 import { GP_ACCENT } from '@/features/predictions/types';
 import { errorDetail, errorTitle, missingPageStatus } from '@/lib/renderHealth';
 
 const {
   error, race, results, qualifying, laps, longRuns, drops, driverMap, events, eventTabs, raceYear, prediction, podium, confidence,
   predCorrect, actualWinnerName, isDone, status, sessionDate, countdownTo, conditions, fastestLap, yearItems, links,
-  tabs, defaultTab,
-} = await loadRacePageData('gp', Number(Astro.params.id));
+  tabs, activeTab,
+} = await loadRacePageData('gp', Number(Astro.params.id), { tab: Astro.url.searchParams.get(TAB_PARAM) });
 Astro.response.status = missingPageStatus(!error);
 ---
 
@@ -83,10 +84,10 @@ Astro.response.status = missingPageStatus(!error);
 
         {/* ── TABS ── */}
         <div>
-          <RaceTabs tabs={tabs} defaultTab={defaultTab} accent={GP_ACCENT} links={links} />
+          <RaceTabs tabs={tabs} activeTab={activeTab} accent={GP_ACCENT} links={links} />
 
           {isDone && results.length > 0 && (
-            <RaceTabPanel id="results" defaultTab={defaultTab}>
+            <RaceTabPanel id="results" activeTab={activeTab}>
               <div class="border border-white/[0.06] overflow-hidden">
                 <RaceResultsTable results={results} year={raceYear} laps={laps} />
               </div>
@@ -103,7 +104,7 @@ Astro.response.status = missingPageStatus(!error);
           )}
 
           {qualifying.length > 0 && (
-            <RaceTabPanel id="qualifying" defaultTab={defaultTab}>
+            <RaceTabPanel id="qualifying" activeTab={activeTab}>
               <div class="border border-white/[0.06] overflow-hidden">
                 <QualifyingGrid qualifying={qualifying} year={raceYear} />
               </div>
@@ -111,22 +112,22 @@ Astro.response.status = missingPageStatus(!error);
           )}
 
           {longRuns.length > 0 && (
-            <RaceTabPanel id="long-runs" defaultTab={defaultTab}>
+            <RaceTabPanel id="long-runs" activeTab={activeTab}>
               <LongRunsTable rows={longRuns} year={raceYear} />
             </RaceTabPanel>
           )}
 
           {isDone && laps.length > 0 && (
-            <RaceTabPanel id="laps" defaultTab={defaultTab}>
+            <RaceTabPanel id="laps" activeTab={activeTab}>
               <div class="border border-white/[0.06] overflow-hidden">
                 <LapChart laps={laps} />
               </div>
             </RaceTabPanel>
           )}
 
-          <RaceEventPanels events={events} tabs={eventTabs} defaultTab={defaultTab} driverMap={driverMap} year={raceYear} />
+          <RaceEventPanels events={events} tabs={eventTabs} activeTab={activeTab} driverMap={driverMap} year={raceYear} />
 
-          <RaceTabPanel id="circuit" defaultTab={defaultTab}>
+          <RaceTabPanel id="circuit" activeTab={activeTab}>
             <CircuitStatsGrid circuit={race.circuit} session="race" />
           </RaceTabPanel>
         </div>

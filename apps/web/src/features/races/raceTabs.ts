@@ -30,6 +30,24 @@ export function initRaceCountdown(elementId: string, dateDataKey: string, digitC
 
 const ACTIVE_TAB_STYLE = 'color:hsl(var(--foreground))';
 
+interface ActiveTabSet {
+  syncFromLocation: () => void;
+}
+
+// A tab set belongs to one page: the previous page's ResizeObserver would keep a detached
+// tablist alive forever, so both are dropped before the router swaps the page.
+let activeTabSet: ActiveTabSet | null = null;
+const tabObservers = new Set<ResizeObserver>();
+
+function resetTabState(): void {
+  tabObservers.forEach((observer) => observer.disconnect());
+  tabObservers.clear();
+  activeTabSet = null;
+}
+
+document.addEventListener('astro:before-swap', resetTabState);
+window.addEventListener('popstate', () => activeTabSet?.syncFromLocation());
+
 function moveIndicator(indicator: HTMLElement, tab: HTMLElement, animate: boolean): void {
   if (!animate) indicator.style.transition = 'none';
   indicator.style.width = `${tab.offsetWidth}px`;
@@ -41,54 +59,76 @@ function moveIndicator(indicator: HTMLElement, tab: HTMLElement, animate: boolea
   }
 }
 
+function tabIdFromLocation(tabs: HTMLAnchorElement[]): string | undefined {
+  const requested = new URL(location.href).searchParams.get('tab');
+  return tabs.find((tab) => tab.dataset.tab === requested)?.dataset.tab ?? tabs[0]?.dataset.tab;
+}
+
 export function initRaceTabs(tablist: HTMLElement): void {
   const namespace = tablist.dataset.namespace ?? '';
-  const btns = Array.from(tablist.querySelectorAll<HTMLButtonElement>('.race-tab-btn'));
-  const panelIds = new Set(btns.map((b) => `${namespace}panel-${b.dataset.tab}`));
+  const tabs = Array.from(tablist.querySelectorAll<HTMLAnchorElement>('.race-tab-btn'));
+  if (tabs.length === 0) return;
+  const panelIds = new Set(tabs.map((tab) => `${namespace}panel-${tab.dataset.tab}`));
   const indicator = tablist.querySelector<HTMLElement>('[data-tab-indicator]');
-  let current = btns.find((b) => b.getAttribute('aria-selected') === 'true') ?? btns[0];
+  let current = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') ?? tabs[0];
 
-  // The server underlines the default tab with its own border; once JS runs the sliding indicator takes over.
-  const paint = () => btns.forEach((b) => b.setAttribute('style', b === current ? ACTIVE_TAB_STYLE : ''));
+  // The server underlines the active tab with its own border; once JS runs the sliding indicator takes over.
+  const paint = () => tabs.forEach((tab) => tab.setAttribute('style', tab === current ? ACTIVE_TAB_STYLE : ''));
 
-  const activate = (btn: HTMLButtonElement) => {
-    if (btn === current) return;
-    current = btn;
-    btns.forEach((b) => {
-      const active = b === btn;
-      b.setAttribute('aria-selected', String(active));
-      b.tabIndex = active ? 0 : -1;
-    });
-    paint();
-    panelIds.forEach((panelId) => {
-      const panel = document.getElementById(panelId);
-      if (!panel) return;
-      const shown = panelId === `${namespace}panel-${btn.dataset.tab}`;
-      panel.classList.toggle('hidden', !shown);
-      panel.classList.remove('tab-panel-enter');
-      if (shown) {
-        void panel.offsetWidth;
-        panel.classList.add('tab-panel-enter');
-      }
-    });
-    if (indicator) moveIndicator(indicator, btn, true);
-    btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const activate = (tab: HTMLAnchorElement, push: boolean) => {
+    const changed = tab !== current;
+    current = tab;
+    if (changed) {
+      tabs.forEach((candidate) => {
+        const active = candidate === tab;
+        candidate.setAttribute('aria-selected', String(active));
+        candidate.tabIndex = active ? 0 : -1;
+      });
+      panelIds.forEach((panelId) => {
+        const panel = document.getElementById(panelId);
+        if (!panel) return;
+        const shown = panelId === `${namespace}panel-${tab.dataset.tab}`;
+        panel.classList.toggle('hidden', !shown);
+        panel.classList.remove('tab-panel-enter');
+        if (shown) {
+          void panel.offsetWidth;
+          panel.classList.add('tab-panel-enter');
+        }
+      });
+      if (indicator) moveIndicator(indicator, tab, true);
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    if (push && changed) history.pushState(history.state, '', tab.getAttribute('href'));
   };
 
-  if (indicator && current) {
+  const showFromLocation = () => {
+    const id = tabIdFromLocation(tabs);
+    const tab = tabs.find((candidate) => candidate.dataset.tab === id) ?? tabs[0];
+    activate(tab, false);
+  };
+
+  if (indicator) {
     paint();
     moveIndicator(indicator, current, false);
-    new ResizeObserver(() => moveIndicator(indicator, current, false)).observe(tablist);
+    const observer = new ResizeObserver(() => moveIndicator(indicator, current, false));
+    tabObservers.add(observer);
+    observer.observe(tablist);
   }
 
-  btns.forEach((btn, i) => {
-    btn.addEventListener('click', () => activate(btn));
-    btn.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      e.preventDefault();
-      const next = btns[e.key === 'ArrowRight' ? (i + 1) % btns.length : (i - 1 + btns.length) % btns.length];
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      activate(tab, true);
+    });
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const next = tabs[event.key === 'ArrowRight' ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length];
       next.focus();
-      activate(next);
+      activate(next, true);
     });
   });
+
+  activeTabSet = { syncFromLocation: showFromLocation };
 }

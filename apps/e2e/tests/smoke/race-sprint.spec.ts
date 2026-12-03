@@ -30,3 +30,11 @@ test('the sprint page shows the sprint session race control messages', async ({ 
 
   await expect(page.getByText('DOUBLE YELLOW IN TRACK SECTOR 1')).toBeVisible();
 });
+
+test('a sprint tab deep link stays on the sprint route', async ({ page }) => {
+  await page.goto('/races/2/sprint?tab=incidents');
+
+  await expect(page).toHaveURL('/races/2/sprint?tab=incidents');
+  await expect(page.getByRole('tab', { name: 'Incidents' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#sprint-panel-incidents')).toBeVisible();
+});

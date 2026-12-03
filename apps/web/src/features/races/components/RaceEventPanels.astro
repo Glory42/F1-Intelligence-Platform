@@ -13,19 +13,19 @@ import type { Driver } from '@/types';
 interface Props {
   events: RaceEvents;
   tabs: RaceEventTab[];
-  defaultTab: string;
+  activeTab: string;
   namespace?: string;
   driverMap: Map<number, Driver>;
   year: number;
 }
 
-const { events, tabs, defaultTab, namespace = '', driverMap, year } = Astro.props;
+const { events, tabs, activeTab, namespace = '', driverMap, year } = Astro.props;
 const shown = new Set(tabs.map((t) => t.id));
 const { strategy, insights, raceControlMessages, overtakes, teamRadio } = events;
 ---
 
 {shown.has('strategy') && strategy && (
-  <RaceTabPanel id="strategy" defaultTab={defaultTab} namespace={namespace}>
+  <RaceTabPanel id="strategy" activeTab={activeTab} namespace={namespace}>
     <div class="space-y-4">
       <div class="border border-white/[0.06] p-5">
         <StintChart drivers={strategy.drivers} approximate={strategy.source === 'derived'} year={year} />
@@ -40,7 +40,7 @@ const { strategy, insights, raceControlMessages, overtakes, teamRadio } = events
 )}
 
 {shown.has('incidents') && (
-  <RaceTabPanel id="incidents" defaultTab={defaultTab} namespace={namespace}>
+  <RaceTabPanel id="incidents" activeTab={activeTab} namespace={namespace}>
     <div class="border border-white/[0.06] overflow-hidden">
       <RaceControlTimeline messages={raceControlMessages} />
     </div>
@@ -48,7 +48,7 @@ const { strategy, insights, raceControlMessages, overtakes, teamRadio } = events
 )}
 
 {shown.has('overtakes') && (
-  <RaceTabPanel id="overtakes" defaultTab={defaultTab} namespace={namespace}>
+  <RaceTabPanel id="overtakes" activeTab={activeTab} namespace={namespace}>
     <div class="border border-white/[0.06] overflow-hidden">
       <OvertakesList overtakes={overtakes} driverMap={driverMap} />
     </div>
@@ -56,7 +56,7 @@ const { strategy, insights, raceControlMessages, overtakes, teamRadio } = events
 )}
 
 {shown.has('team-radio') && (
-  <RaceTabPanel id="team-radio" defaultTab={defaultTab} namespace={namespace}>
+  <RaceTabPanel id="team-radio" activeTab={activeTab} namespace={namespace}>
     <div class="border border-white/[0.06] overflow-hidden">
       {teamRadio.length > 0 ? (
         <TeamRadioList clips={teamRadio} driverMap={driverMap} />

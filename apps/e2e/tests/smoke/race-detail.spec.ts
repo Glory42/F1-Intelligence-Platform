@@ -115,3 +115,38 @@ test('the race tab row never scrolls vertically and its indicator follows the se
     expect(Math.abs(tabBox!.width - barBox!.width)).toBeLessThan(1);
   }).toPass();
 });
+
+test('a tab deep link renders that tab on first paint', async ({ page }) => {
+  const response = await page.goto('/races/1?tab=laps');
+  expect(response?.status()).toBe(200);
+
+  await expect(page.getByRole('tab', { name: 'Lap Chart' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#panel-laps')).toBeVisible();
+  await expect(page.locator('#panel-results')).toBeHidden();
+});
+
+test('clicking a tab updates the URL, and back returns to the previous tab', async ({ page }) => {
+  await page.goto('/races/1');
+
+  await page.getByRole('tab', { name: 'Lap Chart' }).click();
+  await expect(page).toHaveURL(/[?&]tab=laps/);
+  await expect(page.locator('#panel-laps')).toBeVisible();
+
+  await page.goBack();
+  await expect(page).not.toHaveURL(/[?&]tab=/);
+  await expect(page.locator('#panel-results')).toBeVisible();
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('tabs are real links and the requested panel is server-rendered', async ({ page }) => {
+    await page.goto('/races/1?tab=laps');
+    await expect(page.locator('#panel-laps')).toBeVisible();
+    await expect(page.locator('#panel-results')).toBeHidden();
+
+    await page.getByRole('tab', { name: 'Circuit' }).click();
+    await expect(page).toHaveURL(/[?&]tab=circuit/);
+    await expect(page.locator('#panel-circuit')).toBeVisible();
+  });
+});
