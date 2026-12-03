@@ -119,9 +119,7 @@ export function CircuitCompareTool({ circuits }: Props) {
         <span className="text-xl shrink-0 select-none">{getCountryFlag(circuit.country)}</span>
         <div className="min-w-0">
           <p className="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">Circuit {slot}</p>
-          <a href={`/circuits/${circuit.circuitKey}`} className="block font-semibold text-sm truncate hover:text-[#a855f7] transition-colors">
-            {circuit.name}
-          </a>
+          <p className="block font-semibold text-sm truncate">{circuit.name}</p>
           <p className="font-mono text-[9px] text-muted-foreground truncate">{circuit.city}, {circuit.country}</p>
         </div>
       </div>
@@ -142,6 +140,9 @@ export function CircuitCompareTool({ circuits }: Props) {
               renderOption={(circuit) => circuit.name}
               matches={(circuit, query) => `${circuit.name} ${circuit.city} ${circuit.country}`.toLowerCase().includes(query)}
               noResultsLabel="No circuits found"
+              renderTrigger={(selected) => selected ? card(selected, COLOR_A, 'A') : (
+                <div className="border border-white/[0.06] bg-black p-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Select circuit A</div>
+              )}
             />
           </div>
           <span className="text-center font-mono text-[9px] uppercase tracking-widest text-muted-foreground">vs</span>
@@ -155,11 +156,14 @@ export function CircuitCompareTool({ circuits }: Props) {
               renderOption={(circuit) => circuit.name}
               matches={(circuit, query) => `${circuit.name} ${circuit.city} ${circuit.country}`.toLowerCase().includes(query)}
               noResultsLabel="No circuits found"
+              renderTrigger={(selected) => selected ? card(selected, COLOR_B, 'B') : (
+                <div className="border border-white/[0.06] bg-black p-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Select circuit B</div>
+              )}
             />
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-white/[0.06] pt-3">
+        <div className="flex items-center gap-2 border-t border-white/[0.06] pt-3">
           <button
             type="button"
             onClick={swap}
@@ -181,14 +185,8 @@ export function CircuitCompareTool({ circuits }: Props) {
         </div>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
-        <aside className="space-y-3">
-          {circuitA && card(circuitA, COLOR_A, 'A')}
-          {circuitB && card(circuitB, COLOR_B, 'B')}
-        </aside>
-
-        <section className="min-w-0">
-          <div className="space-y-6 border border-white/[0.06] bg-black p-6">
+      <section className="mx-auto w-full max-w-7xl">
+        <div className="space-y-6 border border-white/[0.06] bg-black p-6">
             <div className="flex items-center justify-between gap-4 font-mono text-[9px] uppercase tracking-wider">
               <span className="flex min-w-0 items-center gap-2" style={{ color: COLOR_A }}>
                 <span className="border px-1.5 py-0.5" style={{ borderColor: `${COLOR_A}66` }}>A</span>
@@ -221,8 +219,7 @@ export function CircuitCompareTool({ circuits }: Props) {
               <TextRow label="Most wins · driver" a={topDriver(detailA)} b={topDriver(detailB)} />
             </div>
           </div>
-        </section>
-      </div>
+      </section>
     </div>
   );
 }

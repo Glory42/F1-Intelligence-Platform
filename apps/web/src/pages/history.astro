@@ -20,15 +20,14 @@ const {
 
 <BaseLayout title={title}>
   <div class="space-y-6">
-    <PageHeader kicker="./history" title="History" subtitle="Every world championship season since 1950" />
-
-    <PageTabs tabs={HISTORY_TABS} active={tab} label="History views" />
-
-    <div class="flex justify-end -mt-2">
-      <p class="flex items-center gap-1.5 font-mono text-[8px] tracking-[0.15em] uppercase text-muted-foreground">
+    <div>
+      <PageHeader kicker="./history" title="History" subtitle="Every world championship season since 1950" />
+      <p class="mt-2 flex items-center gap-1.5 font-mono text-[8px] tracking-[0.15em] uppercase text-muted-foreground">
         <span class="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden="true" /> on the current grid
       </p>
     </div>
+
+    <PageTabs tabs={HISTORY_TABS} active={tab} label="History views" />
 
     {tab === 'records' && (!records ? (
       <EmptyState message="Historical data hasn't been imported yet." />

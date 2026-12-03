@@ -9,6 +9,7 @@ interface Props<T extends { id: number }> {
   renderOption: (item: T) => ReactNode;
   matches: (item: T, query: string) => boolean;
   noResultsLabel: string;
+  renderTrigger?: (selected: T | undefined, open: boolean) => ReactNode;
 }
 
 export function SearchSelect<T extends { id: number }>({
@@ -20,6 +21,7 @@ export function SearchSelect<T extends { id: number }>({
   renderOption,
   matches,
   noResultsLabel,
+  renderTrigger,
 }: Props<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -51,22 +53,42 @@ export function SearchSelect<T extends { id: number }>({
 
   return (
     <div ref={ref} className="relative w-full">
-      <div className="relative">
-        <input
-          type="text"
-          value={isOpen ? query : (selectedItem ? getInputLabel(selectedItem) : '')}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setIsOpen(true);
+      {renderTrigger ? (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => setIsOpen((open) => !open)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              setIsOpen((open) => !open);
+            }
           }}
-          onFocus={() => setIsOpen(true)}
-          placeholder={placeholder}
-          className="bg-black border border-white/[0.08] text-white h-9 text-xs font-mono px-3 uppercase tracking-wider focus:outline-none focus:border-[#a855f7]/40 w-full pr-8 cursor-text"
-        />
-        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none text-[8px] font-mono select-none">
-          {isOpen ? '▲' : '▼'}
-        </span>
-      </div>
+          aria-expanded={isOpen}
+          aria-haspopup="listbox"
+          className="block w-full cursor-pointer text-left"
+        >
+          {renderTrigger(selectedItem, isOpen)}
+        </div>
+      ) : (
+        <div className="relative">
+          <input
+            type="text"
+            value={isOpen ? query : (selectedItem ? getInputLabel(selectedItem) : '')}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setIsOpen(true);
+            }}
+            onFocus={() => setIsOpen(true)}
+            onKeyDown={(e) => { if (e.key === 'Escape') setIsOpen(false); }}
+            placeholder={placeholder}
+            className="bg-black border border-white/[0.08] text-white h-9 text-xs font-mono px-3 uppercase tracking-wider focus:outline-none focus:border-[#a855f7]/40 w-full pr-8 cursor-text"
+          />
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none text-[8px] font-mono select-none">
+            {isOpen ? '▲' : '▼'}
+          </span>
+        </div>
+      )}
 
       <div
         aria-hidden={!isOpen}
@@ -74,6 +96,21 @@ export function SearchSelect<T extends { id: number }>({
           isOpen ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-95 pointer-events-none'
         }`}
       >
+        {renderTrigger && (
+          <div className="sticky top-0 z-10 border-b border-white/[0.06] bg-black p-2">
+            <input
+              type="text"
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Escape') setIsOpen(false); }}
+              placeholder={placeholder}
+              aria-label={placeholder}
+              tabIndex={isOpen ? 0 : -1}
+              className="bg-black border border-white/[0.08] text-white h-9 text-xs font-mono px-3 uppercase tracking-wider focus:outline-none focus:border-[#a855f7]/40 w-full"
+            />
+          </div>
+        )}
         {filtered.length > 0 ? (
           filtered.map((item) => {
             const active = item.id === selectedId;

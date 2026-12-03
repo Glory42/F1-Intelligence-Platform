@@ -6,7 +6,6 @@ import { CompareSlotBadge } from './CompareSlotBadge';
 
 interface Side {
   select: ReactNode;
-  card: ReactNode;
   name: string | null;
   color: string;
 }
@@ -40,13 +39,7 @@ export function CompareLayout({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3">
-          {!isCareer && (
-            <div className="w-full sm:w-40">
-              <CompareYearSelect years={years} year={year} setYear={setYear} />
-            </div>
-          )}
-          <CompareModeToggle isCareer={isCareer} setIsCareer={setIsCareer} />
-          <div className="ml-auto flex gap-2">
+          <div className="flex gap-2">
             <button type="button" className={ACTION} onClick={onSwap} title="Swap A and B" aria-label="Swap A and B">
               <ArrowLeftRight size={11} aria-hidden="true" /> Swap
             </button>
@@ -54,38 +47,39 @@ export function CompareLayout({
               <Share2 size={11} aria-hidden="true" /> Share
             </button>
           </div>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {!isCareer && (
+              <div className="w-40">
+                <CompareYearSelect years={years} year={year} setYear={setYear} />
+              </div>
+            )}
+            <CompareModeToggle isCareer={isCareer} setIsCareer={setIsCareer} />
+          </div>
         </div>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
-        <aside className="space-y-3">
-          {a.card}
-          {b.card}
-        </aside>
-
-        <section className="min-w-0">
-          {status ?? (
-            <div key="content" className="fade-swap space-y-6 border border-white/[0.06] bg-black p-6">
-              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                <Zap size={11} aria-hidden="true" /> head-to-head comparison
-              </div>
-
-              <div className="flex items-center justify-between gap-4 font-mono text-[9px] uppercase tracking-wider text-white/80">
-                <span className="flex min-w-0 items-center gap-2">
-                  <CompareSlotBadge slot="A" color={a.color} />
-                  <span className="truncate">{a.name ?? '-'}</span>
-                </span>
-                <span className="flex min-w-0 items-center justify-end gap-2">
-                  <span className="truncate">{b.name ?? '-'}</span>
-                  <CompareSlotBadge slot="B" color={b.color} />
-                </span>
-              </div>
-
-              <div className="space-y-4">{stats}</div>
+      <section className="mx-auto w-full max-w-7xl">
+        {status ?? (
+          <div key="content" className="fade-swap space-y-6 border border-white/[0.06] bg-black p-6">
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              <Zap size={11} aria-hidden="true" /> head-to-head comparison
             </div>
-          )}
-        </section>
-      </div>
+
+            <div className="flex items-center justify-between gap-4 font-mono text-[9px] uppercase tracking-wider text-white/80">
+              <span className="flex min-w-0 items-center gap-2">
+                <CompareSlotBadge slot="A" color={a.color} />
+                <span className="truncate">{a.name ?? '-'}</span>
+              </span>
+              <span className="flex min-w-0 items-center justify-end gap-2">
+                <span className="truncate">{b.name ?? '-'}</span>
+                <CompareSlotBadge slot="B" color={b.color} />
+              </span>
+            </div>
+
+            <div className="space-y-4">{stats}</div>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

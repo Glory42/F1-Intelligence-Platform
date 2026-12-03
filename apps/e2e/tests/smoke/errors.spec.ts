@@ -16,6 +16,13 @@ test('the 404 page opens the search palette', async ({ page }) => {
   await expect(page.getByPlaceholder(/search drivers, teams, and circuits/i)).toBeVisible();
 });
 
+test('the 404 car revs when clicked', async ({ page }) => {
+  await page.goto('/a-page-that-never-existed');
+
+  await page.locator('[data-error-car]').click();
+  await expect(page.locator('[data-error-scene]')).toHaveClass(/is-revving/);
+});
+
 test('the 404 page is noindex and keeps the security headers', async ({ page }) => {
   const response = await page.goto('/a-page-that-never-existed');
 

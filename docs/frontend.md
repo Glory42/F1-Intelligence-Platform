@@ -154,10 +154,11 @@ second unrelated feature needs it.
   copy-link action, with the canonical URL shown once. `components/ui/Dialog.astro` is the reusable
   native `<dialog>` shell for future modals; `shareDialog.ts` builds the intents and owns the delegated
   open/copy handlers. Escape, the close button and a backdrop click all close it.
-- **Compare layout**: `CompareLayout.tsx` separates choosing from comparing: one top bar with both pickers,
-  season/career and swap/share, then the A/B entity cards and the head-to-head stats below. `Swap` swaps
-  the URL pair; `Share` opens the same global share dialog. Circuits use a bespoke
-  `CircuitCompareTool` with the same top-bar shape and no season/career toggle.
+- **Compare layout**: `CompareLayout.tsx` separates choosing from comparing: one top bar where each side is
+  the entity card itself (photo, number/team, nationality) and opens the search list, plus season/career
+  and swap/share; the head-to-head stats sit below. `Swap` swaps the URL pair; `Share` opens the same
+  global share dialog. Circuits use a bespoke `CircuitCompareTool` with the same card-selector, cards
+  and stats shape, no season/career toggle.
 - **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. Without it, pages use
   `activeSeasonYear()` (`lib/activeSeason.ts`): the current year once it has a completed race, otherwise the
   latest completed season. January therefore keeps showing the previous finale instead of an empty calendar.
@@ -192,7 +193,7 @@ second unrelated feature needs it.
 | `/offline` | Static fallback cached by the service worker; links the last visited race from the `/__last-race` cache entry. `noindex`, standalone styling, no app shell |
 | `/status` | `status`: public coverage/freshness per season (races, results, qualifying, predictions, scorecard), last completed race and known gaps. Server-rendered, `noindex`, linked from the sidebar utilities; 503 with a fallback when the API is down |
 | `/status` | `status`: public coverage/freshness per season (races, results, qualifying, predictions, scorecard), last completed race and known gaps. Server-rendered, `noindex`, linked from the sidebar utilities; 503 with a fallback when the API is down |
-| `/404` · `/500` | No data: one `ErrorState` panel each (`noindex`, branded recovery). Astro serves them for unmatched routes and thrown renders, so no visitor sees the bare Astro default |
+| `/404` · `/500` | No data: one interactive race-control `ErrorState` hero (purple car, pointer steering, click-to-rev) plus the shared "pit lane" quick links; `noindex`. Astro serves them for unmatched routes and thrown renders, so no visitor sees the bare Astro default |
 | `/error-probe` | No data: throws in dev so e2e proves the 500 path; 404 outside `import.meta.env.DEV` |
 | `/calendar.ics` | `races?year=` for this season and the next: every Sprint Qualifying, Sprint, Qualifying and Race start as an RFC 5545 feed (`lib/icalendar.ts`), linked from `/races` as `webcal://` and Google Calendar. No practice sessions: they aren't stored. 503 rather than an empty feed if this season can't be read, so subscribers never lose their events. Edge-cached like a page |
 | `/sitemap-dynamic.xml` | `races?year=` + `predictions/history?year=` + `drivers?year=` + `teams?year=` + `races/circuits`: the current season's detail pages, which the build-time `@astrojs/sitemap` can't list (`customSitemaps` adds it to `sitemap-index.xml`). Edge-cached like a page |

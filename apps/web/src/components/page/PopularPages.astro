@@ -1,0 +1,24 @@
+---
+import { buildNavGroups } from '@/components/layout/navLinks';
+
+const popular = buildNavGroups()
+  .flatMap((group) => group.destinations)
+  .filter((destination) => destination.href !== '/');
+---
+
+<nav aria-label="Popular pages" class="mx-auto mt-10 max-w-5xl border-t border-white/[0.06] pt-8">
+  <p class="text-center font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground">./pit lane · popular pages</p>
+  <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    {popular.map(({ href, label, icon: Icon }) => (
+      <li>
+        <a
+          href={href}
+          class="flex h-10 items-center gap-2 rounded-md border border-white/[0.06] px-3 text-[12px] text-muted-foreground transition-colors hover:border-white/[0.12] hover:bg-white/[0.02] hover:text-foreground"
+        >
+          <Icon size={14} className="shrink-0" />
+          <span class="capitalize">{label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

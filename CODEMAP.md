@@ -359,13 +359,13 @@ apps/web/
 │   │   ├── index.astro            # Home: season progress strip + next race, last race (Recap), championship blocks
 │   │   ├── prediction.astro       # Tabs: Upcoming (GP + sprint panels, model ratings) · Scorecard (history, calibration, Brier)
 │   │   ├── prediction/[id].astro  # Historical GP prediction: contribution breakdown, radar compare, what-if lab
-│   │   ├── 404.astro              # Branded not-found: search, popular pages, noindex (status 404)
-│   │   ├── 500.astro              # Branded render error: retry, report, noindex (status 500)
+│   │   ├── 404.astro              # Interactive race-control hero, search, popular pages, noindex (status 404)
+│   │   ├── 500.astro              # Interactive race-control hero, retry, report, popular pages, noindex (status 500)
 │   │   ├── error-probe.astro      # Dev-only page that throws, so e2e proves the 500 path (404 outside DEV)
 │   │   ├── health-quality.astro   # Dev-only data-quality dashboard (404-guarded outside DEV)
 │   │   ├── status.astro           # Public /status: freshness, season coverage, known gaps (noindex; 503 fallback)
 │   │   ├── offline.astro          # Prerendered offline fallback; links the last cached race
-│   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB); current-grid legend outside the tabs
+│   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB); current-grid legend under the subtitle
 │   │   ├── search-docs.json.ts    # Prerendered docs index (title/description/slug) for the search palette
 │   │   ├── docs-index.json.ts     # Prerendered headings index for in-docs search (slug/title/heading/anchor/depth)
 │   │   ├── calendar.ics.ts        # Subscribable iCalendar feed: this + next season's SQ/sprint/qualifying/race sessions (503, never empty, when the season can't be read)
@@ -415,7 +415,10 @@ apps/web/
 │   │   │   ├── TabIntro.astro         # Tab lead line + term legend (replaces footnote paragraphs under tables)
 │   │   │   ├── SectionKicker.astro    # "./label" section heading with optional link
 │   │   │   ├── EmptyState.astro       # Bordered "nothing here yet" / error message
-│   │   │   ├── ErrorState.astro       # Shared 404/500 panel: kicker, heading, message, action slot
+│   │   │   ├── ErrorState.astro       # Shared 404/500 race-control hero: car, click-to-rev, action slot
+│   │   │   ├── ErrorCar.astro         # Purple F1 car SVG for the error scene
+│   │   │   ├── errorScene.ts          # Error hero: pointer steering + click-to-rev car
+│   │   │   ├── PopularPages.astro     # "Pit lane" quick links shared by 404 and 500
 │   │   │   ├── YearSelect.astro       # Year selector; hrefFor (seasonTabHref) or extraParams keeps tab/filter on year change
 │   │   │   └── YearSelectLinks.astro  # Year selector using anchor links; used by driver/team profile pages
 │   │   ├── data/                  # Data display
@@ -440,7 +443,7 @@ apps/web/
 │   │   │   └── DriverIdentity.astro / TeamIdentity.astro  # Headshot/logo + linked name cell inside a DataRow
 │   │   └── ui/                    # Shadcn/ui primitives + generic widgets
 │   │       ├── table.tsx
-│   │       ├── search-select.tsx  # Generic autocomplete combobox; shared by Driver/TeamCompareTool
+│   │       ├── search-select.tsx  # Generic autocomplete combobox (text or entity-card trigger); shared by all compare tools
 │   │       ├── Dialog.astro       # Reusable native <dialog> shell with a global open/close script
 │   │       └── dialog.ts         # openDialog() + delegated open/close/backdrop handlers
 │   ├── features/
@@ -583,7 +586,7 @@ apps/web/
 │   │   │   │   ├── DriverCompareTool.tsx  # Driver head-to-head comparison: entity-specific config over shared compare pieces
 │   │   │   │   ├── CircuitCompareTool.tsx # Circuit pair from ?a=/?b= (client fetch of both details): top picker, stats, winners, swap/share
 │   │   │   │   ├── TeamCompareTool.tsx    # Team head-to-head comparison: entity-specific config over shared compare pieces
-│   │   │   │   ├── CompareLayout.tsx      # Top selection bar (pickers, year/mode, swap/share) + A/B cards and stats below
+│   │   │   │   ├── CompareLayout.tsx      # Top bar with entity-card selectors, year/mode, swap/share + centered stats
 │   │   │   │   ├── ComparisonRow.tsx      # Generic stat comparison bar; shared by Driver/TeamCompareTool
 │   │   │   │   ├── CompareEntityCard.tsx  # Generic profile card (slot badge + avatar/logo + name + subtitle); shared by both tools
 │   │   │   │   ├── CompareSlotBadge.tsx   # A/B side badge in the entity's colour
@@ -654,6 +657,7 @@ apps/web/
 │   │                              #   drivers, teams, races, race-events, strategy, race-story, telemetry, predictions,
 │   │                              #   sprint, history, quality: imported via the index.ts barrel as '@/types'
 │   ├── styles/
+│   │   ├── error-scene.css        # 404/500 stage: car, speed lines, track, glow, reduced-motion rules
 │   │   └── globals.css            # Tailwind base, dark/light tokens, literal-utility light overrides
 │   └── env.d.ts                   # Astro env type declarations
 ├── public/
@@ -788,7 +792,7 @@ apps/e2e/
 │       ├── branding.spec.ts        # /: dashboard title carries the brand exactly once
 │       ├── sidebar.spec.ts         # Season/Explore groups, active destination, collapse persists across reloads
 │       ├── security.spec.ts        # security headers on pages; unknown query params 301 to the plain page
-│       ├── errors.spec.ts          # branded 404 (search, popular links) and 500 (thrown render via /error-probe); noindex + headers
+│       ├── errors.spec.ts          # branded 404/500 race-control scene (car click, search, popular links); noindex + headers
 │       ├── export.spec.ts          # CSV/JSON downloads from race, sprint, standings and prediction tables
 │       ├── sitemap.spec.ts         # /sitemap-dynamic.xml lists the season's detail pages
 │       ├── mobile.spec.ts          # 375 px: no page scrolls sideways; wide charts scroll in their panel; sticky scorecard season; axe on a phone
