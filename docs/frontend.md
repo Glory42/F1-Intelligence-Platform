@@ -16,7 +16,7 @@ Cloudflare adapter, deployed to Cloudflare Pages. React is available as an islan
 |---|---|
 | Framework | Astro `output: 'server'`, `@astrojs/cloudflare` adapter |
 | Islands | React 18 via `@astrojs/react`: only where interactivity is required |
-| Styling | Tailwind, dark theme fixed on `<html class="dark">` |
+| Styling | Tailwind, dark by default, opt-in light theme via `data-theme` + a cookie |
 | Icons | `lucide-react` |
 | UI primitives | hand-rolled Astro/React + Tailwind, `clsx` + `tailwind-merge` only: no Radix, no `cva`, no animation plugin |
 | Fonts | Sora + JetBrains Mono variable fonts, self-hosted via `@fontsource-variable` and bundled by Vite |
@@ -243,11 +243,18 @@ Year-scoped pages read `?year=` from `Astro.url.searchParams`, defaulting to the
 
 ## Styling
 
-Tailwind for everything; the dark theme is fixed (`<html class="dark">`), colour tokens are CSS
-custom properties in `styles/globals.css`. `lib/f1/teamColors.ts` and `lib/f1/teamLogos.ts` map a
+Tailwind for everything; dark is the default (`<html class="dark" data-theme="dark">`), colour tokens
+are CSS custom properties in `styles/globals.css`. Visitors can switch to an opt-in light theme from the
+sidebar or mobile menu: the `theme` cookie is applied by `BaseLayout`'s head script before first paint
+and mirrored on `astro:before-swap`, so the edge cache still holds one cookie-free copy.
+`html[data-theme='light']` overrides the tokens and maps the literal `bg-black`/`text-white`/
+`border-white` utilities the dark-first components use; accent text passed as inline `rgb()`/hex is
+darkened for white, and chart chrome follows `--chart-grid`/`--chart-axis` (line labels use the
+foreground; stint bars get a hairline outline so light compounds stay visible). `theme.spec.ts` checks
+persistence and axe on key pages in light mode. `lib/f1/teamColors.ts` and `lib/f1/teamLogos.ts` map a
 `team_key` to an official hex colour / static logo path under `public/teams/`.
 
-Text meets WCAG AA (4.5:1) on the black page, and the axe smoke test enforces it:
+Text meets WCAG AA (4.5:1) on the page background in both themes, and the axe smoke test enforces it:
 - Secondary text is `text-muted-foreground` at full strength (5.8:1), never `/40`–`/70`.
 - Kickers (`./section` labels) use the accent at full colour, not a translucent tint.
 - Text in a team colour goes through `readableOnBlack()`, which lightens dark team colours just

@@ -2,6 +2,7 @@
 import { Menu, Search, X } from 'lucide-react';
 import SiteLogo from './SiteLogo.astro';
 import NavGroups from './NavGroups.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { activeDestination, buildNavGroups, buildNavUtilities } from './navLinks';
 
 const groups = buildNavGroups();
@@ -63,6 +64,7 @@ const active = activeDestination(groups, Astro.url.pathname);
         {label}
       </a>
     ))}
+    <ThemeToggle class="h-9 text-[13px]" />
   </div>
 </div>
 

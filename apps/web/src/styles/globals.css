@@ -76,6 +76,36 @@
     --surface:         0 0% 5%;
     --text-secondary:  0 0% 53%;
   }
+
+  /* Opt-in light theme: same tokens, inverted neutrals; the purple accent darkens for text contrast. */
+  html[data-theme='light'] {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 8%;
+    --card: 0 0% 98%;
+    --card-foreground: 0 0% 8%;
+    --primary: 271 81% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 20%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 38%;
+    --accent: 0 0% 94%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 88%;
+    --input: 0 0% 90%;
+    --ring: 271 81% 45%;
+    --accent-primary: 271 81% 42%;
+    --accent-bright: 271 81% 35%;
+    --accent-electric: 271 81% 42%;
+    --success: 142 71% 32%;
+    --surface: 0 0% 98%;
+    --text-secondary: 0 0% 35%;
+    --chart-grid: 0 0% 0% / 0.08;
+    --chart-axis: 0 0% 0% / 0.35;
+    color-scheme: light;
+  }
 }
 
 @layer base {
@@ -414,4 +444,91 @@ h3 { letter-spacing: -0.01em;  line-height: 1.2; }
   margin: 1rem 0;
   color: rgba(255,255,255,0.4);
   font-style: italic;
+}
+
+/* Light theme overrides for the site's heavily used literal black/white utilities.
+   Components are written against the dark theme; these rules relocate those values
+   without touching every component. Hover-only classes are handled separately so
+   they do not tint at rest. */
+[data-theme='light'] .bg-black {
+  background-color: hsl(var(--background));
+}
+[data-theme='light'] .text-white {
+  color: hsl(var(--foreground));
+}
+[data-theme='light'] .border-white {
+  border-color: rgba(0, 0, 0, 0.12);
+}
+[data-theme='light'] .bg-\[\#0a0a0a\],
+[data-theme='light'] .bg-\[\#080808\] {
+  background-color: hsl(var(--card));
+}
+[data-theme='light'] .text-\[\#a855f7\] {
+  color: hsl(271 81% 38%);
+}
+[data-theme='light'] [class^='bg-white/'],
+[data-theme='light'] [class*=' bg-white/'] {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+[data-theme='light'] [class^='bg-black/'],
+[data-theme='light'] [class*=' bg-black/'] {
+  background-color: rgba(0, 0, 0, 0.35);
+}
+[data-theme='light'] [class^='border-white/'],
+[data-theme='light'] [class*=' border-white/'] {
+  border-color: rgba(0, 0, 0, 0.1);
+}
+[data-theme='light'] [class^='text-white/'],
+[data-theme='light'] [class*=' text-white/'] {
+  color: rgba(0, 0, 0, 0.68);
+}
+[data-theme='light'] [class^='divide-white/'],
+[data-theme='light'] [class*=' divide-white/'] {
+  border-color: rgba(0, 0, 0, 0.08);
+}
+[data-theme='light'] [class*=' hover:bg-white']:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+[data-theme='light'] [class*=' hover:text-white']:hover {
+  color: hsl(var(--foreground));
+}
+[data-theme='light'] [class*=' hover:border-white']:hover {
+  border-color: rgba(0, 0, 0, 0.2);
+}
+[data-theme='light'] .panel {
+  border-color: rgba(0, 0, 0, 0.08);
+  background: linear-gradient(160deg, #ffffff, #f6f6f6);
+}
+[data-theme='light'] .glass-heavy {
+  background-color: rgba(255, 255, 255, 0.94);
+}
+[data-theme='light'] .text-red-400 { color: #b91c1c; }
+[data-theme='light'] .text-green-400 { color: #15803d; }
+[data-theme='light'] .text-amber-400 { color: #b45309; }
+[data-theme='light'] .text-emerald-300 { color: #047857; }
+[data-theme='light'] .text-yellow-400 { color: #a16207; }
+[data-theme='light'] .text-\[\#c084fc\],
+[data-theme='light'] .text-purple-400 { color: #6d28d9; }
+[data-theme='light'] .text-blue-400 { color: #1d4ed8; }
+[data-theme='light'] .text-orange-400 { color: #c2410c; }
+[data-theme='light'] .text-sky-400 { color: #0369a1; }
+[data-theme='light'] .text-cyan-400 { color: #0e7490; }
+[data-theme='light'] .text-pink-400 { color: #be185d; }
+[data-theme='light'] .text-rose-400 { color: #be123c; }
+[data-theme='light'] [class^='text-yellow-500/'],
+[data-theme='light'] [class*=' text-yellow-500/'] { color: #713f12; }
+/* Accent text is passed as inline rgb() in several shared components; darken it for white. */
+[data-theme='light'] [style*='rgb(168,85,247)'] { color: #6d28d9 !important; }
+[data-theme='light'] [style*='rgb(249,115,22)'] { color: #c2410c !important; }
+[data-theme='light'] [style*='rgb(245,158,11)'] { color: #b45309 !important; }
+[data-theme='light'] [style*='#a855f7'] { color: #6d28d9 !important; }
+[data-theme='light'] [style*='#f97316'] { color: #c2410c !important; }
+[data-theme='light'] [style*='#f59e0b'] { color: #b45309 !important; }
+[data-theme='light'] .stint-bar {
+  stroke: rgba(0, 0, 0, 0.25);
+  stroke-width: 0.5;
+}
+[data-theme='light'] ::selection {
+  background: rgba(124, 58, 237, 0.25);
+  color: #111;
 }

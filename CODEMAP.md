@@ -405,6 +405,7 @@ apps/web/
 │   │   │   ├── MobileNav.astro    # Mobile top bar + drawer with the same grouped list + focus-trap script
 │   │   │   ├── NavGroups.astro    # The grouped destination list both Sidebar and MobileNav render
 │   │   │   ├── SiteLogo.astro     # Brand mark SVG
+│   │   │   ├── ThemeToggle.astro  # Sidebar/mobile light-dark switch (icons+label via data-theme CSS)
 │   │   │   ├── navLinks.ts        # buildNavGroups() + buildNavUtilities(isDev) + activeDestination(): nav model
 │   │   │   └── Footer.astro       # Shared footer
 │   │   ├── page/                  # Page chrome
@@ -645,7 +646,7 @@ apps/web/
 │   │                              #   drivers, teams, races, race-events, strategy, race-story, telemetry, predictions,
 │   │                              #   sprint, history, quality: imported via the index.ts barrel as '@/types'
 │   ├── styles/
-│   │   └── globals.css            # Tailwind base + CSS custom properties
+│   │   └── globals.css            # Tailwind base, dark/light tokens, literal-utility light overrides
 │   └── env.d.ts                   # Astro env type declarations
 ├── public/
 │   ├── _headers                   # HSTS/CSP/etc. for prerendered docs and static assets (Pages bypasses middleware)

@@ -3,6 +3,7 @@ import { Search, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { SITE_NAME } from '@/lib/site';
 import SiteLogo from './SiteLogo.astro';
 import NavGroups from './NavGroups.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { activeDestination, buildNavGroups, buildNavUtilities } from './navLinks';
 
 const groups = buildNavGroups();
@@ -50,6 +51,7 @@ const active = activeDestination(groups, Astro.url.pathname);
         <span class="sidebar-label">{label}</span>
       </a>
     ))}
+    <ThemeToggle />
     <button
       id="sidebar-toggle"
       type="button"
