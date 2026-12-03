@@ -159,7 +159,7 @@ second unrelated feature needs it.
 | `/prediction` | Upcoming tab: `predictions/upcoming` + `sprint/upcoming` + `predictions/standings` · Scorecard tab: `predictions/history?year=` + `predictions/accuracy` |
 | `/prediction/[id]` | `predictions/race/:id` |
 | `/prediction/sprint/[id]` | `sprint/race/:id` |
-| `/races` · `/races/[id]` · `/races/[id]/sprint` | `races?year=` · `races/:id/page?session=race` · `races/:id/page?session=sprint`: results, qualifying, laps, prediction, long runs, the four event feeds (each tab shown only when it has data) and the circuit's recent seasons. `?tab=` picks the open panel server-side; query params are preserved in tab links |
+| `/races` · `/races/[id]` · `/races/[id]/sprint` | `races?year=` · `races/:id/page?session=race` · `races/:id/page?session=sprint`: results, qualifying, laps, prediction, long runs, the four event feeds (each tab shown only when it has data) and the circuit's recent seasons. The hero carries a weekend schedule strip (stored sessions only: SQ/Sprint/Quali/Race) in the visitor's timezone, marking done and next. `?tab=` picks the open panel server-side; query params are preserved in tab links |
 | `/races/[id]/race-story` | `races/:id/race-story` (`?session=sprint` for the sprint) |
 | `/races/[id]/telemetry` | `races/:id/telemetry?session=&a=&b=`: drivers picked with a plain GET form |
 | `/circuits` · `/circuits/[key]` | `races/circuits` · `races/circuit/:key` (Overview / Winners / Dominance tabs) + `races/circuit/:key/telemetry` (Telemetry tab) |

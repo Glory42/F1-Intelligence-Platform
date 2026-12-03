@@ -1,8 +1,9 @@
 ---
-import { MapPin, CalendarDays, RotateCcw, Gauge, CloudSun, Zap, CheckCircle2, Timer } from 'lucide-react';
+import { MapPin, CalendarDays, RotateCcw, Gauge, CloudSun, Zap, CheckCircle2, Timer, Check } from 'lucide-react';
 import RaceYearSelect from './RaceYearSelect.astro';
 import LocalTime from '@/components/data/LocalTime.astro';
 import type { PredictionAccent } from '@/features/predictions/types';
+import type { WeekendSession } from '@/features/hub/nextSession';
 
 interface Props {
   kicker: string;
@@ -16,6 +17,7 @@ interface Props {
   lengthKm: string | number;
   weather?: string | null;
   conditions: { label: string; val: string | number }[];
+  schedule: WeekendSession[];
   fastestLap?: { code: string; timeStr: string | null } | null;
   accent: PredictionAccent;
   countdown?: { id: string; date: string; borderClass: string; digitClass: string } | null;
@@ -26,7 +28,7 @@ interface Props {
 
 const {
   kicker, statusIcon, statusLabel, statusToneClass, raceName, circuit, date,
-  lapsLabel, lengthKm, weather, conditions, fastestLap, accent, countdown,
+  lapsLabel, lengthKm, weather, conditions, schedule, fastestLap, accent, countdown,
   yearItems, currentYear, yearVariant = 'purple',
 } = Astro.props;
 ---
@@ -64,6 +66,28 @@ const {
     <span class="flex items-center gap-1.5"><Gauge size={11} />{lengthKm} km</span>
     {weather && <><span class="text-white/20">·</span><span class="flex items-center gap-1.5 capitalize"><CloudSun size={11} />{weather}</span></>}
   </div>
+
+  {schedule.length > 0 && (
+    <ol aria-label="Weekend schedule" class="flex flex-wrap gap-px bg-white/[0.04]">
+      {schedule.map((session) => (
+        <li
+          aria-current={session.state === 'next' ? 'step' : undefined}
+          class="flex min-w-[92px] flex-col gap-0.5 bg-[#0a0a0a] px-3 py-2"
+          style={session.state === 'next' ? `box-shadow: inset 2px 0 0 rgb(${accent.rgb})` : undefined}
+        >
+          <span class="flex items-center gap-1 font-mono text-[7px] uppercase tracking-widest text-muted-foreground">
+            {session.state === 'done' && <Check size={8} className="text-emerald-300" aria-hidden="true" />}
+            {session.label}
+          </span>
+          <LocalTime
+            datetime={session.date}
+            format="session"
+            class={`font-mono text-[10px] ${session.state === 'next' ? 'text-foreground' : 'text-muted-foreground'}`}
+          />
+        </li>
+      ))}
+    </ol>
+  )}
 
   {(conditions.length > 0 || fastestLap) && (
     <div class="inline-flex flex-wrap gap-px bg-white/[0.04]">

@@ -19,7 +19,7 @@ import { errorDetail, errorTitle, missingPageStatus } from '@/lib/renderHealth';
 const {
   error, race, results, qualifying: sqGrid, laps, driverMap, events, eventTabs, raceYear, prediction, podium, confidence,
   predCorrect, actualWinnerName, isDone: isSprintDone, status, sessionDate, countdownTo, conditions, fastestLap,
-  yearItems, links, tabs, activeTab,
+  yearItems, links, schedule, tabs, activeTab,
 } = await loadRacePageData('sprint', Number(Astro.params.id), { tab: Astro.url.searchParams.get(TAB_PARAM) });
 Astro.response.status = missingPageStatus(!error);
 ---
@@ -60,6 +60,7 @@ Astro.response.status = missingPageStatus(!error);
               accent={SPRINT_ACCENT}
               countdown={countdownTo ? { id: 'sprint-countdown', date: countdownTo, borderClass: 'border-orange-500/20', digitClass: 'sprint-cd' } : null}
               yearItems={yearItems}
+              schedule={schedule}
               currentYear={raceYear}
               yearVariant="orange"
             />

@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import { weekendSessions, type WeekendSession } from '@/features/hub/nextSession';
 import { gridDrops, type GridDrop } from './gridPenalties';
 import { NO_RACE_EVENTS, raceEventTabs, type RaceEventTab, type RaceEvents } from './loadRaceEvents';
 import {
@@ -41,6 +42,7 @@ export interface RacePageData {
   fastestLap: { code: string; timeStr: string | null } | null;
   yearItems: Array<{ year: number; href: string }>;
   links: Array<{ href: string; label: string }>;
+  schedule: WeekendSession[];
   tabs: RacePageTab[];
   activeTab: string;
 }
@@ -56,7 +58,7 @@ const NO_RACE: RacePageData = {
   events: NO_RACE_EVENTS, eventTabs: [], raceYear: 0,
   prediction: null, podium: [], confidence: 0, predCorrect: null, actualWinnerName: null, isDone: false,
   status: { icon: 'timer', label: '', toneClass: MUTED_TONE }, sessionDate: null, countdownTo: null,
-  conditions: [], fastestLap: null, yearItems: [], links: [], tabs: [], activeTab: 'circuit',
+  conditions: [], fastestLap: null, yearItems: [], links: [], schedule: [], tabs: [], activeTab: 'circuit',
 };
 
 function sessionDataOf(page: RacePageResponse): SessionData {
@@ -139,6 +141,7 @@ export async function loadRacePageData(
           { href: `/races/${race.id}/telemetry${behaviour.analysisQuery.telemetry}`, label: 'Telemetry' },
         ]
       : [],
+    schedule: weekendSessions(race, now),
     tabs,
     activeTab: tabs.find((candidate) => candidate.id === tab)?.id ?? tabs[0].id,
   };

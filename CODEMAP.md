@@ -480,7 +480,7 @@ apps/web/
 │   │   │       ├── RaceResultsTable.tsx   # Race results with team color dots; flColor prop for sprint (orange)
 │   │   │       ├── QualifyingGrid.tsx     # Qualifying session grid; labelPrefix prop ("Q" or "SQ")
 │   │   │       ├── RaceYearSelect.astro   # Year selector for race/sprint detail; variant="orange"|"purple", extraParams prop
-│   │   │       ├── RaceHeroInfo.astro     # Hero left column: status badge, meta, conditions strip, countdown (accent prop)
+│   │   │       ├── RaceHeroInfo.astro     # Hero left column: status badge, meta, weekend schedule strip, conditions, countdown (accent prop)
 │   │   │       └── RacePredictionPanel.astro  # Hero right column: predicted winner + podium (accent prop)
 │   │   ├── telemetry/
 │   │   │   ├── telemetryCompare.ts    # lapDelta(), sectorBounds(), miniSectorWinners(): two resampled laps compared
