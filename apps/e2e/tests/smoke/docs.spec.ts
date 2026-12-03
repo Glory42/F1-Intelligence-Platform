@@ -45,8 +45,8 @@ test('the docs navigation announces the current doc and section', async ({ page 
   const docsNav = page.getByRole('navigation', { name: 'All docs' });
   await expect(docsNav.getByRole('link', { name: 'Frontend' })).toHaveAttribute('aria-current', 'page');
 
-  const toc = page.getByRole('navigation', { name: 'On this page' });
-  await expect(toc.locator('[aria-current="location"]')).toHaveCount(1);
+  // Attribute locator: the rail is hidden below xl, and getByRole skips hidden elements.
+  await expect(page.locator('[aria-label="On this page"] [aria-current="location"]')).toHaveCount(1);
 });
 
 test('search also works from inside a doc', async ({ page }) => {
