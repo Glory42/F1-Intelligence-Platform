@@ -1,15 +1,18 @@
 import tseslint from 'typescript-eslint';
 import astro from 'eslint-plugin-astro';
 import reactHooks from 'eslint-plugin-react-hooks';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
 
 // max-lines counts real code: blank lines and comments don't count toward the limit.
 const maxLines = (max) => ['error', { max, skipBlankLines: true, skipComments: true }];
 
 export default [
-  { ignores: ['dist/**', '.astro/**', 'node_modules/**', 'src/env.d.ts', '.wrangler/**'] },
+  { ignores: ['dist/**', '.astro/**', 'node_modules/**', 'src/env.d.ts', '.wrangler/**', 'coverage/**'] },
 
   // .astro parsing (parser + plugin, no opinionated style rules)
   ...astro.configs['flat/base'],
+  // Accessibility rules for .astro markup.
+  ...astro.configs['flat/jsx-a11y-recommended'],
 
   // TS / TSX parsing
   {
@@ -17,6 +20,17 @@ export default [
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+  },
+
+  // Accessibility rules for the interactive React islands.
+  {
+    files: ['src/**/*.tsx'],
+    plugins: { 'jsx-a11y': jsxA11y },
+    rules: {
+      ...jsxA11y.flatConfigs.recommended.rules,
+      // The command palette focuses its input when the dialog opens: that is the intended interaction.
+      'jsx-a11y/no-autofocus': 'off',
     },
   },
 

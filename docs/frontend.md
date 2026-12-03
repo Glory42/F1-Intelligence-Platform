@@ -284,6 +284,14 @@ Text meets WCAG AA (4.5:1) on the page background in both themes, and the axe sm
   enough. Lines, dots and bars keep the official colour.
 - Purely decorative text (watermarks) is drawn with CSS `content`, so it isn't read or checked.
 
+ESLint enforces accessibility in both template languages: `eslint-plugin-astro`'s
+`flat/jsx-a11y-recommended` for `.astro`, and `eslint-plugin-jsx-a11y`'s recommended set for `.tsx`.
+The documented exceptions are deliberate: command-palette `autoFocus` (the dialog's whole point),
+image `onerror` fallbacks, the scrollable chart panel's `tabindex`, the combobox options driven by
+`aria-activedescendant`, and team radio without captions. Doc code blocks use Shiki's
+`github-dark-high-contrast` theme, and the rehype pass gives wide prose tables `tabindex="0"` so they
+are keyboard-scrollable.
+
 Phones (375 px) never scroll the page sideways (`mobile.spec.ts`):
 - `LineChart` keeps at least 80% of its design width and scrolls inside its panel.
 - Wide tables either condense below `sm` (hide a redundant column, tighter cells) or keep their
