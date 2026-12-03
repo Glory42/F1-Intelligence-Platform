@@ -132,6 +132,6 @@ test('the open palette has no serious accessibility violations', async ({ page }
   const { violations } = await new AxeBuilder({ page }).analyze();
   const blocking = violations
     .filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''))
-    .map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`);
+    .map((violation) => `${violation.id}: ${violation.nodes.map((node) => `${node.target.join(' ')} => ${node.failureSummary}`).join(' | ')}`);
   expect(blocking).toEqual([]);
 });

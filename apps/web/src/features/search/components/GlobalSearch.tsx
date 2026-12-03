@@ -76,7 +76,7 @@ export function GlobalSearch({ initiallyOpen = false }: GlobalSearchProps) {
       >
         <Command
           label="Global Command Menu"
-          className="glass-heavy flex w-full flex-col overflow-hidden rounded-xl border border-white/10 shadow-2xl"
+          className="flex w-full flex-col overflow-hidden rounded-xl border border-white/10 bg-background shadow-2xl"
         >
         {/* Search input header */}
         <div className="flex items-center border-b border-white/10 px-3">
