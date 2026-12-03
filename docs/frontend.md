@@ -239,7 +239,9 @@ Year-scoped pages read `?year=` from `Astro.url.searchParams`, defaulting to the
   charts and reads out the running order, keyboard and touch included. The `<desc>` summary always lists
   every series, so hiding a line never hides it from assistive tech.
 - No chart libraries: charts are hand-rolled SVG (`LapChart.astro`, `CalibrationChart.astro`,
-  `DriverRadarCompare.astro`). No heavy animation libraries.
+  `DriverRadarCompare.astro`). No heavy animation libraries. The radar's two drivers are labelled
+  native `<select>`s, so keyboard and screen-reader selection is the platform's own; a change redraws
+  the profile and the win-probability readout.
 - Small co-located `<script>` blocks in `.astro` files are fine for view-local behaviour
   (tab toggles, countdowns: see `features/races/raceTabs.ts`).
 - **Times go through `<LocalTime datetime format>`** (`components/data/`), never `toLocaleString()` in

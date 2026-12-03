@@ -8,6 +8,10 @@ interface Props {
 }
 
 const { drivers, features, accent } = Astro.props;
+const slots = [
+  { key: 'a', label: 'Driver Alpha', index: 0 },
+  { key: 'b', label: 'Driver Beta', index: 1 },
+] as const;
 
 const options = drivers.map((d) => ({
   code: d.driver.code,
@@ -27,32 +31,29 @@ const payload = JSON.stringify({ options, features, accent }).replace(/</g, '\\u
   <div class="radar-compare panel p-5 space-y-4" data-radar>
     <script type="application/json" is:inline data-radar-payload set:html={payload} />
     <div class="grid grid-cols-2 gap-3">
-      {(['a', 'b'] as const).map((slot, slotIdx) => (
-        <div>
-          <div class="text-[11px] text-muted-foreground mb-1">Driver {slot === 'a' ? 'Alpha' : 'Beta'}</div>
-          <div class="relative">
-            <button type="button" data-role={`btn-${slot}`} class="w-full bg-black border border-white/[0.08] px-2 py-2 font-mono text-[10px] tracking-wider text-left text-foreground focus:outline-none flex items-center justify-between">
-              <span data-role={`label-${slot}`}>{drivers[slotIdx]?.driver.code} – {drivers[slotIdx]?.driver.lastName}</span>
-              <span class="text-muted-foreground ml-2">▾</span>
-            </button>
-            <div data-role={`panel-${slot}`} class="absolute z-50 w-full border border-white/[0.12] hidden" style="max-height:180px;overflow-y:auto;top:100%;left:0;background:#080808">
+      {slots.map((slot) => (
+        <label class="block">
+          <span class="block text-[11px] text-muted-foreground mb-1">{slot.label}</span>
+          <span class="relative block">
+            <select
+              data-role={`select-${slot.key}`}
+              class="w-full appearance-none bg-black border border-white/[0.08] px-2 py-2 pr-7 font-mono text-[10px] tracking-wider text-foreground focus:outline-none focus:border-[#a855f7]/70"
+            >
               {drivers.map((d, i) => (
-                <div class="dd-opt px-2 py-[7px] font-mono text-[10px] tracking-wider cursor-pointer hover:bg-white/[0.05]" data-idx={i} data-selected={i === slotIdx ? 'true' : null}>
-                  {d.driver.code} – {d.driver.lastName}
-                </div>
+                <option value={i} selected={i === slot.index}>{d.driver.code} – {d.driver.lastName}</option>
               ))}
-            </div>
-          </div>
-        </div>
+            </select>
+            <span aria-hidden="true" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground text-[9px]">▾</span>
+          </span>
+        </label>
       ))}
     </div>
     <div data-role="bars" class="space-y-3"></div>
   </div>
 </div>
 
-<style define:vars={{ accent: accent.hex, accentBorder: `rgba(${accent.rgb},0.3)`, accentSoft: `rgba(${accent.rgb},0.08)` }}>
-  .radar-compare [data-role^='btn-']:hover { border-color: var(--accentBorder); }
-  .radar-compare .dd-opt[data-selected] { background: var(--accentSoft); color: var(--accent); }
+<style define:vars={{ accent: accent.hex }}>
+  .radar-compare select:hover { border-color: var(--accent); }
 </style>
 
 <script>
@@ -150,34 +151,10 @@ const payload = JSON.stringify({ options, features, accent }).replace(/</g, '\\u
           </div>`;
       }
 
-      const wireDropdown = (slot: 'a' | 'b', onSelect: (i: number) => void) => {
-        const btn = root.querySelector<HTMLElement>(`[data-role="btn-${slot}"]`);
-        const panel = root.querySelector<HTMLElement>(`[data-role="panel-${slot}"]`);
-        const label = root.querySelector<HTMLElement>(`[data-role="label-${slot}"]`);
-        btn?.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const other = root.querySelector<HTMLElement>(`[data-role="panel-${slot === 'a' ? 'b' : 'a'}"]`);
-          other?.classList.add('hidden');
-          panel?.classList.toggle('hidden');
-        });
-        panel?.querySelectorAll<HTMLElement>('.dd-opt').forEach((opt) => {
-          opt.addEventListener('click', () => {
-            const idx = Number(opt.dataset.idx);
-            if (label) label.textContent = opt.textContent?.trim() ?? '';
-            panel.querySelectorAll<HTMLElement>('.dd-opt').forEach((o) => o.removeAttribute('data-selected'));
-            opt.setAttribute('data-selected', 'true');
-            panel.classList.add('hidden');
-            onSelect(idx);
-          });
-        });
-      };
-
-      document.addEventListener('click', () => {
-        root.querySelectorAll<HTMLElement>('[data-role^="panel-"]').forEach((p) => p.classList.add('hidden'));
-      });
-
-      wireDropdown('a', (i) => { idxA = i; render(); });
-      wireDropdown('b', (i) => { idxB = i; render(); });
+      const selectA = root.querySelector<HTMLSelectElement>('[data-role="select-a"]');
+      const selectB = root.querySelector<HTMLSelectElement>('[data-role="select-b"]');
+      selectA?.addEventListener('change', () => { idxA = Number(selectA.value); render(); });
+      selectB?.addEventListener('change', () => { idxB = Number(selectB.value); render(); });
       render();
     });
   }

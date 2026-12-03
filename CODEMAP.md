@@ -462,7 +462,7 @@ apps/web/
 │   │   │       ├── PredictionOutcomeBanner.astro   # Predicted → actual winner banner
 │   │   │       ├── ContributionBar.astro           # "why {CODE}": stacked bar of each feature's share of the driver's edge over the field
 │   │   │       ├── PredictionDriverTable.astro     # Full ranked driver table (accent via scoped <style define:vars>)
-│   │   │       ├── DriverRadarCompare.astro        # 2-driver radar of features ranked within the field; bundled <script> reads a JSON payload node
+│   │   │       ├── DriverRadarCompare.astro        # 2-driver radar; two labelled native selects redraw it from a JSON payload node
 │   │   │       ├── ModelWeightsGrid.astro          # Feature-weight grid (rendered xl + mobile per page)
 │   │   │       ├── ModelRatingsTable.astro         # /prediction: season-average model rating per driver
 │   │   │       ├── WhatIfLab.astro                 # Re-weight sliders scale each feature's term; whatIfProbabilities() in-browser
