@@ -53,6 +53,17 @@ export function useGlobalSearch({ initiallyOpen = false }: GlobalSearchOptions =
   const [attempt, setAttempt] = useState(0);
   const openRef = useRef(open);
   openRef.current = open;
+  // Captured before the palette mounts: cmdk's autoFocus replaces activeElement straight away.
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  // The lazy loader mounts the palette alread-open, so the first render is the last chance to see the trigger.
+  if (initiallyOpen && returnFocusRef.current === null && typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+    returnFocusRef.current = document.activeElement;
+  }
+
+  function openPalette() {
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setOpen(true);
+  }
 
   function close() {
     setClosing(true);
@@ -69,7 +80,7 @@ export function useGlobalSearch({ initiallyOpen = false }: GlobalSearchOptions =
         if (openRef.current) {
           close();
         } else {
-          setOpen(true);
+          openPalette();
         }
       } else if (e.key === "Escape" && openRef.current) {
         close();
@@ -81,7 +92,7 @@ export function useGlobalSearch({ initiallyOpen = false }: GlobalSearchOptions =
   }, []);
 
   useEffect(() => {
-    const handleOpen = () => setOpen(true);
+    const handleOpen = () => openPalette();
     window.addEventListener("open-global-search", handleOpen);
     return () => window.removeEventListener("open-global-search", handleOpen);
   }, []);
@@ -122,6 +133,7 @@ export function useGlobalSearch({ initiallyOpen = false }: GlobalSearchOptions =
   }
 
   return {
+    returnFocusRef,
     isVisible: open || closing,
     closing,
     results,

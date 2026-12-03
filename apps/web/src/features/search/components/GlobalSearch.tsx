@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Command } from "cmdk";
 import { Search } from "lucide-react";
 import { useGlobalSearch } from "@/features/search/useGlobalSearch";
@@ -11,13 +11,50 @@ interface GlobalSearchProps {
 }
 
 const FILTERS: SearchFilter[] = ['all', 'drivers', 'teams', 'circuits', 'races', 'pages'];
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function trapTab(event: KeyboardEvent, panel: HTMLElement): void {
+  if (event.key !== 'Tab') return;
+  const nodes = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
+  if (nodes.length === 0) return;
+  const first = nodes[0];
+  const last = nodes[nodes.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !panel.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !panel.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
+}
 
 export function GlobalSearch({ initiallyOpen = false }: GlobalSearchProps) {
-  const { isVisible, closing, results, docs, recent, loading, error, retry, close, selectResult } = useGlobalSearch({ initiallyOpen });
+  const { returnFocusRef, isVisible, closing, results, docs, recent, loading, error, retry, close, selectResult } = useGlobalSearch({ initiallyOpen });
   const [activeFilter, setActiveFilter] = useState<SearchFilter>('all');
   const [query, setQuery] = useState('');
+  const panelRef = useRef<HTMLDivElement>(null);
   // Empty query is the browse state: only the core entities and recents, never every race or doc.
   const typed = query.trim().length > 0;
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!isVisible || !panel) return;
+
+    const background = Array.from(document.body.children)
+      .filter((element): element is HTMLElement => element instanceof HTMLElement && !element.contains(panel));
+    background.forEach((element) => element.setAttribute('inert', ''));
+
+    const onKeyDown = (event: KeyboardEvent) => trapTab(event, panel);
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      background.forEach((element) => element.removeAttribute('inert'));
+      const returnTo = returnFocusRef.current;
+      if (returnTo && returnTo !== document.body) returnTo.focus();
+    };
+  }, [isVisible]);
 
   if (!isVisible) return null;
 
@@ -29,7 +66,14 @@ export function GlobalSearch({ initiallyOpen = false }: GlobalSearchProps) {
         onClick={close}
       />
 
-      <div className={`search-panel relative z-10 w-[90vw] max-w-[500px] ${closing ? 'closing' : ''}`}>
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Global search"
+        aria-busy={loading || undefined}
+        className={`search-panel relative z-10 w-[90vw] max-w-[500px] ${closing ? 'closing' : ''}`}
+      >
         <Command
           label="Global Command Menu"
           className="glass-heavy flex w-full flex-col overflow-hidden rounded-xl border border-white/10 shadow-2xl"
@@ -58,6 +102,7 @@ export function GlobalSearch({ initiallyOpen = false }: GlobalSearchProps) {
               <button
                 key={filter}
                 onClick={() => setActiveFilter(filter)}
+                aria-pressed={active}
                 className={`font-mono text-[8px] tracking-widest uppercase px-2.5 py-1 border transition-colors duration-150 focus:outline-none shrink-0 ${
                   active
                     ? 'border-[#a855f7]/60 bg-[#a855f7]/10 text-[#a855f7]'
@@ -70,8 +115,14 @@ export function GlobalSearch({ initiallyOpen = false }: GlobalSearchProps) {
           })}
         </div>
 
+        {loading && !error && (
+          <p role="status" className="border-b border-white/10 px-3 py-2 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+            Searching…
+          </p>
+        )}
+
         {error ? (
-          <div className="p-6 text-center">
+          <div role="alert" className="p-6 text-center">
             <p className="text-sm text-muted-foreground">Search is unavailable right now.</p>
             <button
               type="button"
