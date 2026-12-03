@@ -462,7 +462,7 @@ apps/web/
 │   │   ├── races/
 │   │   │   ├── loadRacePageData.ts    # loadRacePageData(kind, id, { now, tab }): one /races/:id/page read; resolves the ?tab= panel
 │   │   │   ├── raceSessionBehaviour.ts # GP vs sprint descriptor: session, status rules, visible tabs, labels, accent
-│   │   │   ├── raceTabs.ts            # initRaceCountdown() + initRaceTabs(): link tabs (pushState, arrows), observer cleanup on swap
+│   │   │   ├── raceTabs.ts            # initRaceCountdown() (shared ticker) + initRaceTabs(): tabs + observer cleanup on swap
 │   │   │   ├── raceEventDisplay.ts    # timeOf(), dotColor(): shared by the three Race Event list components
 │   │   │   ├── raceCalendarFeed.ts    # raceCalendarEvents() (stable UID per race + session) + buildRaceCalendar(): the /calendar.ics feed
 │   │   │   ├── calendar.ts            # calendarEntries() (sprint weekends → two entries, filter, sort), calendarQuery(), calendarSummary()
@@ -612,6 +612,7 @@ apps/web/
 │   │   ├── canonicalHost.ts       # canonicalHostRedirect(): the production *.pages.dev address → 301 to the custom domain (previews stay)
 │   │   ├── icalendar.ts           # serializeCalendar() + foldLine(): RFC 5545 (CRLF, 75-octet folding, TEXT escaping)
 │   │   ├── localTime.ts           # formatUtc() / formatLocal() / localiseTimes(): the session/datetime/date formats LocalTime renders
+│   │   ├── countdown.ts           # countdown()/countdownLabel() + runCountdown(): hidden-tab pause, live state, stop on swap
 │   │   ├── sitemap.ts             # loadSitemapSources(year) + sitemapPaths() + renderUrlset(): the dynamic sitemap
 │   │   ├── shareImage.ts          # shareImageKey/Url(), raceShareImage(), predictionShareImage(), race/predictionShareCard(): shared with apps/og (ADR 0016)
 │   │   ├── apiCache.ts            # fetchApiCached(): API answers kept in the site's edge Cache API (held as long as a page; the API's shorter max-age wins inside a write window): each site→API fetch is a billed Worker request; writes handed to ctx.waitUntil

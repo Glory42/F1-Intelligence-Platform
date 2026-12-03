@@ -709,6 +709,24 @@ export const racePageFixtures: Record<string, RacePageResponse> = {
     qualifying: lastRaceDetailResponse.qualifying, laps: lastRaceDetailResponse.laps,
     prediction: null, longRuns: [], events: quietEvents, circuitHistory: circuitDetailResponse.history,
   },
+  '40:race': {
+    session: 'race',
+    race: {
+      ...race, id: 40, roundNumber: 1, name: 'Future Grand Prix', status: 'scheduled',
+      raceDate: '2030-03-01', raceDateUtc: '2030-03-01T15:00:00.000Z', qualifyingDate: '2030-02-28T15:00:00.000Z',
+    },
+    results: [], qualifying: [], laps: [], prediction: null, longRuns: [], events: quietEvents,
+    circuitHistory: circuitDetailResponse.history,
+  },
+  '41:race': {
+    session: 'race',
+    race: {
+      ...race, id: 41, roundNumber: 2, name: 'Delayed Grand Prix', status: 'scheduled',
+      raceDate: '2020-03-01', raceDateUtc: '2020-03-01T15:00:00.000Z',
+    },
+    results: [], qualifying: [], laps: [], prediction: null, longRuns: [], events: quietEvents,
+    circuitHistory: circuitDetailResponse.history,
+  },
   '2:sprint': {
     session: 'sprint', race: sprintDetailResponse.race, results: sprintDetailResponse.results,
     qualifying: [], laps: sprintDetailResponse.laps, prediction: trimPrediction(sprintDetailResponse.prediction),

@@ -1,32 +1,31 @@
-let countdownTimer: ReturnType<typeof setInterval> | null = null;
+import { parseCountdownDate, runCountdown } from '@/lib/countdown';
+
+let stopCountdown: (() => void) | null = null;
 
 export function initRaceCountdown(elementId: string, dateDataKey: string, digitClass: string): void {
-  if (countdownTimer) clearInterval(countdownTimer);
+  stopCountdown?.();
+  stopCountdown = null;
   const el = document.getElementById(elementId);
   if (!el) return;
-  const raw = el.dataset[dateDataKey] ?? '';
-  const target = new Date(raw.includes('T') ? raw : `${raw}T00:00:00`);
-  const digits = document.querySelectorAll<HTMLElement>(`.${digitClass}`);
 
-  const tick = () => {
-    if (isNaN(target.getTime()) || digits.length < 4) return;
-    const diff = target.getTime() - Date.now();
-    if (diff <= 0) {
-      digits.forEach((d) => (d.textContent = '00'));
-      return;
-    }
-    const vals = [
-      Math.floor(diff / 86400000),
-      Math.floor((diff % 86400000) / 3600000),
-      Math.floor((diff % 3600000) / 60000),
-      Math.floor((diff % 60000) / 1000),
-    ];
-    digits.forEach((d, i) => (d.textContent = String(vals[i]).padStart(2, '0')));
-  };
+  const digitsRoot = el.querySelector<HTMLElement>('[data-countdown-digits]');
+  const liveLabel = el.querySelector<HTMLElement>('[data-countdown-live]');
+  const digits = Array.from(el.querySelectorAll<HTMLElement>(`.${digitClass}`));
+  if (digits.length < 4) return;
 
-  tick();
-  countdownTimer = setInterval(tick, 1000);
+  stopCountdown = runCountdown(parseCountdownDate(el.dataset[dateDataKey] ?? ''), (value) => {
+    digitsRoot?.classList.toggle('hidden', value.live);
+    liveLabel?.classList.toggle('hidden', !value.live);
+    if (value.live) return;
+    [value.days, value.hours, value.minutes, value.seconds]
+      .forEach((part, index) => { digits[index].textContent = String(part).padStart(2, '0'); });
+  });
 }
+
+document.addEventListener('astro:before-swap', () => {
+  stopCountdown?.();
+  stopCountdown = null;
+});
 
 const ACTIVE_TAB_STYLE = 'color:hsl(var(--foreground))';
 
