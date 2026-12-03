@@ -415,9 +415,9 @@ apps/web/
 │   │   │   ├── TabIntro.astro         # Tab lead line + term legend (replaces footnote paragraphs under tables)
 │   │   │   ├── SectionKicker.astro    # "./label" section heading with optional link
 │   │   │   ├── EmptyState.astro       # Bordered "nothing here yet" / error message
-│   │   │   ├── ErrorState.astro       # Shared 404/500 race-control hero: car, rev interaction, action slot
+│   │   │   ├── ErrorState.astro       # Shared 404/500 race-control hero: car, click-to-rev, action slot
 │   │   │   ├── ErrorCar.astro         # Purple F1 car SVG for the error scene
-│   │   │   ├── errorScene.ts          # Error hero: pointer steering, rev/boost, live status, R shortcut
+│   │   │   ├── errorScene.ts          # Error hero: pointer steering + click-to-rev car
 │   │   │   ├── PopularPages.astro     # "Pit lane" quick links shared by 404 and 500
 │   │   │   ├── YearSelect.astro       # Year selector; hrefFor (seasonTabHref) or extraParams keeps tab/filter on year change
 │   │   │   └── YearSelectLinks.astro  # Year selector using anchor links; used by driver/team profile pages
@@ -792,7 +792,7 @@ apps/e2e/
 │       ├── branding.spec.ts        # /: dashboard title carries the brand exactly once
 │       ├── sidebar.spec.ts         # Season/Explore groups, active destination, collapse persists across reloads
 │       ├── security.spec.ts        # security headers on pages; unknown query params 301 to the plain page
-│       ├── errors.spec.ts          # branded 404/500 race-control scene (rev status, search, popular links); noindex + headers
+│       ├── errors.spec.ts          # branded 404/500 race-control scene (car click, search, popular links); noindex + headers
 │       ├── export.spec.ts          # CSV/JSON downloads from race, sprint, standings and prediction tables
 │       ├── sitemap.spec.ts         # /sitemap-dynamic.xml lists the season's detail pages
 │       ├── mobile.spec.ts          # 375 px: no page scrolls sideways; wide charts scroll in their panel; sticky scorecard season; axe on a phone

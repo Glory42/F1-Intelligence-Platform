@@ -1,5 +1,5 @@
 ---
-import { Flag, Gauge } from 'lucide-react';
+import { Flag } from 'lucide-react';
 import ErrorCar from './ErrorCar.astro';
 import '@/styles/error-scene.css';
 
@@ -11,7 +11,6 @@ interface Props {
 
 const { code, title, message } = Astro.props;
 const status = code === '404' ? 'car off track' : 'power unit failure';
-const revLabel = code === '404' ? 'Rejoin the track' : 'Reset the engine';
 ---
 
 <section
@@ -31,13 +30,6 @@ const revLabel = code === '404' ? 'Rejoin the track' : 'Reset the engine';
       <div class="error-actions">
         <slot />
       </div>
-      <div class="error-rev-row">
-        <button type="button" class="error-rev" data-error-rev>
-          <Gauge size={13} aria-hidden="true" /> {revLabel}
-        </button>
-        <span class="error-rev-hint">click the car or press R</span>
-      </div>
-      <p class="error-live" data-error-status role="status" aria-live="polite"></p>
     </div>
 
     <div class="error-stage" aria-hidden="true">
