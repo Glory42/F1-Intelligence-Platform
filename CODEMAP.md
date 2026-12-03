@@ -364,6 +364,7 @@ apps/web/
 │   │   ├── error-probe.astro      # Dev-only page that throws, so e2e proves the 500 path (404 outside DEV)
 │   │   ├── health-quality.astro   # Dev-only data-quality dashboard (404-guarded outside DEV)
 │   │   ├── status.astro           # Public /status: freshness, season coverage, known gaps (noindex; 503 fallback)
+│   │   ├── offline.astro          # Prerendered offline fallback; links the last cached race
 │   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB)
 │   │   ├── search-docs.json.ts    # Prerendered docs index (title/description/slug) for the search palette
 │   │   ├── docs-index.json.ts     # Prerendered headings index for in-docs search (slug/title/heading/anchor/depth)
@@ -648,6 +649,9 @@ apps/web/
 │   └── env.d.ts                   # Astro env type declarations
 ├── public/
 │   ├── _headers                   # HSTS/CSP/etc. for prerendered docs and static assets (Pages bypasses middleware)
+│   ├── manifest.webmanifest       # PWA manifest (standalone, black theme, 192/512 maskable icons)
+│   ├── sw.js                      # Production service worker: versioned cache, offline fallback, last-race entry
+│   ├── icon-192.png / icon-512.png / apple-touch-icon.png # PWA / iOS icons
 │   ├── favicon.svg
 │   ├── robots.txt
 │   ├── og-image.jpg               # 1200×630 link-preview image (og:image / twitter:image)

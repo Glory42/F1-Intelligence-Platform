@@ -14,13 +14,14 @@ function pageFiles(dir: URL): URL[] {
 
 describe('prerender policy', () => {
   // Data pages read ?tab= and their data moves on race weekends: a static asset ignores the query
-  // and a build-time copy would freeze until the next deploy. Only the docs ship as HTML.
-  it('prerenders the docs and nothing else', () => {
+  // and a build-time copy would freeze until the next deploy. Only the docs and the offline
+  // fallback (which the service worker caches at install) ship as HTML.
+  it('prerenders the docs and the offline fallback only', () => {
     const prerendered = pageFiles(PAGES)
       .filter((file) => readFileSync(file, 'utf8').includes('export const prerender = true'))
       .map((file) => file.pathname.slice(PAGES.pathname.length))
       .sort();
 
-    expect(prerendered).toEqual(['docs/[slug].astro', 'docs/index.astro']);
+    expect(prerendered).toEqual(['docs/[slug].astro', 'docs/index.astro', 'offline.astro']);
   });
 });
