@@ -1,5 +1,6 @@
 ---
 import { getTeamColor } from '@/lib/f1/teamColors';
+import ExportButtons from '@/components/data/ExportButtons.astro';
 import type { PredictionAccent, PredictionDriverVM, PredictionResultRow } from '../types';
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   gridColLabel: string;
   paceColLabel: string;
   actualWinnerLabel: string;
+  /** Without extension; the export buttons append .csv or .json. */
+  filename: string;
 }
 
 const {
@@ -24,9 +27,32 @@ const {
   gridColLabel,
   paceColLabel,
   actualWinnerLabel,
+  filename,
 } = Astro.props;
 
 const hasResults = !!results && results.length > 0;
+
+const exportColumns = [
+  { key: 'pos', label: 'Pos' },
+  { key: 'code', label: 'Code' },
+  { key: 'driver', label: 'Driver' },
+  { key: 'win', label: 'Win %' },
+  { key: 'pace', label: paceColLabel },
+  { key: 'grid', label: gridColLabel },
+  ...(hasResults ? [{ key: 'actual', label: 'Actual Pos' }] : []),
+];
+const exportRows = drivers.map((d, i) => {
+  const actual = results?.find((r) => r.driver.id === d.driver.id);
+  return {
+    pos: i + 1,
+    code: d.driver.code,
+    driver: d.driver.fullName,
+    win: Math.round(Number(d.winProbability) * 100),
+    pace: d.pace,
+    grid: d.gridPosition ? `P${d.gridPosition}` : '-',
+    actual: actual?.finishPosition ? `P${actual.finishPosition}` : (actual?.status ?? '-'),
+  };
+});
 const cols = hasResults
   ? 'sm:grid-cols-[32px_1fr_80px_100px_100px_80px]'
   : 'sm:grid-cols-[32px_1fr_80px_100px_100px]';
@@ -36,6 +62,7 @@ const cols = hasResults
   <div class="flex items-center gap-3 mb-4">
     <span class="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.25em] uppercase" style={`color: rgb(${accent.rgb})`}>./all drivers</span>
     <div class="h-px flex-1 bg-white/[0.05]" />
+    <ExportButtons filename={filename} columns={exportColumns} rows={exportRows} />
   </div>
   <div class="border border-white/[0.06]">
     <div class={`grid grid-cols-[32px_1fr_80px] ${cols} gap-0 px-4 py-2.5 border-b border-white/[0.06]`}>

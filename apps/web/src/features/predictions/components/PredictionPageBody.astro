@@ -13,9 +13,11 @@ import type { PredictionCopy } from '../predictionCopy';
 interface Props {
   data: PredictionPageData;
   copy: PredictionCopy;
+  /** Without extension; the driver-table export appends .csv or .json. */
+  exportName: string;
 }
 
-const { data, copy } = Astro.props;
+const { data, copy, exportName } = Astro.props;
 const {
   race, prediction, results, predictionFailed, raceYear, actualWinner, correct,
   winner, breakdown, radarFeatures, weights, featureMeta, accent,
@@ -80,6 +82,7 @@ const kicker = race ? copy.kicker(race.roundNumber) : '';
           gridColLabel={copy.gridColLabel}
           paceColLabel={copy.paceColLabel}
           actualWinnerLabel={copy.actualWinnerLabel}
+          filename={exportName}
         />
 
         <div class="space-y-6">

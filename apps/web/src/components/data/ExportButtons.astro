@@ -1,0 +1,33 @@
+---
+import type { ExportColumn, ExportRow } from './exportTable';
+
+interface Props {
+  /** Without extension; the button appends .csv or .json. */
+  filename: string;
+  columns: ExportColumn[];
+  rows: ExportRow[];
+}
+
+const { filename, columns, rows } = Astro.props;
+// Escape `<` so a driver/team name can never close the payload script early.
+const payload = JSON.stringify({ filename, columns, rows }).replace(/</g, '\\u003c');
+---
+
+<div class="inline-flex items-center gap-1" data-export>
+  {(['csv', 'json'] as const).map((format) => (
+    <button
+      type="button"
+      data-export-format={format}
+      class="border border-white/[0.08] px-2 py-1 font-mono text-[8px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-white/[0.16] hover:text-foreground"
+    >
+      {format}
+    </button>
+  ))}
+  <script type="application/json" is:inline set:html={payload} />
+</div>
+
+<script>
+  import { initExportButtons } from './exportTable';
+
+  initExportButtons();
+</script>

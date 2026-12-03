@@ -14,5 +14,5 @@ const title = data.race ? copy.pageTitle(data.race.name) : copy.fallbackTitle;
 ---
 
 <BaseLayout title={title} image={predictionShareImage(data.race?.id, data.prediction !== null)}>
-  <PredictionPageBody data={data} copy={copy} />
+  <PredictionPageBody data={data} copy={copy} exportName={`race-${id}-prediction`} />
 </BaseLayout>
