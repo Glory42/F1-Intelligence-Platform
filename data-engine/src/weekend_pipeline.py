@@ -205,6 +205,12 @@ _REPAIR_OWNERS: dict[tuple[str, str], str] = {
     ("driver_prediction_features", "feature_rows"): "compute_features",
     ("race_predictions", "prediction_present"): "compute_features",
     ("driver_season_stats", "driver_presence"): "compute_season_stats",
+    ("races", "weather"): "ingest_race",
+    ("race_results", "points_consistency"): "ingest_race",
+    ("race_results", "position_sequence"): "ingest_race",
+    ("sprint_results", "position_sequence"): "ingest_sprint",
+    ("lap_times", "outliers"): "ingest_race",
+    ("race_stints", "coverage"): "ingest_race",
 }
 
 
