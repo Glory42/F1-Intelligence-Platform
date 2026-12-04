@@ -202,7 +202,7 @@ def _guard_neon_budget(
     return True
 
 
-def run_cycle(
+def _run_cycle(
     log_func: Callable[[str], None] = print,
     *,
     now_utc: Optional[datetime] = None,
@@ -212,7 +212,6 @@ def run_cycle(
     usage_provider: Callable[[], Optional[NeonUsage]] = fetch_neon_usage,
 ) -> CycleResult:
     log_func("[auto_runner] Waking up to check for pending F1 sessions...")
-    openf1_client.reset_request_budget()
 
     now_utc = now_utc if now_utc is not None else datetime.now(timezone.utc)
     allow_optional = _guard_neon_budget(log_func, usage_provider, now_utc)
@@ -349,6 +348,26 @@ def _active_race(conn: Any) -> Optional[dict[str, Any]]:
             """
         )
         return cur.fetchone()
+
+
+def run_cycle(
+    log_func: Callable[[str], None] = print,
+    *,
+    now_utc: Optional[datetime] = None,
+    schedule_provider: Optional[Callable[[], "pd.DataFrame"]] = None,
+    conn_factory: Callable[[], Any] = get_conn,
+    memo: Optional[WorkerMemo] = None,
+    usage_provider: Callable[[], Optional[NeonUsage]] = fetch_neon_usage,
+) -> CycleResult:
+    """One worker cycle; the OpenF1 budget is logged once, even when the cycle exits early."""
+    openf1_client.reset_request_budget()
+    try:
+        return _run_cycle(
+            log_func, now_utc=now_utc, schedule_provider=schedule_provider,
+            conn_factory=conn_factory, memo=memo, usage_provider=usage_provider,
+        )
+    finally:
+        openf1_client.log_budget(log_func)
 
 
 if __name__ == "__main__":

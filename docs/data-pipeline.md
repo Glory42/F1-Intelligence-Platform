@@ -88,8 +88,10 @@ Every row is tagged with `session_type` (`race`/`sprint`). The shared runner (`r
 reads the race row, closes its connection, makes the OpenF1 calls, then reopens one to write:
 it never holds a Neon connection across HTTP. It caches the resolved session key on
 `races.openf1_{race,sprint}_session_key`, and skips writing entirely if `storage_guard` reports the
-core-only tier. `openf1_client` paces requests 2 s apart, retries 429/5xx, and the worker caps each
-cycle at 25 requests (ADR 0004).
+core-only tier. `openf1_client` paces requests 2 s apart, sends a descriptive
+`F1-Intelligence-Platform/1.0` User-Agent, retries 403/429/5xx with bounded jittered backoff, and the
+worker caps each cycle at 25 requests (ADR 0004). Every cycle logs one structured
+`{"event":"openf1_budget","spent":…,"remaining":…,"limit":…}` line.
 
 Backfill any of them across a year range, locally (never on Render):
 `python scripts/backfill_openf1.py <job> <start> <end> [--session Sprint] [--refresh]`. It only

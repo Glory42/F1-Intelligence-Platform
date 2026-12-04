@@ -1,6 +1,8 @@
+import json
+import random
 import time
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import quote
 
 import requests
@@ -10,7 +12,11 @@ _TIMEOUT_S = 10
 _MAX_DATE_DRIFT_DAYS = 1  # covers night races (e.g. Las Vegas) crossing into the next UTC day
 _MAX_ATTEMPTS = 3
 _RETRY_BACKOFF_S = (1.0, 2.0)
-_RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+_RETRY_JITTER_S = 0.3
+# 403 can be a WAF/rate verdict, not only a permanent denial: retry it with the rest.
+_RETRYABLE_STATUS = {403, 429, 500, 502, 503, 504}
+_USER_AGENT = "F1-Intelligence-Platform/1.0 (+https://f1.gorkemkaryol.dev; data-engine)"
+_HEADERS = {"User-Agent": _USER_AGENT, "Accept": "application/json"}
 
 # OpenF1's free tier allows ~30 requests/min; a cycle that needs more (e.g. telemetry)
 # must resume next cycle instead of bursting past the limit.
@@ -21,6 +27,8 @@ _MIN_REQUEST_INTERVAL_S = 2.0
 _sleep = time.sleep
 _monotonic = time.monotonic
 _remaining_requests: int | None = None
+_budget_limit: int | None = DEFAULT_REQUEST_BUDGET
+_spent_requests = 0
 _last_request_at: float | None = None
 
 
@@ -30,25 +38,43 @@ class OpenF1BudgetExceeded(RuntimeError):
 
 def reset_request_budget(limit: int | None = DEFAULT_REQUEST_BUDGET) -> None:
     """None = unlimited (manual CLI runs); pacing still keeps those under the rate limit."""
-    global _remaining_requests
+    global _remaining_requests, _budget_limit, _spent_requests
     _remaining_requests = limit
+    _budget_limit = limit
+    _spent_requests = 0
 
 
 def remaining_requests() -> int | None:
     return _remaining_requests
 
 
+def budget_snapshot() -> dict[str, int | None]:
+    return {"spent": _spent_requests, "remaining": _remaining_requests, "limit": _budget_limit}
+
+
+def log_budget(log_func: Callable[[str], None] = print) -> dict[str, int | None]:
+    """One structured line per worker cycle: spent/remaining OpenF1 requests."""
+    payload: dict[str, int | None] = {"event": "openf1_budget", **budget_snapshot()}
+    log_func(json.dumps(payload))
+    return payload
+
+
 def _spend_request() -> None:
-    global _remaining_requests, _last_request_at
+    global _remaining_requests, _spent_requests, _last_request_at
     if _remaining_requests is not None:
         if _remaining_requests <= 0:
             raise OpenF1BudgetExceeded("OpenF1 request budget for this cycle is spent")
         _remaining_requests -= 1
+    _spent_requests += 1
     if _last_request_at is not None:
         wait = _MIN_REQUEST_INTERVAL_S - (_monotonic() - _last_request_at)
         if wait > 0:
             _sleep(wait)
     _last_request_at = _monotonic()
+
+
+def _backoff(attempt: int) -> float:
+    return _RETRY_BACKOFF_S[attempt] + random.uniform(0, _RETRY_JITTER_S)
 
 
 def _get(path: str, params: dict[str, Any], operator_filters: str = "") -> Any:
@@ -59,15 +85,17 @@ def _get(path: str, params: dict[str, Any], operator_filters: str = "") -> Any:
         last_attempt = attempt == _MAX_ATTEMPTS - 1
         _spend_request()
         try:
-            resp = requests.get(f"{BASE_URL}/{path}{operator_filters}", params=params, timeout=_TIMEOUT_S)
+            resp = requests.get(
+                f"{BASE_URL}/{path}{operator_filters}", params=params, headers=_HEADERS, timeout=_TIMEOUT_S,
+            )
         except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
             if last_attempt:
                 raise
-            _sleep(_RETRY_BACKOFF_S[attempt])
+            _sleep(_backoff(attempt))
             continue
         if resp.status_code not in _RETRYABLE_STATUS or last_attempt:
             break
-        _sleep(_RETRY_BACKOFF_S[attempt])
+        _sleep(_backoff(attempt))
     if resp.status_code == 404:
         return []
     resp.raise_for_status()

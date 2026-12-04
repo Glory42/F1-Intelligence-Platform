@@ -70,7 +70,7 @@ class TestFindWeekendSessionKey:
     def test_queries_the_whole_year_once(self, monkeypatch):
         calls = []
 
-        def fake_get(url, params, timeout):
+        def fake_get(url, params, timeout, headers=None):
             calls.append((url, params))
             return _FakeResponse(_weekend(1, "2026-10-04"))
 
@@ -84,7 +84,7 @@ class TestFetchSessionData:
     def test_filters_the_endpoint_by_session_key(self, monkeypatch):
         calls = []
         monkeypatch.setattr(openf1_client.requests, "get",
-                            lambda url, params, timeout: calls.append((url, params)) or _FakeResponse([{"x": 1}]))
+                            lambda url, params, timeout, headers=None: calls.append((url, params)) or _FakeResponse([{"x": 1}]))
 
         assert fetch_session_data("session_result", 11731) == [{"x": 1}]
         assert calls == [(f"{openf1_client.BASE_URL}/session_result", {"session_key": 11731})]
@@ -170,12 +170,43 @@ class TestResilience:
         assert self.waits == [2.0]
 
 
+class TestHardening:
+    def test_sends_a_descriptive_user_agent(self, monkeypatch):
+        seen = []
+        monkeypatch.setattr(openf1_client.requests, "get",
+                            lambda url, params, timeout, headers=None: seen.append(headers) or _FakeResponse([]))
+
+        fetch_race_control(1)
+
+        assert seen[0]["User-Agent"].startswith("F1-Intelligence-Platform/")
+        assert seen[0]["Accept"] == "application/json"
+
+    def test_retries_a_403_with_bounded_backoff(self, monkeypatch):
+        gets = _ScriptedGet([_FakeResponse({}, 403), _FakeResponse([{"message": "GREEN"}])])
+        monkeypatch.setattr(openf1_client.requests, "get", gets)
+        monkeypatch.setattr(openf1_client, "_sleep", lambda _: None)
+
+        assert fetch_race_control(9590) == [{"message": "GREEN"}]
+        assert gets.calls == 2
+
+    def test_logs_spent_and_remaining_once_per_cycle(self):
+        openf1_client.reset_request_budget(limit=2)
+        fetch_race_control(1)
+        fetch_overtakes(1)
+        lines = []
+
+        payload = openf1_client.log_budget(lines.append)
+
+        assert payload == {"event": "openf1_budget", "spent": 2, "remaining": 0, "limit": 2}
+        assert lines == ['{"event": "openf1_budget", "spent": 2, "remaining": 0, "limit": 2}']
+
+
 class TestFetchLapChannels:
     def test_car_data_is_filtered_to_the_lap_window_with_openf1_operator_syntax(self, monkeypatch):
         seen = []
         monkeypatch.setattr(
             openf1_client.requests, "get",
-            lambda url, params, timeout: seen.append((url, params)) or _FakeResponse([]),
+            lambda url, params, timeout, headers=None: seen.append((url, params)) or _FakeResponse([]),
         )
         start = datetime(2024, 8, 31, 15, 2, 50, 589000, tzinfo=timezone.utc)
         end = datetime(2024, 8, 31, 15, 4, 9, 916000, tzinfo=timezone.utc)
