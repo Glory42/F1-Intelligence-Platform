@@ -15,7 +15,7 @@ const active = activeDestination(groups, Astro.url.pathname);
     <button
       id="mobile-menu-toggle"
       type="button"
-      class="press text-muted-foreground hover:text-foreground focus:outline-none"
+      class="press text-muted-foreground hover:text-foreground"
       aria-label="Open menu"
       aria-expanded="false"
       aria-controls="mobile-sidebar"
@@ -31,7 +31,7 @@ const active = activeDestination(groups, Astro.url.pathname);
     type="button"
     onclick="window.dispatchEvent(new Event('open-global-search'))"
     aria-label="Search"
-    class="press text-muted-foreground hover:text-foreground focus:outline-none"
+    class="press text-muted-foreground hover:text-foreground"
   >
     <Search size={16} />
   </button>
@@ -48,7 +48,7 @@ const active = activeDestination(groups, Astro.url.pathname);
 >
   <div class="flex h-12 shrink-0 items-center justify-between border-b border-white/[0.06] px-5">
     <span class="font-mono text-[9px] tracking-[0.25em] uppercase" style="color: rgb(168,85,247)">./menu</span>
-    <button id="mobile-sidebar-close" type="button" class="press text-muted-foreground hover:text-foreground focus:outline-none" aria-label="Close menu">
+    <button id="mobile-sidebar-close" type="button" class="press text-muted-foreground hover:text-foreground" aria-label="Close menu">
       <X size={16} />
     </button>
   </div>
@@ -82,6 +82,10 @@ const active = activeDestination(groups, Astro.url.pathname);
     const getFocusable = (): HTMLElement[] =>
       Array.from(sidebar!.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
 
+    const background = (): HTMLElement[] =>
+      Array.from(document.body.children).filter((el): el is HTMLElement =>
+        el instanceof HTMLElement && el !== sidebar && el !== backdrop && !el.contains(sidebar));
+
     function trapFocus(e: KeyboardEvent) {
       if (e.key === 'Escape') return closeMenu();
       if (e.key !== 'Tab') return;
@@ -89,7 +93,10 @@ const active = activeDestination(groups, Astro.url.pathname);
       if (focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      if (!sidebar!.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -103,6 +110,7 @@ const active = activeDestination(groups, Astro.url.pathname);
       backdrop!.classList.remove('hidden');
       toggleBtn!.setAttribute('aria-expanded', 'true');
       setTimeout(() => backdrop!.classList.add('opacity-100'), 10);
+      background().forEach((el) => el.setAttribute('inert', ''));
       document.addEventListener('keydown', trapFocus);
       (getFocusable()[0] ?? sidebar!).focus();
     }
@@ -111,6 +119,7 @@ const active = activeDestination(groups, Astro.url.pathname);
       sidebar!.classList.add('-translate-x-full', 'invisible');
       backdrop!.classList.remove('opacity-100');
       toggleBtn!.setAttribute('aria-expanded', 'false');
+      background().forEach((el) => el.removeAttribute('inert'));
       document.removeEventListener('keydown', trapFocus);
       setTimeout(() => backdrop!.classList.add('hidden'), 300);
       toggleBtn!.focus();

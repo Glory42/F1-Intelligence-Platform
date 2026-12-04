@@ -57,7 +57,7 @@ const gapMs = lapA && lapB ? lapB.lapTimeMs - lapA.lapTimeMs : 0;
           {[['a', 'Driver A', lapA.driver.code], ['b', 'Driver B', lapB.driver.code]].map(([name, label, selected]) => (
             <label class="flex flex-col gap-1.5 font-mono text-[8px] tracking-widest uppercase text-muted-foreground">
               {label}
-              <select name={name} class="bg-black border border-white/[0.08] hover:border-white/[0.15] px-3 py-1.5 font-mono text-[9px] tracking-[0.12em] uppercase text-foreground focus:outline-none focus:border-[rgba(168,85,247,0.5)] transition-colors duration-150">
+              <select name={name} class="bg-black border border-white/[0.08] hover:border-white/[0.15] px-3 py-1.5 font-mono text-[9px] tracking-[0.12em] uppercase text-foreground focus:border-[rgba(168,85,247,0.5)] transition-colors duration-150">
                 {telemetry.drivers.map((d) => (
                   <option value={d.driver.code} selected={d.driver.code === selected}>{d.driver.code} · {formatMs(d.lapTimeMs)}</option>
                 ))}

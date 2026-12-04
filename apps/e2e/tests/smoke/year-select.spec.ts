@@ -38,3 +38,22 @@ test('a click outside closes the season menu', async ({ page }) => {
 
   await expect(seasonButton(page)).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('the season menu is keyboard-driven and Escape returns focus to its button', async ({ page }) => {
+  await page.goto('/drivers?year=2025');
+  const button = seasonButton(page);
+  await button.focus();
+
+  await page.keyboard.press('Enter');
+  const links = page.locator('[data-year-select-panel] a');
+  await expect(links.first()).toBeFocused();
+
+  await page.keyboard.press('End');
+  await expect(links.last()).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(links.first()).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+});

@@ -194,10 +194,6 @@
   /* Fades in whenever a conditionally-rendered branch (loading/error/content) mounts fresh */
   .fade-swap {
     opacity: 1;
-    transition: opacity 200ms var(--ease-spring);
-  }
-  @starting-style {
-    .fade-swap { opacity: 0; }
   }
 
   /* Press feedback: respond on the down-state, not just on release */
@@ -708,4 +704,10 @@ main h1[tabindex='-1']:focus {
 .radio-seek:focus-visible ~ .radio-track {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 3px;
+}
+
+/* One visible keyboard ring everywhere; Tailwind's per-component outline-none is removed. */
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }

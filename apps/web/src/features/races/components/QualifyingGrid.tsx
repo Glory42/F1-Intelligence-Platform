@@ -1,4 +1,4 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableRowHead } from '@/components/ui/table';
 import { formatMs } from '@/lib/utils';
 import type { QualifyingResult } from '@/types';
 import { getTeamColor } from '@/lib/f1/teamColors';
@@ -26,7 +26,7 @@ export function QualifyingGrid({ qualifying, year, labelPrefix = 'Q' }: Props) {
 
   return (
     <div className="overflow-x-auto">
-      <Table>
+      <Table aria-label="Qualifying results">
         <TableHeader>
           <TableRow>
             <TableHead className={`w-8 ${CELL}`}>Grid</TableHead>
@@ -48,11 +48,11 @@ export function QualifyingGrid({ qualifying, year, labelPrefix = 'Q' }: Props) {
         <TableBody>
           {qualifying.map((q) => (
             <TableRow key={q.id} style={{ borderLeft: `2px solid ${getTeamColor(q.driver.team.teamKey)}` }}>
-              <TableCell className={CELL}>
+              <TableRowHead className={CELL}>
                 <span className={`font-mono text-sm font-bold ${q.gridPosition === 1 ? 'text-[#a855f7]' : 'text-muted-foreground'}`}>
                   P{q.gridPosition}
                 </span>
-              </TableCell>
+              </TableRowHead>
               <TableCell className={CELL}>
                 <a href={`/drivers/${q.driver.id}?year=${year}`} className="font-mono text-xs font-semibold tracking-widest hover:text-[#a855f7] transition-colors">
                   {q.driver.code}

@@ -103,7 +103,7 @@ export function GlobalSearch({ initiallyOpen = false }: GlobalSearchProps) {
                 key={filter}
                 onClick={() => setActiveFilter(filter)}
                 aria-pressed={active}
-                className={`font-mono text-[8px] tracking-widest uppercase px-2.5 py-1 border transition-colors duration-150 focus:outline-none shrink-0 ${
+                className={`font-mono text-[8px] tracking-widest uppercase px-2.5 py-1 border transition-colors duration-150 shrink-0 ${
                   active
                     ? 'border-[#a855f7]/60 bg-[#a855f7]/10 text-[#a855f7]'
                     : 'border-white/[0.06] text-muted-foreground hover:text-white hover:bg-white/[0.02]'

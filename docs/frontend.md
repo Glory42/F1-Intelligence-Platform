@@ -162,7 +162,9 @@ second unrelated feature needs it.
   button with `aria-haspopup`/`aria-controls`, and the search field inside is a combobox
   (`aria-expanded`, `aria-activedescendant`) with arrow/Home/End/Enter/Escape handling; the selected
   option is announced and focus returns to the card on Escape or selection.
-- **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. Without it, pages use
+- **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. The menu opens
+  with Enter/Space/ArrowDown onto its first year, arrows/Home/End move between years, Escape closes and
+  returns focus to the button, and moving focus away closes it. Without it, pages use
   `activeSeasonYear()` (`lib/activeSeason.ts`): the current year once it has a completed race, otherwise the
   latest completed season. January therefore keeps showing the previous finale instead of an empty calendar.
   A malformed or out-of-range `?year=` falls back to the same resolver. The dashboard takes its year from
@@ -272,7 +274,8 @@ instant switch for `prefers-reduced-motion` and browsers without View Transition
 `team_key` to an official hex colour / static logo path under `public/teams/`.
 
 Every page opens with a **Skip to content** link to `#main`: it is the first tab stop and stays
-invisible until focused. `lib/routeFocus.ts` handles client-side navigation (links, back and forward):
+invisible until focused. Interactive elements share one `:focus-visible` ring (`--ring`, 2 px,
+2 px offset); the few `focus:outline-none` overrides were removed rather than replaced one by one. `lib/routeFocus.ts` handles client-side navigation (links, back and forward):
 once the router has swapped the page it focuses the new `main h1` and writes the page title into a
 polite route announcer, so screen readers hear the new page. The initial load and deep links to an
 in-page target keep the browser's own focus.
@@ -291,6 +294,13 @@ image `onerror` fallbacks, the scrollable chart panel's `tabindex`, the combobox
 `aria-activedescendant`, and team radio without captions. Doc code blocks use Shiki's
 `github-dark-high-contrast` theme, and the rehype pass gives wide prose tables `tabindex="0"` so they
 are keyboard-scrollable.
+
+The mobile drawer is a modal: opening it marks every other body child `inert`, focus starts on the
+first destination, Tab/Shift+Tab wrap (including the "focus was outside" case), and Escape restores
+focus to the menu button.
+
+Data tables have an accessible name (`aria-label`) and scoped headers: `TableHead` defaults to
+`scope="col"` and `TableRowHead` marks the identifier cell with `scope="row"`.
 
 Phones (375 px) never scroll the page sideways (`mobile.spec.ts`):
 - `LineChart` keeps at least 80% of its design width and scrolls inside its panel.

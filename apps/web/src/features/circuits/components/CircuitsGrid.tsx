@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import type { Circuit } from '@/types';
 import { getCountryFlag } from '@/lib/f1/countryFlags';
 import { MapPin, Gauge, CornerDownRight, Wind, Zap } from 'lucide-react';
@@ -54,9 +54,15 @@ export function CircuitsGrid({ initialCircuits }: Props) {
     return result;
   }, [initialCircuits, selectedRegion, sortBy, sortOrder]);
 
-  // Fade the grid on filter/sort change without unmounting/remounting every card
+  // Fade the grid on filter/sort change without unmounting/remounting every card; the
+  // first render stays opaque (a mount fade only dims text for the first 200 ms).
   const [gridVisible, setGridVisible] = useState(true);
+  const firstRender = useRef(true);
   useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
     setGridVisible(false);
     const id = requestAnimationFrame(() => setGridVisible(true));
     return () => cancelAnimationFrame(id);

@@ -37,7 +37,7 @@ const payload = JSON.stringify({ options, features, accent }).replace(/</g, '\\u
           <span class="relative block">
             <select
               data-role={`select-${slot.key}`}
-              class="w-full appearance-none bg-black border border-white/[0.08] px-2 py-2 pr-7 font-mono text-[10px] tracking-wider text-foreground focus:outline-none focus:border-[#a855f7]/70"
+              class="w-full appearance-none bg-black border border-white/[0.08] px-2 py-2 pr-7 font-mono text-[10px] tracking-wider text-foreground focus:border-[#a855f7]/70"
             >
               {drivers.map((d, i) => (
                 <option value={i} selected={i === slot.index}>{d.driver.code} – {d.driver.lastName}</option>

@@ -1,4 +1,4 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableRowHead } from '@/components/ui/table';
 import { getTeamColor } from '@/lib/f1/teamColors';
 import { formatStopSeconds } from '@/lib/utils';
 import type { DriverStrategy } from '@/types';
@@ -18,7 +18,7 @@ export function PitStopTable({ drivers, year }: Props) {
 
   return (
     <div className="overflow-x-auto">
-      <Table>
+      <Table aria-label="Pit stops">
         <TableHeader>
           <TableRow>
             <TableHead className="w-12">Code</TableHead>
@@ -32,11 +32,11 @@ export function PitStopTable({ drivers, year }: Props) {
         <TableBody>
           {stops.map((s) => (
             <TableRow key={`${s.driver.id}-${s.lapNumber}`} style={{ borderLeft: `2px solid ${getTeamColor(s.driver.team.teamKey)}` }}>
-              <TableCell>
+              <TableRowHead>
                 <a href={`/drivers/${s.driver.id}?year=${year}`} className="font-mono text-[10px] font-bold tracking-widest hover:text-foreground transition-colors">
                   {s.driver.code}
                 </a>
-              </TableCell>
+              </TableRowHead>
               <TableCell>
                 <a href={`/drivers/${s.driver.id}?year=${year}`} className="font-medium text-sm hover:text-foreground transition-colors">{s.driver.fullName}</a>
               </TableCell>

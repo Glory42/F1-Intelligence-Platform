@@ -66,7 +66,7 @@ const gaps = [
         <section>
           <SectionKicker label="./season coverage" />
           <div class="overflow-x-auto border border-white/[0.06]">
-            <table class="w-full text-left text-[12px]">
+            <table aria-label="Season coverage" class="w-full text-left text-[12px]">
               <thead class="border-b border-white/[0.06] font-mono text-[8px] uppercase tracking-widest text-muted-foreground">
                 <tr>
                   <th scope="col" class="px-4 py-2.5">Season</th>
@@ -80,7 +80,7 @@ const gaps = [
               <tbody>
                 {seasons.map((season) => (
                   <tr class="border-t border-white/[0.04]">
-                    <td class="px-4 py-2.5 font-mono font-bold">{season.year}</td>
+                    <th scope="row" class="px-4 py-2.5 text-left font-mono font-bold">{season.year}</th>
                     <td class="px-4 py-2.5 text-right font-mono tabular-nums">{season.completed}/{season.races}</td>
                     <td class="px-4 py-2.5 text-right font-mono tabular-nums">{coverage(season.withResults, season.completed)}</td>
                     <td class="px-4 py-2.5 text-right font-mono tabular-nums">{coverage(season.withQualifying, season.completed)}</td>

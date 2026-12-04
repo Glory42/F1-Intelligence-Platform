@@ -7,7 +7,9 @@ test('the public status page reports freshness, coverage and gaps', async ({ pag
   await expect(page.getByRole('heading', { level: 1, name: 'Data status' })).toBeVisible();
   await expect(page.getByText('standings as of')).toBeVisible();
   await expect(page.locator('time[data-local-time]').first()).toBeVisible();
-  await expect(page.getByRole('row', { name: /2025/ })).toContainText('16/17');
+  const coverage = page.getByRole('table', { name: 'Season coverage' });
+  await expect(coverage.getByRole('rowheader', { name: '2025' })).toBeVisible();
+  await expect(coverage.getByRole('row', { name: /2025/ })).toContainText('16/17');
   await expect(page.getByText('No known gaps.')).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
