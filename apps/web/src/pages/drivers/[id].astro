@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { describe } from '@/lib/seo';
 import { DriverStatsGrid } from '@/features/drivers/components/DriverStatsGrid';
 import { RecentResultsTable } from '@/features/drivers/components/RecentResultsTable';
 import TeammateBattleCard from '@/features/drivers/components/TeammateBattleCard.astro';
@@ -23,7 +24,10 @@ Astro.response.status = missingPageStatus(!error);
 const driver = data?.driver;
 ---
 
-<BaseLayout title={driver?.fullName ?? 'Driver'}>
+<BaseLayout
+  title={driver?.fullName ?? 'Driver'}
+  description={driver ? describe(`${driver.fullName}, ${driver.team.name} in ${year}: points, results, teammate battle and career record.`) : 'Formula 1 driver profile.'}
+>
   <div>
     <div class="mb-6 flex items-center gap-4">
       <a href={`/drivers?year=${year}`} class="font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors duration-150">

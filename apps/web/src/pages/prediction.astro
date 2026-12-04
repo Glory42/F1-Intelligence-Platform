@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { describe } from '@/lib/seo';
 import { api } from '@/lib/api';
 import type { PredictionHistoryItem, IntelStandingRow, SeasonSummary, SprintPredictionResponse, PredictionResponse, ModelInfo, SeasonAccuracy, PreQualiForecast } from '@/types';
 import PageHeader from '@/components/page/PageHeader.astro';
@@ -64,7 +65,7 @@ if (tab === 'upcoming') {
 const gpVersion = upcoming?.modelVersion ?? modelInfo?.gpVersion ?? 'weighted-v4';
 ---
 
-<BaseLayout title={tab === 'scorecard' ? `${year} Prediction Scorecard` : 'Predictions'}>
+<BaseLayout title={tab === 'scorecard' ? `${year} Prediction Scorecard` : 'Predictions'} description={tab === 'scorecard' ? describe(`${year} prediction scorecard: the model’s race-by-race accuracy against pole and equal-chance baselines.`) : describe(upcoming ? `Win probabilities for the ${upcoming.race.name}: the weighted model’s grid, podium and confidence.` : 'Formula 1 race predictions: win and podium probabilities from the weighted model.')}>
   <div class="space-y-6">
     <PageHeader
       kicker="./predictions"

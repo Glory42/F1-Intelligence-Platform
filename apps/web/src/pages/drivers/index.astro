@@ -43,7 +43,7 @@ try {
 Astro.response.status = missingPageStatus(!error);
 ---
 
-<BaseLayout title={`${year} Driver Standings`}>
+<BaseLayout title={`${year} Driver Standings`} description={`${year} Formula 1 driver standings: points, wins, podiums, title odds and racecraft for every driver.`}>
   <div class="space-y-6">
     <PageHeader kicker="./drivers" title={`${year} Drivers`} subtitle={`${year} championship`}>
       <YearSelect slot="aside" years={seasons} currentYear={year} hrefFor={(y: number) => seasonTabHref(Astro.url, TABS, tab, y)} />

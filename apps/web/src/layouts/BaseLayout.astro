@@ -16,6 +16,7 @@ interface Props {
   title: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   // Error pages and other dead ends stay out of search results (404.astro, 500.astro).
   noindex?: boolean;
 }
@@ -23,6 +24,7 @@ const {
   title,
   description = 'F1 race prediction and analytics platform',
   image = '/og-image.jpg',
+  imageAlt = `${SITE_NAME}: ${title}`,
   noindex = false,
 } = Astro.props;
 const fullTitle = `${title} | ${SITE_NAME}`;
@@ -76,12 +78,14 @@ const collapsedCookie = SIDEBAR_COLLAPSED_PAIR;
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:url" content={canonicalURL} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     <ClientRouter />
     {import.meta.env.PROD && (

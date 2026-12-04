@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { describe } from '@/lib/seo';
 import PageHeader from '@/components/page/PageHeader.astro';
 import SectionKicker from '@/components/page/SectionKicker.astro';
 import LineChart, { type LineSeries } from '@/components/data/LineChart.astro';
@@ -48,7 +49,7 @@ const backHref = session === 'sprint' ? `/races/${id}/sprint` : `/races/${id}`;
 const sessionName = session === 'sprint' ? 'Sprint' : 'Race';
 ---
 
-<BaseLayout title={race ? `${sessionName} story · ${race.name}` : 'Race story'}>
+<BaseLayout title={race ? `${sessionName} story · ${race.name}` : 'Race story'} description={race ? describe(`${race.name} ${sessionName.toLowerCase()} story: lap-by-lap positions, battles and tyre stints.`) : 'Formula 1 race story.'}>
   <div class="space-y-8">
     <a href={backHref} class="inline-block font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors duration-150">
       ← {race?.name ?? 'race'}

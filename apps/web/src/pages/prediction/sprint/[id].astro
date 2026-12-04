@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { describe } from '@/lib/seo';
 import { buildPredictionPageData } from '@/features/predictions/buildPredictionPageData';
 import { PREDICTION_COPY } from '@/features/predictions/predictionCopy';
 import PredictionPageBody from '@/features/predictions/components/PredictionPageBody.astro';
@@ -12,6 +13,6 @@ const copy = PREDICTION_COPY.sprint;
 const title = data.race ? copy.pageTitle(data.race.name) : copy.fallbackTitle;
 ---
 
-<BaseLayout title={title}>
+<BaseLayout title={title} description={data.race ? describe(`${data.race.name} sprint prediction: the sprint model’s win probabilities for the full grid.`) : 'Formula 1 sprint prediction.'}>
   <PredictionPageBody data={data} copy={copy} exportName={`race-${id}-sprint-prediction`} />
 </BaseLayout>
