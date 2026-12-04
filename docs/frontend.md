@@ -162,6 +162,10 @@ second unrelated feature needs it.
   button with `aria-haspopup`/`aria-controls`, and the search field inside is a combobox
   (`aria-expanded`, `aria-activedescendant`) with arrow/Home/End/Enter/Escape handling; the selected
   option is announced and focus returns to the card on Escape or selection.
+- **All-time driver pages**: `/history/drivers/[f1dbId]` open any F1DB career, including pre-1980
+  drivers with no core-season row. The page shows totals, firsts, seasons/teams (1980+) and a
+  round-trip link to the current driver page; records, milestones, chases and lineage timelines link
+  into these pages instead of only to core rows.
 - **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. The menu opens
   with Enter/Space/ArrowDown onto its first year, arrows/Home/End move between years, Escape closes and
   returns focus to the button, and moving focus away closes it. Without it, pages use

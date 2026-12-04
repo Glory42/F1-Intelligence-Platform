@@ -5,10 +5,11 @@ import {
   drivers, historyConstructorLineage, historyConstructorSeasons, historyConstructors, historyDrivers, seasons, teams,
 } from '../../db/schema';
 import type {
-  ConstructorLineage, DriverHistory, HistoryMilestones, HistoryRecords, MilestoneEntry, RecordEntry, TeamHistory,
+  ConstructorLineage, DriverHistory, HistoryMilestones, HistoryRecords, MilestoneEntry,
+  RecordEntry, TeamHistory,
 } from '../../common/types';
 import { f1dbConstructorId, f1dbPersonKey } from '../../common/identity';
-import { buildChases, buildCoreLinks, groupLineages, type CoreLink, type CoreLinks } from './history.helpers';
+import { buildChases, groupLineages, loadCoreLinks, type CoreLink } from './history.helpers';
 
 const LEADERS = 10;
 const MILESTONE_ROWS = 5;
@@ -16,16 +17,6 @@ const MILESTONE_ROWS = 5;
 const RATE_MIN_STARTS = 50;
 
 export class HistoryService {
-  private async coreLinks(db: Db): Promise<CoreLinks> {
-    const [driverRows, teamRows] = await Promise.all([
-      db.select({ id: drivers.id, firstName: drivers.firstName, lastName: drivers.lastName, year: seasons.year })
-        .from(drivers).innerJoin(seasons, eq(drivers.seasonId, seasons.id)),
-      db.select({ id: teams.id, teamKey: teams.teamKey, year: seasons.year })
-        .from(teams).innerJoin(seasons, eq(teams.seasonId, seasons.id)),
-    ]);
-    return buildCoreLinks(driverRows, teamRows);
-  }
-
   async findRecords(db: Db): Promise<HistoryRecords> {
     const driverLeaders = (value: SQL<number> | PgColumn, where?: SQL) => db.select({
       f1dbId: historyDrivers.f1dbId, name: historyDrivers.name, nationality: historyDrivers.nationality,
@@ -42,7 +33,7 @@ export class HistoryService {
     const rateFloor = gte(historyDrivers.raceStarts, RATE_MIN_STARTS);
 
     const [links, winRows, championshipRows, poleRows, podiumRows, startRows, cWinRows, cChampionshipRows, cPoleRows, winRateRows, poleRateRows, podiumRateRows] = await Promise.all([
-      this.coreLinks(db),
+      loadCoreLinks(db),
       driverLeaders(historyDrivers.raceWins),
       driverLeaders(historyDrivers.championships),
       driverLeaders(historyDrivers.polePositions),
@@ -104,7 +95,7 @@ export class HistoryService {
     };
 
     const [links, youngestWinner, youngestPole, youngestPodium, youngestStarter, oldestFirstWin, longestWaitForWin, youngestChampion, oldestChampion] = await Promise.all([
-      this.coreLinks(db),
+      loadCoreLinks(db),
       milestone(d.dateOfBirth, d.firstWinDate, d.firstWinName, 'asc'),
       milestone(d.dateOfBirth, d.firstPoleDate, d.firstPoleName, 'asc'),
       milestone(d.dateOfBirth, d.firstPodiumDate, d.firstPodiumName, 'asc'),
@@ -132,7 +123,7 @@ export class HistoryService {
 
   async findLineages(db: Db): Promise<ConstructorLineage[]> {
     const [links, rows] = await Promise.all([
-      this.coreLinks(db),
+      loadCoreLinks(db),
       db
         .select({
           parentF1dbId: historyConstructorLineage.parentF1dbId,

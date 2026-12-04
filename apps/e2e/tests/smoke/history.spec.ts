@@ -6,7 +6,7 @@ test('the history page leads with headline records and ranks leaders with flags 
   await expect(page.getByRole('group', { name: 'Most championships: 7' })).toContainText('Michael Schumacher');
   const wins = page.getByRole('table', { name: 'Most race wins' });
   await expect(wins.getByRole('row', { name: /Lewis Hamilton.*106/ })).toBeVisible();
-  await expect(wins.getByRole('link', { name: 'Max Verstappen' })).toHaveAttribute('href', '/drivers/10');
+  await expect(wins.getByRole('link', { name: 'Max Verstappen' })).toHaveAttribute('href', '/history/drivers/max-verstappen');
   await expect(wins.getByRole('row', { name: /Max Verstappen/ }).getByTitle('On the current grid')).toBeVisible();
   await expect(page.getByRole('table', { name: 'Best win rate' })).toContainText('47.1%');
   await expect(page.getByText('F1DB')).toBeVisible();
@@ -16,7 +16,7 @@ test('former drivers link to their page without the current-grid marker', async 
   await page.goto('/history');
 
   const schumacher = page.getByRole('table', { name: 'Most race wins' }).getByRole('row', { name: /Michael Schumacher/ });
-  await expect(schumacher.getByRole('link', { name: 'Michael Schumacher' })).toHaveAttribute('href', '/drivers/20');
+  await expect(schumacher.getByRole('link', { name: 'Michael Schumacher' })).toHaveAttribute('href', '/history/drivers/michael-schumacher');
   await expect(schumacher.getByTitle('On the current grid')).toHaveCount(0);
 });
 
@@ -62,8 +62,8 @@ test('the lineage tab traces a team through every name it raced under', async ({
   const family = page.getByRole('list', { name: 'Red Bull lineage' });
   await expect(family.getByRole('listitem')).toHaveText([/Stewart.*1997–1999/, /Jaguar.*2000–2004/, /Red Bull.*2005–/]);
   await expect(page.getByRole('list', { name: 'Team family trees' }).getByRole('link', { name: 'Red Bull' }).first()).toHaveAttribute('href', '/teams/1');
-  await expect(family.getByRole('link', { name: 'Jaguar' })).toHaveAttribute('href', '/teams/5');
-  await expect(family.getByRole('link', { name: 'Stewart' })).toHaveCount(0);
+  await expect(family.getByRole('link', { name: 'Jaguar' })).toHaveAttribute('href', '/history/constructors/jaguar');
+  await expect(family.getByRole('link', { name: 'Stewart' })).toHaveAttribute('href', '/history/constructors/stewart');
 });
 
 test('the driver page shows all-time career totals and milestones', async ({ page }) => {

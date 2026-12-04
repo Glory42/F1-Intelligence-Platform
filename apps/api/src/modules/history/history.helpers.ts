@@ -1,5 +1,8 @@
 import type { ConstructorLineage, DriverRecordStat, LineageMember, RecordChase, RecordEntry } from '../../common/types';
 import { f1dbConstructorId, f1dbPersonKey } from '../../common/identity';
+import type { Db } from '../../config/database';
+import { drivers, seasons, teams } from '../../db/schema';
+import { eq } from 'drizzle-orm';
 
 export type CoreTeamRef = { id: number; teamKey: string };
 export type CoreLink = { id: number; active: boolean };
@@ -123,4 +126,14 @@ export function groupLineages(rows: LineageRow[], coreTeams: Map<string, CoreTea
 
 function latestMember(members: LineageMember[]): LineageMember {
   return members.reduce((latest, m) => (m.yearFrom >= latest.yearFrom ? m : latest));
+}
+
+export async function loadCoreLinks(db: Db): Promise<CoreLinks> {
+  const [driverRows, teamRows] = await Promise.all([
+    db.select({ id: drivers.id, firstName: drivers.firstName, lastName: drivers.lastName, year: seasons.year })
+      .from(drivers).innerJoin(seasons, eq(drivers.seasonId, seasons.id)),
+    db.select({ id: teams.id, teamKey: teams.teamKey, year: seasons.year })
+      .from(teams).innerJoin(seasons, eq(teams.seasonId, seasons.id)),
+  ]);
+  return buildCoreLinks(driverRows, teamRows);
 }

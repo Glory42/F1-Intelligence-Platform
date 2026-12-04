@@ -43,8 +43,8 @@ describe('loadHistoryPageData: records', () => {
     expect(data.tab).toBe('records');
     expect(requested).toEqual(['/api/history/records?v=3']);
     expect(data.records?.drivers.wins).toEqual([
-      { name: 'Lewis Hamilton', value: 105, display: undefined, nationality: 'germany', href: '/drivers/44', active: true },
-      { name: 'Michael Schumacher', value: 91, display: undefined, nationality: 'germany', href: undefined, active: false },
+      { name: 'Lewis Hamilton', value: 105, display: undefined, nationality: 'germany', href: '/history/drivers/lewis-hamilton', active: true },
+      { name: 'Michael Schumacher', value: 91, display: undefined, nationality: 'germany', href: '/history/drivers/michael-schumacher', active: false },
     ]);
   });
 
@@ -54,13 +54,13 @@ describe('loadHistoryPageData: records', () => {
     const data = await loadHistoryPageData(page(), NOW);
 
     expect(data.records?.rates.winRate[0]).toMatchObject({ name: 'Juan Manuel Fangio', display: '47.1%' });
-    expect(data.records?.constructors.wins[0]).toMatchObject({ name: 'Ferrari', href: '/teams/3' });
-    expect(data.records?.constructors.championships[0].href).toBeUndefined();
+    expect(data.records?.constructors.wins[0]).toMatchObject({ name: 'Ferrari', href: '/history/constructors/ferrari' });
+    expect(data.records?.constructors.championships[0].href).toBe('/history/constructors/williams');
     expect(data.records?.headline.championships).toEqual({
       value: '7',
       holders: [
-        { name: 'Michael Schumacher', nationality: 'germany', href: undefined, active: false },
-        { name: 'Lewis Hamilton', nationality: 'germany', href: '/drivers/44', active: true },
+        { name: 'Michael Schumacher', nationality: 'germany', href: '/history/drivers/michael-schumacher', active: false },
+        { name: 'Lewis Hamilton', nationality: 'germany', href: '/history/drivers/lewis-hamilton', active: true },
       ],
     });
     expect(data.records?.headline.wins.holders.map((h) => h.name)).toEqual(['Lewis Hamilton']);
@@ -140,12 +140,12 @@ describe('loadHistoryPageData: milestones', () => {
     expect(data.records).toBeNull();
     expect(data.milestones?.rows.youngestWinner).toEqual([{
       name: 'Max Verstappen', value: 6_802, display: '18 y 228 d', detail: '2016 Spanish Grand Prix',
-      nationality: 'netherlands', href: '/drivers/10', active: true,
+      nationality: 'netherlands', href: '/history/drivers/Max%20Verstappen', active: true,
     }]);
     expect(data.milestones?.headline.youngestPole).toBeNull();
     expect(data.milestones?.headline.oldestFirstWin).toEqual({
       value: '52y 308d', detail: '1951 French Grand Prix',
-      holders: [{ name: 'Luigi Fagioli', nationality: 'netherlands', href: undefined, active: false }],
+      holders: [{ name: 'Luigi Fagioli', nationality: 'netherlands', href: '/history/drivers/Luigi%20Fagioli', active: false }],
     });
   });
 
