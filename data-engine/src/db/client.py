@@ -1,17 +1,35 @@
+import os
 from typing import Any
 import psycopg2
 import psycopg2.extras
 import psycopg2.pool
 from src.config import DATABASE_URL
 
+# A hung query must fail the job instead of blocking the worker cycle. Long local backfills opt
+# out with DB_STATEMENT_TIMEOUT_MS=0, the only supported way to disable the guard.
+DB_CONNECT_TIMEOUT_S = max(1, int(os.getenv("DB_CONNECT_TIMEOUT_S", "15")))
+DB_STATEMENT_TIMEOUT_MS = max(0, int(os.getenv("DB_STATEMENT_TIMEOUT_MS", "30000")))
+DB_APPLICATION_NAME = os.getenv("DB_APPLICATION_NAME", "f1-data-engine")
+
 _pool: psycopg2.pool.SimpleConnectionPool | None = None
+
+
+def connection_options() -> dict[str, Any]:
+    """Connection kwargs shared by the pool: identify the client and bound every query."""
+    options: dict[str, Any] = {
+        "connect_timeout": DB_CONNECT_TIMEOUT_S,
+        "application_name": DB_APPLICATION_NAME,
+    }
+    if DB_STATEMENT_TIMEOUT_MS > 0:
+        options["options"] = f"-c statement_timeout={DB_STATEMENT_TIMEOUT_MS}"
+    return options
 
 
 def _get_pool() -> psycopg2.pool.SimpleConnectionPool:
     global _pool
     if _pool is None:
         _pool = psycopg2.pool.SimpleConnectionPool(
-            1, 5, DATABASE_URL, cursor_factory=psycopg2.extras.RealDictCursor
+            1, 5, DATABASE_URL, cursor_factory=psycopg2.extras.RealDictCursor, **connection_options()
         )
     return _pool
 
