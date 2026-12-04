@@ -3,7 +3,7 @@ import type {
   Race, Driver, Team, DriverStanding, TeamStanding, Circuit,
   PredictionHistoryItem, IntelStandingRow, CircuitDetailResponse, RaceControlMessage, RaceOvertake, TeamRadioClip,
   DriverYearStats, TeamYearStats, SeasonSummary,
-  SprintPredictionResponse, SprintDetailResponse, ModelInfo, SeasonAccuracy, PreQualiForecast,
+  SprintPredictionResponse, SprintDetailResponse, ModelInfo, SeasonAccuracy, AccuracyBreakdowns, PreQualiForecast,
   QualityReport, RaceSession, RacePageResponse, StrategyInsightsResponse, StrategyResponse, PitCrewRanking, LongRunRow,
   TitleOddsResponse, TeammateBattle, RacecraftRow, RaceStoryResponse, TelemetryResponse, QualifyingSession,
   HistoryRecords, HistoryMilestones, ConstructorLineage, DriverHistory, TeamHistory, RaceRecap, OnThisDay,
@@ -69,6 +69,7 @@ export const api = {
   getPredictionByRace: (raceId: number) => get<PredictionResponse>(`/api/predictions/race/${raceId}`),
   getPredictionHistory: (year: number) => get<PredictionHistoryItem[]>(`/api/predictions/history?year=${year}`),
   getPredictionAccuracy: () => get<SeasonAccuracy[]>('/api/predictions/accuracy'),
+  getPredictionBreakdowns: (year: number) => get<AccuracyBreakdowns>(`/api/predictions/accuracy/breakdowns?year=${year}`),
   getIntelStandings: (year: number) => get<IntelStandingRow[]>(`/api/predictions/standings?year=${year}`),
 
   // Races

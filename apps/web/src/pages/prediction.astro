@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { describe } from '@/lib/seo';
 import { api } from '@/lib/api';
-import type { PredictionHistoryItem, IntelStandingRow, SeasonSummary, SprintPredictionResponse, PredictionResponse, ModelInfo, SeasonAccuracy, PreQualiForecast } from '@/types';
+import type { PredictionHistoryItem, IntelStandingRow, SeasonSummary, SprintPredictionResponse, PredictionResponse, ModelInfo, SeasonAccuracy, AccuracyBreakdowns, PreQualiForecast } from '@/types';
 import PageHeader from '@/components/page/PageHeader.astro';
 import PageTabs from '@/components/page/PageTabs.astro';
 import EmptyState from '@/components/page/EmptyState.astro';
@@ -33,6 +33,7 @@ let standings: IntelStandingRow[] = [];
 let modelInfo: ModelInfo | null = null;
 let history: PredictionHistoryItem[] = [];
 let seasonAccuracy: SeasonAccuracy[] = [];
+let breakdowns: AccuracyBreakdowns | null = null;
 
 if (tab === 'upcoming') {
   const [upcomingResult, standingsResult, modelInfoResult, preQualiResult] = await Promise.allSettled([
@@ -54,12 +55,14 @@ if (tab === 'upcoming') {
     try { upcomingSprint = await api.getSprintUpcoming(); } catch {}
   }
 } else {
-  const [historyResult, accuracyResult] = await Promise.allSettled([
+  const [historyResult, accuracyResult, breakdownsResult] = await Promise.allSettled([
     api.getPredictionHistory(year),
     api.getPredictionAccuracy(),
+    api.getPredictionBreakdowns(year),
   ]);
   history = unwrapSettled(historyResult, []);
   seasonAccuracy = unwrapSettled(accuracyResult, []);
+  breakdowns = unwrapSettled(breakdownsResult, null);
 }
 
 const gpVersion = upcoming?.modelVersion ?? modelInfo?.gpVersion ?? 'weighted-v4';
@@ -134,7 +137,7 @@ const gpVersion = upcoming?.modelVersion ?? modelInfo?.gpVersion ?? 'weighted-v4
         {standings.length > 0 && <ModelRatingsTable standings={standings} year={year} />}
       </div>
     ) : history.length > 0 ? (
-      <Scorecard history={history} seasonAccuracy={seasonAccuracy} year={year} />
+      <Scorecard history={history} seasonAccuracy={seasonAccuracy} breakdowns={breakdowns} year={year} />
     ) : (
       <EmptyState message={`No predictions for ${year} yet.`} />
     )}

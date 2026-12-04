@@ -2,12 +2,13 @@ import { eq, desc, asc, inArray, and } from 'drizzle-orm';
 import type { Db } from '../../config/database';
 import {
   races, circuits, racePredictions, driverPredictionFeatures,
-  drivers, teams, seasons, driverSeasonStats, sprintPredictions, predictionAccuracy,
+  drivers, teams, seasons, driverSeasonStats, sprintPredictions, predictionAccuracy, qualifyingResults,
 } from '../../db/schema';
-import type { PredictionHistoryItem, IntelStandingRow, ModelInfo, SeasonAccuracy } from '../../common/types';
+import type { AccuracyBreakdowns, PredictionHistoryItem, IntelStandingRow, ModelInfo, SeasonAccuracy } from '../../common/types';
 import { resolveSeason } from '../../common/standings';
 import { GP, SPRINT, isDone, type AnySessionKind } from '../../common/session-kind';
 import { aggregateAccuracyBySeason } from './accuracy.helpers';
+import { buildAccuracyBreakdowns, buildBreakdownRaces, type GridRow } from './accuracy-breakdowns.helpers';
 import { CalibrationService } from './calibration.service';
 import {
   buildHistoryItems,
@@ -119,6 +120,29 @@ export class PredictionsService {
     } catch {
       return [];
     }
+  }
+
+  async findAccuracyBreakdowns(db: Db, year: number): Promise<AccuracyBreakdowns> {
+    const rows = await this.fetchPredictionRows(db, racePredictions, eq(seasons.year, year));
+    const doneIds = rows.filter((r) => isDone(GP, r.race.status)).map((r) => r.race.id);
+    const [winners, probs, grids] = await Promise.all([
+      this.fetchWinners(db, GP.results, doneIds),
+      this.fetchProbs(db, GP.features, rows.map((r) => r.race.id)),
+      this.fetchGrids(db, doneIds),
+    ]);
+    return buildAccuracyBreakdowns(buildBreakdownRaces(rows, winners, probs, grids), year);
+  }
+
+  private async fetchGrids(db: Db, raceIds: number[]): Promise<GridRow[]> {
+    if (raceIds.length === 0) return [];
+    return db
+      .select({
+        raceId: qualifyingResults.raceId,
+        driverId: qualifyingResults.driverId,
+        gridPosition: qualifyingResults.gridPosition,
+      })
+      .from(qualifyingResults)
+      .where(inArray(qualifyingResults.raceId, raceIds));
   }
 
   async findAccuracyBySeason(db: Db): Promise<SeasonAccuracy[]> {

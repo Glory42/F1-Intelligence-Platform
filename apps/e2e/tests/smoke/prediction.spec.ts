@@ -35,6 +35,20 @@ test('the Scorecard grades the whole field against the pole and equal-chances ba
   await expect(scorecard).toContainText('Pole gives the pole-sitter 42%');
 });
 
+test('the Scorecard breaks accuracy down by circuit, pick team and grid slot', async ({ page }) => {
+  await page.goto('/prediction?tab=scorecard&year=2025');
+
+  const circuits = page.getByRole('table', { name: 'By circuit' });
+  await expect(circuits.getByRole('row', { name: /Autodromo Nazionale Monza/ })).toContainText('67%');
+  await expect(circuits.getByRole('row', { name: /Autodromo Nazionale Monza/ })).toContainText('0.301');
+  const small = circuits.getByRole('row', { name: /Spa-Francorchamps/ });
+  await expect(small).toContainText('1');
+  await expect(small).toContainText('—');
+
+  const grid = page.getByRole('table', { name: 'By pick grid slot' });
+  await expect(grid.getByRole('row', { name: /P1/ })).toContainText('75%');
+});
+
 test('the old season recap URL lands on that season’s Scorecard', async ({ page }) => {
   await page.goto('/prediction/recap/2025');
 

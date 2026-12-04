@@ -9,6 +9,7 @@ predictionsModule.get('/upcoming', PredictionsController.getUpcoming);
 predictionsModule.get('/pre-quali/upcoming', PredictionsController.getUpcomingPreQuali);
 predictionsModule.get('/history', PredictionsController.getHistory);
 predictionsModule.get('/accuracy', PredictionsController.getAccuracy);
+predictionsModule.get('/accuracy/breakdowns', PredictionsController.getAccuracyBreakdowns);
 predictionsModule.get('/standings', PredictionsController.getIntelStandings);
 predictionsModule.get('/title-odds', PredictionsController.getTitleOdds);
 predictionsModule.get('/race/:raceId', PredictionsController.getByRaceId);
