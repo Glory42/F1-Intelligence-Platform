@@ -128,6 +128,7 @@ const gpVersion = upcoming?.modelVersion ?? modelInfo?.gpVersion ?? 'weighted-v4
                 detailLabel="race →"
                 winnerLabel="favourite before qualifying"
                 confidenceLabel="confidence before qualifying"
+                note={preQuali.modelVersion === 'pre-season-v1' ? 'Preseason: no races yet this season, so this forecast is wider than a mid-season one.' : undefined}
               />
             )}
           </div>

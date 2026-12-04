@@ -227,9 +227,34 @@ page shows how qualifying moved each driver's chance (`preQualiProbability`).
 - **Features:** `gp_features_v4.PRE_QUALI_FEATURES`: driver form, team race pace, team qualifying pace, team-mate
   edge. Plain softmax, weights fitted separately (`scripts/fit_model_v4.py --pre-quali` →
   `src/models/gp_v4_prequali.json`); no importances on the page, so `docs/feature-weights.json` is unchanged.
-- **Field:** `previous_lineup`, the drivers and teams of the season's last completed race. A season opener has no
-  earlier race and gets no forecast; a mid-season swap shows up one race late.
+- **Field:** `previous_lineup`, the drivers and teams of the season's last completed race. A mid-season swap
+  shows up one race late.
 - **Storage:** `pre_quali_predictions`, one row per driver (`features` JSONB, `win_probability`, rank).
+
+### Season opener (`pre-season-v1`)
+
+After the final race of a season, `compute_pre_quali` follows the calendar into the next season's opener
+instead of stopping. There is no earlier race in the new season, so the field is the new season's entry
+list (`drivers` rows already synced with the schedule) and `preseason_features` runs the same four
+`PRE_QUALI_FEATURES` over form from the seasons before it. The new season contributes no results, so the
+fit and every feature are leak-free. Rows carry `model_version = "pre-season-v1"`; the prediction and home
+pages show a "preseason, wider uncertainty" note. The probabilities are not temperature-softened: on the
+nine openers below, softening made them worse, so the flag carries the uncertainty instead.
+
+`scripts/backtest_preseason.py` refits the pre-quali model before each opener and scores the new entry
+list (9 openers, 2018–2026):
+
+| model | log loss | Brier | top-1 | top-3 |
+|---|---|---|---|---|
+| **pre-season** | **1.7094** | **0.7428** | 44.4% | 77.8% |
+| pre-season, T = 1.5 | 1.7897 | 0.7549 | 44.4% | 77.8% |
+| pre-season, T = 2.0 | 1.9433 | 0.7886 | 44.4% | 77.8% |
+| equal chances | 3.0791 | 0.9539 | 4.6% | 13.8% |
+
+Paired per opener, pre-season beats equal chances by 1.370 ± 0.777 log loss (2 SE): nine races is a small
+sample, but the gap is large and every opener is scored out-of-sample. A season opener gets no forecast
+until the next season's entry list is seeded; storage is unchanged (one more `pre_quali_predictions`
+race's worth of rows, tagged with the new model version).
 
 `scripts/backtest.py` replays it over the 190 GPs from 2018 to 2026, each from races before it only:
 

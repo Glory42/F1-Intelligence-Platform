@@ -509,9 +509,10 @@ for the season yet.
 
 The forecast before qualifying (`pre-quali-v1`, ADR 0015) for the next race still before it: status
 `scheduled`, `sprint_qualifying_done` or `sprint_done`, and `race_date >= today`. It's written once the previous
-race is ingested, from that race's lineup and four features qualifying can't set, so it stands all week. 404
-`NOT_FOUND` ("No forecast before qualifying") otherwise, e.g. before a season opener or after the finale. Cached
-like any in-progress answer.
+race is ingested, from that race's lineup and four features qualifying can't set, so it stands all week. A
+season opener uses `modelVersion: "pre-season-v1"`: the new season's entry list scored on prior-season form,
+with a wider-uncertainty note on the page. 404 `NOT_FOUND` ("No forecast before qualifying") otherwise, e.g.
+after the finale before the next calendar is seeded. Cached like any in-progress answer.
 
 ```json
 {

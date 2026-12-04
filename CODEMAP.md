@@ -901,7 +901,7 @@ data-engine/
 │   │   │                              #   run(year, after_round) replays an earlier round (later races still to run)
 │   │   ├── registry.py                 # The one job list: Job(name, needs, run); main.py and weekend_pipeline.JOBS read it
 │   │   ├── compute_features.py         # weighted-v4 Prediction: committed fit → features JSONB, probabilities, winner in one transaction
-│   │   ├── compute_pre_quali.py        # pre-quali-v1: after a race, the next race's forecast before qualifying → pre_quali_predictions
+│   │   ├── compute_pre_quali.py        # pre-quali-v1 / pre-season-v1: after a race, the next race's forecast before qualifying → pre_quali_predictions
 │   │   ├── compute_prediction_accuracy.py # Scores every season's accuracy + GP calibration → prediction_accuracy (one row per season)
 │   │   ├── compute_sprint_features.py  # sprint-v3 Prediction: weighted-v4's committed weights on sprint_features, stored like a GP, winner in one transaction
 │   │   ├── import_f1db.py              # Import an extracted F1DB release → history_* tables (weekly GitHub Action or local; skips imported versions)
@@ -968,6 +968,7 @@ data-engine/
 │   ├── backfill_historical.sh     # Shell loop over sync_schedule/ingest/compute for OpenF1 seasons (2023+)
 │   ├── backtest.py                # Walk-forward GP backtest on the local snapshot: CANDIDATES vs grid-history/uniform baselines; --places scores P(podium)/P(points)
 │   ├── backtest_sprint.py         # Walk-forward sprint backtest: v4 transfer / pooled / sprint-only fit vs the stored model, grid, uniform (ADR 0014)
+│   ├── backtest_preseason.py      # Season-opener backtest: pre-quali features over the new entry list, refit before each opener, vs equal chances
 │   ├── backtest_snapshot.py       # Copy Neon into the local backtest Postgres (docker-compose.backtest.yml); read-only on Neon
 │   ├── dev_snapshot.py            # Copy Neon into the local dev Postgres (docker-compose.dev.yml); read-only on Neon
 │   ├── neon_snapshot.py           # copy_neon_into(): shared pg_dump/pg_restore of the two snapshot scripts
@@ -1039,7 +1040,7 @@ data-engine/
 │   ├── test_import_f1db.py         # run() imports drivers/constructors/lineage, skips already-imported releases
 │   ├── test_f1db_results.py        # F1DB driver matching (accents, surname, aliases) + race/qualifying row building
 │   ├── test_f1db_backfill.py       # plan_season: stand-ins sharing a number, NAN codes, merges, wrong-driver deletes
-│   ├── test_compute_pre_quali.py   # pre-quali-v1: next race over the lineup just raced, one transaction, finale and in-sample skips
+│   ├── test_compute_pre_quali.py   # pre-quali-v1/pre-season-v1: next race over the lineup just raced or the new entry list, one transaction, finale and in-sample skips
 │   ├── test_compute_prediction_accuracy.py # per-season payloads, undecided sessions unscored, sprint bucket
 │   ├── test_prediction_accuracy.py # shared cases with the API: docs/accuracy-cases.json
 │   └── test_compute_sprint_features.py # sprint-v3: GP weights on the sprint grid, stored like a GP, one transaction, in-sample skip
@@ -1077,7 +1078,7 @@ data-engine/
 | `compute_season_stats` | `--year` | Rolling aggregates for drivers and teams, including sprint stats |
 | `compute_title_odds` | `--year` | Monte Carlo driver/team title odds after the latest completed round; `scripts/backfill_title_odds.py` replays every earlier round |
 | `compute_features` | `--race_id` | weighted-v4 Prediction for a GP: 7 features (value + contribution), win probabilities, predicted winner |
-| `compute_pre_quali` | `--race_id` | The race after this one: its forecast before qualifying (pre-quali-v1) over this race's lineup |
+| `compute_pre_quali` | `--race_id` | The race after this one: its forecast before qualifying (pre-quali-v1) over this race's lineup, or pre-season-v1 over the new entry list when it is a season opener |
 | `compute_sprint_features` | `--race_id` | sprint-v3 Prediction: weighted-v4's weights on the sprint grid, win probabilities, predicted sprint winner |
 | `data_quality_audit` | `[--year] [--all]` | Completeness/coverage audit → `data_quality_runs`/`data_quality_issues` |
 | `data_quality_repair` | `[--year] [--resolve_run]` | Re-runs the fixable audit issues' jobs and resolves them |

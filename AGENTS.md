@@ -279,6 +279,7 @@ python scripts/neon_usage.py                                # Neon Free usage + 
 python scripts/backtest_snapshot.py                         # local only: one read-only Neon dump into docker-compose.backtest.yml
 python scripts/backtest.py [--from 2018] [--to 2026] [--reference NAME] [--places] [--json]  # local snapshot only: walk-forward GP model vs baselines
 python scripts/backtest_sprint.py [--train-from 2010] [--reference NAME]  # local snapshot only: walk-forward sprint models vs baselines
+python scripts/backtest_preseason.py [--from 2018] [--to 2026] [--json]  # local snapshot only: season-opener forecast vs equal chances
 python scripts/fit_model_v4.py [--pre-quali]                # local snapshot only: refit src/models/gp_v4.json (or gp_v4_prequali.json) after a validated change
 python scripts/backfill_all_predictions.py [--from 2018] [--skip-gp] [--skip-sprint] [--skip-pre-quali]  # local only, writes Neon: GP, sprint and pre-quali predictions, fitted per season (out-of-sample)
 python scripts/backfill_podium_probability.py [--refresh]   # local only, writes Neon: podium chance from stored win probabilities

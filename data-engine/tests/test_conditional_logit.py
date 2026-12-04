@@ -75,6 +75,18 @@ class TestProbabilities:
         assert sum(probs.values()) == pytest.approx(1.0)
         assert probs[7] == pytest.approx(np.exp(2) / (np.exp(2) + 1))
 
+    def test_temperature_widens_the_probabilities_without_changing_the_order(self):
+        model = LogitModel(
+            features=("pace",), mean=np.array([0.0]), scale=np.array([1.0]), coef=np.array([2.0]),
+        )
+        field = {7: {"pace": 1.0}, 8: {"pace": 0.0}}
+
+        sharp = model.probabilities(field)
+        soft = model.probabilities(field, temperature=2.0)
+
+        assert soft[7] < sharp[7]
+        assert soft[7] > soft[8]
+
     def test_contributions_are_each_features_share_of_the_score(self):
         model = LogitModel(
             features=("pace", "grid"), mean=np.array([1.0, 0.0]), scale=np.array([2.0, 1.0]),

@@ -15,8 +15,9 @@ def result_row(driver_id, team_id, finish, status="Finished", grid=None):
 
 
 def race_row(race_id, day, status="completed", circuit_id=1, neutralised=False, overtake_rate=0.5, year=None):
-    return {"id": race_id, "race_date": day, "year": year or day.year, "status": status, "event_format": "conventional",
-            "circuit_id": circuit_id, "overtake_rate": overtake_rate, "neutralised": neutralised}
+    return {"id": race_id, "race_date": day, "year": year or day.year, "round_number": race_id,
+            "status": status, "event_format": "conventional", "circuit_id": circuit_id,
+            "overtake_rate": overtake_rate, "neutralised": neutralised}
 
 
 def sample_history(**overrides) -> RaceHistory:

@@ -112,7 +112,9 @@ const facts = race
       <HomeFacts facts={facts} />
 
       <div>
-        <p class="mb-2 text-[12px] text-muted-foreground">Model favourites{beforeQualifying && ' · before qualifying'}</p>
+        <p class="mb-2 text-[12px] text-muted-foreground">
+          Model favourites{beforeQualifying && ' · before qualifying'}{preQuali?.modelVersion === 'pre-season-v1' && ' · preseason, wider uncertainty'}
+        </p>
         {favourites.length > 0 ? (
           <ol class="space-y-1.5">
             {favourites.map((f) => (
