@@ -167,6 +167,9 @@ second unrelated feature needs it.
   firsts, seasons/teams (1980+) and a round-trip link to the current driver page; the constructor page
   shows totals, chassis/engine by season, its lineage (both directions) and the current team link.
   Records, milestones, chases and lineage timelines link into these pages instead of only core rows.
+- **Cancelled races**: `races.status = 'cancelled'` is skipped by the worker/title odds and shown
+  as a `CANCELLED` badge in the calendar plus a destructive status banner on the race page; no
+  results table is rendered.
 - **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. The menu opens
   with Enter/Space/ArrowDown onto its first year, arrows/Home/End move between years, Escape closes and
   returns focus to the button, and moving focus away closes it. Without it, pages use

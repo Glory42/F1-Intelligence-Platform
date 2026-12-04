@@ -29,6 +29,11 @@ const { race, sprint: isSprint, href, date } = entry;
           SPRINT
         </span>
       )}
+      {race.status === 'cancelled' && (
+        <span class="shrink-0 font-mono text-[7px] tracking-[0.15em] uppercase px-1.5 py-0.5 border border-destructive/30 text-destructive">
+          CANCELLED
+        </span>
+      )}
     </div>
     <div class="relative z-10 flex items-center gap-1 font-mono text-[9px] text-muted-foreground mt-0.5 truncate sm:flex">
       <MapPin size={9} />
@@ -43,7 +48,7 @@ const { race, sprint: isSprint, href, date } = entry;
   {race.weather && (
     <span class="font-mono text-[9px] text-muted-foreground capitalize hidden lg:inline shrink-0">{race.weather}</span>
   )}
-  <span class={`flex items-center gap-1 font-mono text-[9px] tracking-[0.12em] uppercase shrink-0 transition-colors duration-150 ${isSprint ? 'text-orange-400/60 group-hover:text-orange-400' : 'text-muted-foreground group-hover:text-[#a855f7]'}`}>
-    results <ChevronRight size={10} />
+  <span class={`flex items-center gap-1 font-mono text-[9px] tracking-[0.12em] uppercase shrink-0 transition-colors duration-150 ${race.status === 'cancelled' ? 'text-destructive' : isSprint ? 'text-orange-400/60 group-hover:text-orange-400' : 'text-muted-foreground group-hover:text-[#a855f7]'}`}>
+    {race.status === 'cancelled' ? 'cancelled' : 'results'} <ChevronRight size={10} />
   </span>
 </div>

@@ -36,6 +36,15 @@ test('a sprint weekend shows FP1 long runs instead of an empty FP2 table', async
   await expect(table.getByRole('row', { name: /VER.*SOFT.*FP1/ })).toBeVisible();
 });
 
+test('a cancelled race explains the state and has no results', async ({ page }) => {
+  const response = await page.goto('/races/42');
+  expect(response?.status()).toBe(200);
+
+  await expect(page.getByRole('status')).toContainText('This event was cancelled');
+  await expect(page.getByText('cancelled', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Race results' })).toHaveCount(0);
+});
+
 test('renders the incidents tab with race control messages', async ({ page }) => {
   await page.goto('/races/1');
 

@@ -12,7 +12,7 @@ export type Race = {
   name: string;
   raceDate: string;
   raceDateUtc: string | null;
-  status: 'scheduled' | 'sprint_qualifying_done' | 'sprint_done' | 'qualifying_done' | 'completed';
+  status: 'scheduled' | 'sprint_qualifying_done' | 'sprint_done' | 'qualifying_done' | 'completed' | 'cancelled';
   eventFormat: string;
   qualifyingDate: string | null;
   sprintDate: string | null;

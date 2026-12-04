@@ -1,0 +1,1 @@
+ALTER TYPE "public"."race_status" ADD VALUE 'cancelled';

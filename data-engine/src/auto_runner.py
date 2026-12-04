@@ -342,7 +342,7 @@ def _active_race(conn: Any) -> Optional[dict[str, Any]]:
             SELECT r.id, r.round_number, s.year, r.status, r.event_format, r.name
             FROM races r
             JOIN seasons s ON r.season_id = s.id
-            WHERE r.status != 'completed' AND s.year >= EXTRACT(YEAR FROM CURRENT_DATE)
+            WHERE r.status NOT IN ('completed', 'cancelled') AND s.year >= EXTRACT(YEAR FROM CURRENT_DATE)
             ORDER BY r.race_date ASC
             LIMIT 1
             """

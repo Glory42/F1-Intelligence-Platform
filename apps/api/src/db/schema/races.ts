@@ -8,6 +8,7 @@ export const raceStatusEnum = pgEnum('race_status', [
   'sprint_done',
   'qualifying_done',
   'completed',
+  'cancelled',
 ]);
 
 export const races = pgTable('races', {

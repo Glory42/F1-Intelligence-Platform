@@ -740,3 +740,12 @@ class TestNeonBudgetWatchdog:
             lambda *_: None, lambda: self._usage(5), self.MID_NOVEMBER,
         ) is True
         assert auto_runner._guard_neon_budget(lambda *_: None, lambda: None, self.MID_NOVEMBER) is True
+
+
+def test_active_race_query_skips_cancelled_events():
+    conn = FakeConnection([[]])
+
+    auto_runner._active_race(conn)
+
+    query = conn.cursors[0].executed[0][0]
+    assert "cancelled" in query
