@@ -189,7 +189,9 @@ class TestHardening:
         assert fetch_race_control(9590) == [{"message": "GREEN"}]
         assert gets.calls == 2
 
-    def test_logs_spent_and_remaining_once_per_cycle(self):
+    def test_logs_spent_and_remaining_once_per_cycle(self, monkeypatch):
+        monkeypatch.setattr(openf1_client.requests, "get", _ScriptedGet([_FakeResponse([]), _FakeResponse([])]))
+        monkeypatch.setattr(openf1_client, "_sleep", lambda _: None)
         openf1_client.reset_request_budget(limit=2)
         fetch_race_control(1)
         fetch_overtakes(1)
