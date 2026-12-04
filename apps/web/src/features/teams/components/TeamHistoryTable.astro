@@ -36,6 +36,17 @@ const lead = c
     ]}
   />
 
+  {c && (
+    <p class="-mt-2 mb-4">
+      <a
+        href={`/history/constructors/${encodeURIComponent(c.f1dbId)}`}
+        class="font-mono text-[9px] tracking-[0.15em] uppercase text-[#a855f7] hover:text-foreground transition-colors duration-150"
+      >
+        Open the full constructor history page →
+      </a>
+    </p>
+  )}
+
   <div role="table" aria-label="Season by season" class="border border-white/[0.06]">
     <div role="row" class={`${COLUMNS} border-b border-white/[0.06] px-5 py-2.5 text-[11px] text-muted-foreground`}>
       <div role="columnheader">Year</div>
