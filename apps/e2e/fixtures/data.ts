@@ -436,6 +436,12 @@ export const longRunRows: LongRunRow[] = [
   { driver, compound: 'HARD', sessionType: 'FP2', medianLapMs: 84350, stintLength: 11, deltaToFastestMs: 230 },
 ];
 
+// Sprint weekends have no FP2: the same long-run feed is built from FP1.
+export const sprintLongRunRows: LongRunRow[] = [
+  { driver: driverB, compound: 'MEDIUM', sessionType: 'FP1', medianLapMs: 84600, stintLength: 8, deltaToFastestMs: 0 },
+  { driver, compound: 'SOFT', sessionType: 'FP1', medianLapMs: 84850, stintLength: 7, deltaToFastestMs: 250 },
+];
+
 export const pitCrewRankings: PitCrewRanking[] = [
   { team: teamB, stops: 41, medianStationaryMs: 2310, fastestStationaryMs: 1980 },
   { team, stops: 38, medianStationaryMs: 2450, fastestStationaryMs: 2040 },
@@ -700,7 +706,7 @@ export const racePageFixtures: Record<string, RacePageResponse> = {
   '2:race': {
     session: 'race', race: sprintWeekendRaceDetailResponse.race, results: sprintWeekendRaceDetailResponse.results,
     qualifying: sprintWeekendRaceDetailResponse.qualifying, laps: sprintWeekendRaceDetailResponse.laps,
-    prediction: null, longRuns: [], events: quietEvents, circuitHistory: circuitDetailResponse.history,
+    prediction: null, longRuns: sprintLongRunRows, events: quietEvents, circuitHistory: circuitDetailResponse.history,
   },
   '3:race': {
     session: 'race', race: race2026DetailResponse.race, results: race2026DetailResponse.results,

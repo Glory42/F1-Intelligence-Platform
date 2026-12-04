@@ -27,6 +27,15 @@ test('renders the long runs tab with the practice long-run ranking', async ({ pa
   await expect(table.getByRole('row', { name: /VER.*HARD.*\+0\.230/ })).toBeVisible();
 });
 
+test('a sprint weekend shows FP1 long runs instead of an empty FP2 table', async ({ page }) => {
+  await page.goto('/races/2');
+  await page.getByRole('tab', { name: 'Long Runs' }).click();
+
+  const table = page.locator('#panel-long-runs').getByRole('table', { name: 'Practice long runs' });
+  await expect(table.getByRole('row', { name: /LEC.*MEDIUM.*FP1/ })).toBeVisible();
+  await expect(table.getByRole('row', { name: /VER.*SOFT.*FP1/ })).toBeVisible();
+});
+
 test('renders the incidents tab with race control messages', async ({ page }) => {
   await page.goto('/races/1');
 

@@ -60,6 +60,10 @@ All jobs live in `data-engine/src/jobs/`. They are invoked via `src/main.py --jo
 | `data_quality_audit` | Measures per-table completeness/coverage across a season, plus stale statuses, missing session dates, points/position consistency, lap outliers, stint/weather coverage; writes `data_quality_runs` + `data_quality_issues` |
 | `data_quality_repair` | Re-ingests data for open, `fixable` issues reported by the audit, then recomputes the affected features/predictions/season-stats |
 
+Practice long-run storage is bounded: one row per race/driver/compound from the feed session
+(`FP2`, or `FP1` on sprint weekends, recorded in `session_type`). With ~20 drivers × ~2 compounds ×
+~120 bytes that is a few KB per race, under 100 KB per season; no raw practice laps are stored.
+
 ### Race Events Jobs (OpenF1)
 
 Enrich a completed race weekend with race control, overtakes, team radio, stints and pit stops from the free
