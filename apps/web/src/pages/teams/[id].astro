@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { describe } from '@/lib/seo';
 import TeamPitCrew from '@/features/teams/components/TeamPitCrew.astro';
 import HeadToHead from '@/components/data/HeadToHead.astro';
 import TeamHistoryTable from '@/features/teams/components/TeamHistoryTable.astro';
@@ -20,7 +21,10 @@ Astro.response.status = missingPageStatus(!error);
 const team = data?.team;
 ---
 
-<BaseLayout title={team?.name ?? 'Team'}>
+<BaseLayout
+  title={team?.name ?? 'Team'}
+  description={team ? describe(`${team.name} in ${year}: standings, drivers, pit-crew pace, season history and title odds.`) : 'Formula 1 team profile.'}
+>
   <div>
     <div class="mb-6 flex items-center gap-4">
       <a href={`/teams?year=${year}`} class="font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors duration-150">

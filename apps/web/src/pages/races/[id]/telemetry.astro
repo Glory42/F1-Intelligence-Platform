@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { describe } from '@/lib/seo';
 import LineChart from '@/components/data/LineChart.astro';
 import PageHeader from '@/components/page/PageHeader.astro';
 import SectionKicker from '@/components/page/SectionKicker.astro';
@@ -38,7 +39,7 @@ const sessionLabel = session === 'SQ' ? 'Sprint qualifying' : 'Qualifying';
 const gapMs = lapA && lapB ? lapB.lapTimeMs - lapA.lapTimeMs : 0;
 ---
 
-<BaseLayout title={race ? `${sessionLabel} telemetry · ${race.name}` : 'Telemetry'}>
+<BaseLayout title={race ? `${sessionLabel} telemetry · ${race.name}` : 'Telemetry'} description={race ? describe(`${race.name} ${sessionLabel.toLowerCase()} telemetry: speed, throttle and braking traces compared.`) : 'Formula 1 telemetry.'}>
   <div class="space-y-8">
     <a href={`/races/${id}`} class="inline-block font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors duration-150">
       ← {race?.name ?? 'race'}

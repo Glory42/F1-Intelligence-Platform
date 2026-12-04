@@ -37,7 +37,7 @@ const seasonCircuitIds = new Set(seasonRaces.map((r) => r.circuit.id));
 const shown = tab === 'season' ? circuits.filter((c) => seasonCircuitIds.has(c.id)) : circuits;
 ---
 
-<BaseLayout title="Circuits">
+<BaseLayout title="Circuits" description="Every Formula 1 circuit on the platform: track layouts, lap records, overtake rates, safety-car likelihood and recent winners.">
   <div class="space-y-6">
     <PageHeader
       kicker="./circuits"

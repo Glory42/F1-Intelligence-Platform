@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { describe } from '@/lib/seo';
 import { predictionShareImage } from '@/lib/shareImage';
 import { buildPredictionPageData } from '@/features/predictions/buildPredictionPageData';
 import { PREDICTION_COPY } from '@/features/predictions/predictionCopy';
@@ -13,6 +14,11 @@ const copy = PREDICTION_COPY.gp;
 const title = data.race ? copy.pageTitle(data.race.name) : copy.fallbackTitle;
 ---
 
-<BaseLayout title={title} image={predictionShareImage(data.race?.id, data.prediction !== null)}>
+<BaseLayout
+  title={title}
+  image={predictionShareImage(data.race?.id, data.prediction !== null)}
+  imageAlt={data.race ? `${data.race.name} prediction and win probabilities` : 'Formula 1 prediction'}
+  description={data.race ? describe(`${data.race.name} prediction: win and podium probabilities for the full grid, with the model’s feature weights.`) : 'Formula 1 race prediction.'}
+>
   <PredictionPageBody data={data} copy={copy} exportName={`race-${id}-prediction`} />
 </BaseLayout>

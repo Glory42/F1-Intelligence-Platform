@@ -18,7 +18,7 @@ const {
 } = await loadHistoryPageData(Astro.url);
 ---
 
-<BaseLayout title={title}>
+<BaseLayout title={title} description={`${title}: Formula 1 history records, milestones, championship lineages and on-this-day results since 1950.`}>
   <div class="space-y-6">
     <div>
       <PageHeader kicker="./history" title="History" subtitle="Every world championship season since 1950" />

@@ -257,6 +257,16 @@ Year-scoped pages read `?year=` from `Astro.url.searchParams`, defaulting to the
   `BaseLayout` rewrites every `time[data-local-time]` into the visitor's zone on each `astro:page-load`.
   A bare `YYYY-MM-DD` stays as it is: it's a calendar day, not an instant.
 
+## Metadata
+
+`BaseLayout` takes a page `title`, `description`, `image` and `imageAlt`. Every page passes a
+description built from its own data (race winner, driver/team and season, circuit, docs frontmatter,
+tab); `lib/seo.ts`'s `describe()` joins the parts and trims to 155 characters on a word boundary.
+The default description is only a fallback, not a page's SEO copy. Social cards emit
+`og:image:alt` and `twitter:image:alt` from the same `imageAlt`, so the share image is described too.
+`metadata.spec.ts` walks the main pages and fails on a missing/generic/duplicate description or a
+title past 70 characters.
+
 ## Styling
 
 Tailwind for everything; dark is the default (`<html class="dark" data-theme="dark">`), colour tokens

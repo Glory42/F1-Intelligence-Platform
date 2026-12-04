@@ -633,6 +633,7 @@ apps/web/
 │   │   ├── canonicalHost.ts       # canonicalHostRedirect(): the production *.pages.dev address → 301 to the custom domain (previews stay)
 │   │   ├── icalendar.ts           # serializeCalendar() + foldLine(): RFC 5545 (CRLF, 75-octet folding, TEXT escaping)
 │   │   ├── localTime.ts           # formatUtc() / formatLocal() / localiseTimes(): the session/datetime/date formats LocalTime renders
+│   │   ├── seo.ts                 # describe(): joins page metadata parts and trims to 155 chars on a word boundary
 │   │   ├── routeFocus.ts          # After a client swap: announce the title and focus main h1; initial load/deep links untouched
 │   │   ├── countdown.ts           # countdown()/countdownLabel() + runCountdown(): hidden-tab pause, live state, stop on swap
 │   │   ├── sitemap.ts             # loadSitemapSources(year) + sitemapPaths() + renderUrlset(): the dynamic sitemap

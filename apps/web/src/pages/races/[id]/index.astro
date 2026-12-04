@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { describe } from '@/lib/seo';
 import { raceShareImage } from '@/lib/shareImage';
 import { RaceResultsTable } from '@/features/races/components/RaceResultsTable';
 import { QualifyingGrid } from '@/features/races/components/QualifyingGrid';
@@ -26,6 +27,7 @@ const {
 } = await loadRacePageData('gp', Number(Astro.params.id), { tab: Astro.url.searchParams.get(TAB_PARAM) });
 Astro.response.status = missingPageStatus(!error);
 
+const raceWinner = results.find((r) => r.finishPosition === 1)?.driver.fullName;
 const resultsExportRows = results.map((r) => ({
   pos: r.finishPosition ?? 'DNF',
   code: r.driver.code,
@@ -44,7 +46,12 @@ const resultsExportColumns = [
 ];
 ---
 
-<BaseLayout title={race?.name ?? 'Race'} image={raceShareImage(race)}>
+<BaseLayout
+  title={race?.name ?? 'Race'}
+  image={raceShareImage(race)}
+  imageAlt={race ? `${race.name} ${raceYear} race results and prediction` : 'Formula 1 race preview'}
+  description={race ? describe(`${race.name} ${raceYear}:`, raceWinner ? `${raceWinner} won.` : '', 'Full results, qualifying, strategy, race story and the model prediction.') : 'Formula 1 race results.'}
+>
   <div class="space-y-8">
 
     <div class="flex flex-wrap items-center justify-between gap-3">

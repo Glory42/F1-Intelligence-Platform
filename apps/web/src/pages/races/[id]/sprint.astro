@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { describe } from '@/lib/seo';
 import { RaceResultsTable } from '@/features/races/components/RaceResultsTable';
 import { QualifyingGrid } from '@/features/races/components/QualifyingGrid';
 import LapChart from '@/features/races/components/LapChart.astro';
@@ -43,7 +44,7 @@ const resultsExportColumns = [
 ];
 ---
 
-<BaseLayout title={race ? `Sprint · ${race.name}` : 'Sprint Race'}>
+<BaseLayout title={race ? `Sprint · ${race.name}` : 'Sprint Race'} description={race ? describe(`${race.name} ${raceYear} sprint: results, grid and the sprint model’s win probabilities.`) : 'Formula 1 sprint results.'}>
   <div class="space-y-8">
 
     <div class="flex flex-wrap items-center justify-between gap-3">

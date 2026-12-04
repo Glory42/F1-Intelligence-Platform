@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { describe } from '@/lib/seo';
 import { api } from '@/lib/api';
 import { MapPin } from 'lucide-react';
 import { getCountryFlag } from '@/lib/f1/countryFlags';
@@ -52,7 +53,10 @@ const upcomingRace = circuit && racesResult.status === 'fulfilled'
 const forecastLabels = sessionLabelsForRace(upcomingRace);
 ---
 
-<BaseLayout title={circuit ? `${circuit.name} - Circuit Details` : 'Circuit'}>
+<BaseLayout
+  title={circuit ? `${circuit.name} - Circuit Details` : 'Circuit'}
+  description={circuit ? describe(`${circuit.name}, ${circuit.city}, ${circuit.country}: layout, lap record, winners, overtake rate and safety-car record.`) : 'Formula 1 circuit details.'}
+>
   {details && circuit && dominance && qualifyingImpact ? (
     <div class="space-y-6">
       <div>

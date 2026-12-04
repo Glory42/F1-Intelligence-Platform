@@ -23,7 +23,7 @@ const lastRace = home?.lastRace ?? null;
 const seasonComplete = isSeasonComplete(races, lastRace);
 ---
 
-<BaseLayout title="Dashboard">
+<BaseLayout title="Dashboard" description="Formula 1 race predictions, championship standings, circuit guides and history, built from OpenF1 and F1DB data.">
   <div class="space-y-6">
     <PageHeader kicker="./home" title={`${year} season`}>
       <SeasonProgress slot="aside" races={races} nextRaceId={home?.nextRace?.id ?? null} />

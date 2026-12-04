@@ -42,7 +42,7 @@ const sortHref = calendarQuery(year, filter, sort === 'asc' ? 'desc' : 'asc');
 const yearExtraParams = calendarQuery(year, filter, sort).replace(`?year=${year}`, '');
 ---
 
-<BaseLayout title={`${year} Race Calendar`}>
+<BaseLayout title={`${year} Race Calendar`} description={`${year} Formula 1 calendar: every race weekend with results, qualifying, strategy and the model’s prediction.`}>
   <div class="space-y-8">
 
     <!-- Header -->

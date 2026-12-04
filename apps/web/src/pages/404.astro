@@ -6,7 +6,7 @@ import PopularPages from '@/components/page/PopularPages.astro';
 Astro.response.status = 404;
 ---
 
-<BaseLayout title="Page not found" noindex>
+<BaseLayout title="Page not found" description="That page does not exist. Try the home page, the race calendar or global search." noindex>
   <ErrorState
     code="404"
     title="This page took a wrong turn"
