@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import type { Circuit } from '@/types';
+import type { Circuit, TrackCategory } from '@/types';
 import { getCountryFlag } from '@/lib/f1/countryFlags';
 import { MapPin, Gauge, CornerDownRight, Wind, Zap } from 'lucide-react';
+import { TRACK_CATEGORY_LABELS } from '../circuitView';
 
 interface Props {
   initialCircuits: Circuit[];
@@ -16,6 +17,16 @@ function getRegion(country: string): string {
   return 'Other';
 }
 
+const CATEGORIES = ['all', 'street', 'high_speed', 'high_downforce', 'balanced'] as const;
+type CategoryFilter = (typeof CATEGORIES)[number];
+
+const CATEGORY_BADGE: Record<TrackCategory, string> = {
+  street: 'border-amber-400/30 bg-amber-400/[0.08] text-amber-300',
+  high_speed: 'border-red-400/30 bg-red-400/[0.08] text-red-300',
+  high_downforce: 'border-purple-400/30 bg-purple-400/[0.08] text-purple-300',
+  balanced: 'border-white/15 bg-white/[0.04] text-muted-foreground',
+};
+
 const REGION_COLORS: Record<string, { border: string; bg: string; text: string; borderRaw: string; textRaw: string; gradient: string }> = {
   'All': { border: 'border-[#a855f7]/40', bg: 'bg-[#a855f7]/[0.12]', text: 'text-[#a855f7]', borderRaw: 'rgba(168, 85, 247, 0.4)', textRaw: '#a855f7', gradient: 'from-[#a855f7]/60 to-[#a855f7]' },
   'Europe': { border: 'border-[#10b981]/40', bg: 'bg-[#10b981]/[0.12]', text: 'text-[#10b981]', borderRaw: 'rgba(16, 185, 129, 0.4)', textRaw: '#10b981', gradient: 'from-[#10b981]/60 to-[#10b981]' },
@@ -27,6 +38,7 @@ const REGION_COLORS: Record<string, { border: string; bg: string; text: string; 
 
 export function CircuitsGrid({ initialCircuits }: Props) {
   const [selectedRegion, setSelectedRegion] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
   const [sortBy, setSortBy] = useState<'name' | 'length' | 'overtake'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
@@ -36,6 +48,10 @@ export function CircuitsGrid({ initialCircuits }: Props) {
     // Region filter
     if (selectedRegion !== 'All') {
       result = result.filter((c) => getRegion(c.country) === selectedRegion);
+    }
+
+    if (selectedCategory !== 'all') {
+      result = result.filter((c) => c.trackCategory === selectedCategory);
     }
 
     // Sort
@@ -52,7 +68,7 @@ export function CircuitsGrid({ initialCircuits }: Props) {
     });
 
     return result;
-  }, [initialCircuits, selectedRegion, sortBy, sortOrder]);
+  }, [initialCircuits, selectedRegion, selectedCategory, sortBy, sortOrder]);
 
   // Fade the grid on filter/sort change without unmounting/remounting every card; the
   // first render stays opaque (a mount fade only dims text for the first 200 ms).
@@ -66,7 +82,7 @@ export function CircuitsGrid({ initialCircuits }: Props) {
     setGridVisible(false);
     const id = requestAnimationFrame(() => setGridVisible(true));
     return () => cancelAnimationFrame(id);
-  }, [selectedRegion, sortBy, sortOrder]);
+  }, [selectedRegion, selectedCategory, sortBy, sortOrder]);
 
   const regions = ['All', 'Europe', 'Asia-Pacific', 'Americas', 'Middle East'];
 
@@ -74,25 +90,50 @@ export function CircuitsGrid({ initialCircuits }: Props) {
     <div className="space-y-6">
       {/* Filters and Sorting Bar */}
       <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
-        {/* Region Tabs */}
-        <div className="flex flex-wrap items-center gap-1">
-          {regions.map((region) => {
-            const active = selectedRegion === region;
-            const colors = REGION_COLORS[region] || REGION_COLORS['Other'];
-            return (
-              <button
-                key={region}
-                onClick={() => setSelectedRegion(region)}
-                className={`font-mono text-[9px] tracking-[0.12em] uppercase px-3 py-1.5 border border-white/[0.08] transition-all duration-150 ${
-                  active
-                    ? `${colors.bg} ${colors.text} ${colors.border}`
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {region}
-              </button>
-            );
-          })}
+        <div className="flex flex-col gap-2">
+          {/* Region Tabs */}
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter by region">
+            {regions.map((region) => {
+              const active = selectedRegion === region;
+              const colors = REGION_COLORS[region] || REGION_COLORS['Other'];
+              return (
+                <button
+                  key={region}
+                  onClick={() => setSelectedRegion(region)}
+                  aria-pressed={active}
+                  className={`font-mono text-[9px] tracking-[0.12em] uppercase px-3 py-1.5 border border-white/[0.08] transition-all duration-150 ${
+                    active
+                      ? `${colors.bg} ${colors.text} ${colors.border}`
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {region}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Track category filter */}
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filter by track type">
+            {CATEGORIES.map((category) => {
+              const active = selectedCategory === category;
+              const label = category === 'all' ? 'All types' : TRACK_CATEGORY_LABELS[category];
+              return (
+                <button
+                  key={category}
+                  onClick={() => setSelectedCategory(category)}
+                  aria-pressed={active}
+                  className={`font-mono text-[8px] tracking-[0.15em] uppercase px-2.5 py-1 border transition-all duration-150 ${
+                    active
+                      ? 'border-[#a855f7]/40 bg-[#a855f7]/[0.12] text-[#a855f7]'
+                      : 'border-white/[0.06] text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Sort Controls */}
@@ -168,6 +209,10 @@ export function CircuitsGrid({ initialCircuits }: Props) {
                     <MapPin size={10} className="shrink-0" />
                     <span className="truncate">{circuit.city}, {circuit.country}</span>
                   </div>
+
+                  <span className={`inline-flex w-fit items-center border px-2 py-0.5 font-mono text-[8px] tracking-[0.15em] uppercase ${CATEGORY_BADGE[circuit.trackCategory]}`}>
+                    {TRACK_CATEGORY_LABELS[circuit.trackCategory]}
+                  </span>
                 </div>
 
                 {/* Card Footer / Stats */}

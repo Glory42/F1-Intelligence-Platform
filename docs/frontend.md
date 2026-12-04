@@ -194,7 +194,7 @@ second unrelated feature needs it.
 | `/races` · `/races/[id]` · `/races/[id]/sprint` | `races?year=` · `races/:id/page?session=race` · `races/:id/page?session=sprint`: results, qualifying, laps, prediction, long runs, the four event feeds (each tab shown only when it has data) and the circuit's recent seasons. The hero carries a weekend schedule strip (stored sessions only: SQ/Sprint/Quali/Race) in the visitor's timezone, marking done and next. `?tab=` picks the open panel server-side; query params are preserved in tab links |
 | `/races/[id]/race-story` | `races/:id/race-story` (`?session=sprint` for the sprint) |
 | `/races/[id]/telemetry` | `races/:id/telemetry?session=&a=&b=`: drivers picked with a plain GET form |
-| `/circuits` · `/circuits/[key]` | `races/circuits` · `races/circuit/:key` (Overview / Winners / Dominance tabs) + `races/circuit/:key/telemetry` (Telemetry tab) |
+| `/circuits` · `/circuits/[key]` | `races/circuits` · `races/circuit/:key` (Overview / Winners / Dominance tabs) + `races/circuit/:key/telemetry` (Telemetry tab). Cards carry a track-type badge and the grid filters by type (street / high speed / high downforce / balanced); Overview repeats the type |
 | `/drivers` | Standings / Title fight / Racecraft tabs: `drivers/standings` · `predictions/title-odds` · `drivers/racecraft` |
 | `/drivers/[id]` | Season: `drivers/:id?year=` · Teammate: `drivers/:id/teammate-battle` · Career: `drivers/:id/career` + `drivers/:id/history` · Model: `predictions/history` |
 | `/teams` | Standings / Title odds / Pit crews tabs: `teams/standings` · `predictions/title-odds` + `teams/standings` + `races` (clinch sentence) · `teams/pit-stops` |

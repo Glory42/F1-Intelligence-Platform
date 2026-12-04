@@ -16,13 +16,14 @@ import type {
 export const circuit: Circuit = {
   id: 5, circuitKey: 'monza', name: 'Autodromo Nazionale Monza', country: 'Italy', city: 'Monza',
   lapCount: 53, trackLengthKm: '5.793', overtakeRate: '0.850',
-  numberOfCorners: 11, drsZones: 2, scProbability: '0.300', imageUrl: null,
+  numberOfCorners: 11, drsZones: 2, scProbability: '0.300', trackCategory: 'high_speed', imageUrl: null,
 };
 
 // Raced before but not on the current calendar: splits "this season" from "all circuits".
 export const pastCircuit: Circuit = {
   ...circuit, id: 6, circuitKey: 'hockenheimring', name: 'Hockenheimring', country: 'Germany', city: 'Hockenheim',
   lapCount: 67, trackLengthKm: '4.574', numberOfCorners: 17, drsZones: 2, overtakeRate: '0.550', scProbability: '0.400',
+  trackCategory: 'high_downforce',
 };
 
 export const team: Team = {

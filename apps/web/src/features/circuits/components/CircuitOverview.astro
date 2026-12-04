@@ -2,7 +2,7 @@
 import { Zap, AlertTriangle } from 'lucide-react';
 import CircuitTrackCard from './CircuitTrackCard.astro';
 import { WeatherForecast } from './WeatherForecast';
-import { weatherSplit } from '../circuitView';
+import { weatherSplit, TRACK_CATEGORY_LABELS } from '../circuitView';
 import type { ForecastDay } from '../weather';
 import type { CircuitDetailResponse } from '@/types';
 
@@ -58,6 +58,10 @@ const split = weatherSplit(details.weatherStats);
             <Zap size={12} /> Model Insights
           </h2>
           <div class="space-y-4">
+            <div class="flex items-baseline justify-between border-b border-white/[0.04] pb-1.5">
+              <span class="font-mono text-[9px] text-muted-foreground uppercase">Track Type</span>
+              <span class="font-mono text-sm font-semibold text-white">{TRACK_CATEGORY_LABELS[circuit.trackCategory]}</span>
+            </div>
             <div class="flex items-baseline justify-between border-b border-white/[0.04] pb-1.5">
               <span class="font-mono text-[9px] text-muted-foreground uppercase">Overtake Rate</span>
               <span class="font-mono text-sm font-semibold text-white">{circuit.overtakeRate || '-'}</span>

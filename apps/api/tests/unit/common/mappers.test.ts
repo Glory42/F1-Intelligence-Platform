@@ -154,6 +154,15 @@ describe('toCircuit', () => {
     const result = toCircuit({ ...circuit, imageUrl: null });
     expect(result.imageUrl).toBe('/circuits/monza.jpg');
   });
+
+  test('a seeded track category passes through', () => {
+    expect(toCircuit(circuit).trackCategory).toBe('high_speed');
+  });
+
+  test('null or unknown track categories become balanced', () => {
+    expect(toCircuit({ ...circuit, trackCategory: null }).trackCategory).toBe('balanced');
+    expect(toCircuit({ ...circuit, trackCategory: 'temporary' }).trackCategory).toBe('balanced');
+  });
 });
 
 describe('toRace', () => {

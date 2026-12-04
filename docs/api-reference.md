@@ -729,6 +729,7 @@ Returns all unique drivers (their latest profiles), teams and circuits, plus eve
         "numberOfCorners": 14,
         "drsZones": 4,
         "scProbability": "0.600",
+        "trackCategory": "street",
         "imageUrl": null
       }
     ],
