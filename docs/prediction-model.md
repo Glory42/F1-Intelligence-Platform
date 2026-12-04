@@ -401,3 +401,67 @@ Every candidate is slightly worse on log loss and Brier; the top-3 moves are ins
 The features were removed after the test, so the model and its stored predictions are unchanged. The
 category stays visible on circuit pages (issue #242) and can be retried as a `Candidate` once the
 snapshot has more races per layout.
+
+## Rejected: wet-weather form (2026-12-04)
+
+Idea: give each driver and outfit a wet-skill prior. For every earlier race, the backtest took each
+driver's median clean lap on `INTERMEDIATE`/`WET` tyres (5+ laps), expressed it as a percentage off the
+race's fastest wet lap, and decayed it like the other form features:
+
+- `driver_wet_edge`: the driver's wet gap to their team-mate, decayed over their last 12 wet races.
+- `team_wet_pace`: the outfit's best wet gap to the fastest wet lap, decayed.
+
+Only completed races before the target are read, and the target race's own weather is never a feature,
+so the test is leakage-free. 190 races, 2018–2026:
+
+| model | races | log loss | Brier | top-1 | top-3 |
+|---|---|---|---|---|---|
+| weighted-v4 | 190 | 1.2084 | 0.5655 | 60.0% | 90.0% |
+| + wet form | 190 | 1.2358 | 0.5730 | 55.3% | 90.0% |
+| weighted-v4, wet only | 6 | 1.4136 | — | 66.7% | — |
+| + wet form, wet only | 6 | 1.5173 | — | 66.7% | — |
+| weighted-v4, wet or mixed | 24 | 1.6787 | — | 45.8% | — |
+| + wet form, wet or mixed | 24 | 1.7136 | — | 45.8% | — |
+
+Worse overall (+0.0274 ± 0.0270 paired log loss) and on both wet slices. The 6-race wet-only slice is
+too small to prove much on its own, but the 24-race wet-or-mixed slice points the same way. The features
+were removed; the 2018+ lap data that feeds them stays in `lap_times`.
+
+## Rejected: driver reliability prior (2026-12-04)
+
+Idea: `driver_season_stats.dnf_rate` exists but v4 only carries the team-level DNF rate, which the
+original feature selection found near-useless. A driver-level prior is different: each person's decayed
+share of DNFs over their last 12 races, from results before the target only (`driver_reliability`).
+
+| model | log loss | Brier | top-1 | top-3 | Δ log loss vs v4 |
+|---|---|---|---|---|---|
+| weighted-v4 | 1.2084 | 0.5655 | 60.0% | 90.0% | — |
+| + driver reliability | 1.2114 | 0.5658 | 60.0% | 90.0% | +0.0030 ± 0.0072 |
+
+The fitted coefficient was −0.015 per SD (essentially zero) and every headline metric stayed flat or
+slightly worse. Removed after the test: reliability is already priced into the car's race pace and the
+driver's points, and a DNF is noisy enough that a season barely identifies it.
+
+## Rejected: safety-car variance (2026-12-04)
+
+Idea: `circuits.sc_probability` is unused; chaos might pay in two places.
+
+1. **As a win feature**, `grid_chaos` = `grid_processional` with the circuit's *past* neutralisation rate
+   (SC/VSC share from earlier races, shrunk toward all circuits) instead of the static overtake rate.
+   It scored 1.2171 / 0.5658 / 58.4% / 89.5% (log loss / Brier / top-1 / top-3), +0.0087 ± 0.0151
+   against weighted-v4, with a −0.085 per-SD coefficient. Rejected.
+2. **As a finish-order variance term**: lower the Henery podium discount (`0.8 - α × chaos`) when the
+   circuit has been chaotic before, then score P(podium)/P(points) over the same 190 races:
+
+| model | podium log loss | points log loss |
+|---|---|---|
+| v4 ×0.8 (shipped) | **0.2244** | 0.6726 |
+| chaos α = 0.15 | 0.2263 | 0.5897 |
+| chaos α = 0.30 | 0.2325 | 0.5480 |
+| chaos α = 0.45 | 0.2440 | 0.5289 |
+| fixed ×0.4 | 0.2483 | **0.5230** |
+| grid baseline | 0.2313 | **0.5016** |
+
+Every chaos variant is worse than the shipped fixed discount on podiums, and the points gain is the same
+"flatten everything" effect a lower fixed discount already gives; neither beats the grid baseline, which
+is why P(points) still isn't served. Title odds and the stored podium chances are unchanged.
