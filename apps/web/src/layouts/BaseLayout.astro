@@ -8,6 +8,7 @@ import ThemeCar from '@/components/layout/ThemeCar.astro';
 import ShareDialog from '@/components/data/ShareDialog.astro';
 import { SIDEBAR_COLLAPSED_PAIR } from '@/lib/sidebarState';
 import { BUILD_ID } from '@/lib/buildId';
+import type { JsonLd } from '@/lib/seo';
 import { ClientRouter, fade } from 'astro:transitions';
 import '@fontsource-variable/sora';
 import '@fontsource-variable/jetbrains-mono';
@@ -17,6 +18,7 @@ interface Props {
   description?: string;
   image?: string;
   imageAlt?: string;
+  jsonLd?: JsonLd | null | Array<JsonLd | null>;
   // Error pages and other dead ends stay out of search results (404.astro, 500.astro).
   noindex?: boolean;
 }
@@ -25,12 +27,16 @@ const {
   description = 'F1 race prediction and analytics platform',
   image = '/og-image.jpg',
   imageAlt = `${SITE_NAME}: ${title}`,
+  jsonLd,
   noindex = false,
 } = Astro.props;
 const fullTitle = `${title} | ${SITE_NAME}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL(image, Astro.site);
 const collapsedCookie = SIDEBAR_COLLAPSED_PAIR;
+const jsonLdBlocks = jsonLd === undefined
+  ? []
+  : (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).filter((block): block is JsonLd => block !== null);
 ---
 
 <!doctype html>
@@ -63,6 +69,9 @@ const collapsedCookie = SIDEBAR_COLLAPSED_PAIR;
       }
     </script>
     <meta name="description" content={description} />
+    {jsonLdBlocks.map((block) => (
+      <script type="application/ld+json" is:inline set:html={JSON.stringify(block).replace(/</g, '\\u003c')} />
+    ))}
     {noindex && <meta name="robots" content="noindex" />}
     <!-- The cache-warmup workflow waits for this to change; it is not shown to visitors. -->
     <meta name="build" content={BUILD_ID} />

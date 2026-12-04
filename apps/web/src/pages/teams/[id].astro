@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { describe } from '@/lib/seo';
+import { describe, teamSchema, breadcrumbSchema } from '@/lib/seo';
 import TeamPitCrew from '@/features/teams/components/TeamPitCrew.astro';
 import HeadToHead from '@/components/data/HeadToHead.astro';
 import TeamHistoryTable from '@/features/teams/components/TeamHistoryTable.astro';
@@ -19,11 +19,13 @@ const {
 } = await loadTeamPageData(Astro.url, Number(Astro.params.id));
 Astro.response.status = missingPageStatus(!error);
 const team = data?.team;
+const seoBase = Astro.site ?? Astro.url;
 ---
 
 <BaseLayout
   title={team?.name ?? 'Team'}
   description={team ? describe(`${team.name} in ${year}: standings, drivers, pit-crew pace, season history and title odds.`) : 'Formula 1 team profile.'}
+  jsonLd={[teamSchema(team, seoBase), team ? breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Teams', path: `/teams?year=${year}` }, { name: team.name, path: `/teams/${team.id}` }], seoBase) : null]}
 >
   <div>
     <div class="mb-6 flex items-center gap-4">
