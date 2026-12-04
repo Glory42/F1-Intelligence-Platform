@@ -8,7 +8,7 @@ import { createDriver } from '../../support/factories/driver.factory';
 import { createRace } from '../../support/factories/race.factory';
 import { createRacePrediction } from '../../support/factories/prediction.factory';
 import { createSprintPrediction } from '../../support/factories/sprintPrediction.factory';
-import { createHistoryDriver } from '../../support/factories/history.factory';
+import { createHistoryConstructor, createHistoryDriver } from '../../support/factories/history.factory';
 
 describe('sitemap (integration)', () => {
   const db = getTestDb();
@@ -43,6 +43,7 @@ describe('sitemap (integration)', () => {
     });
 
     await createHistoryDriver(db, { f1dbId: 'sitemap-legacy-driver', name: 'Sitemap Legacy Driver' });
+    await createHistoryConstructor(db, { f1dbId: 'sitemap-legacy-team', name: 'Sitemap Legacy Team' });
     await createRacePrediction(db, completedId, driverId);
     await createSprintPrediction(db, sprintId, driverId);
   });
@@ -64,6 +65,7 @@ describe('sitemap (integration)', () => {
         predictions: Array<{ raceId: number }>;
         sprintPredictions: Array<{ raceId: number }>;
         historyDrivers: Array<{ f1dbId: string }>;
+        historyConstructors: Array<{ f1dbId: string }>;
       };
     };
 
@@ -77,6 +79,7 @@ describe('sitemap (integration)', () => {
     expect(data.predictions).toContainEqual({ raceId: completedId });
     expect(data.sprintPredictions).toContainEqual({ raceId: sprintId });
     expect(data.historyDrivers).toContainEqual({ f1dbId: 'sitemap-legacy-driver' });
+    expect(data.historyConstructors).toContainEqual({ f1dbId: 'sitemap-legacy-team' });
     expect(year).toBe(2097);
   });
 });

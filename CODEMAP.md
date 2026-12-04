@@ -368,6 +368,7 @@ apps/web/
 │   │   ├── offline.astro          # Prerendered offline fallback; links the last cached race
 │   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB); current-grid legend under the subtitle
 │   │   ├── history/drivers/[f1dbId].astro # All-time driver: totals, firsts, 1980+ seasons/team links, core round-trip
+│   │   ├── history/constructors/[f1dbId].astro # All-time constructor: totals, chassis/engine seasons, lineage, core link
 │   │   ├── search-docs.json.ts    # Prerendered docs index (title/description/slug) for the search palette
 │   │   ├── docs-index.json.ts     # Prerendered headings index for in-docs search (slug/title/heading/anchor/depth)
 │   │   ├── calendar.ics.ts        # Subscribable iCalendar feed: this + next season's SQ/sprint/qualifying/race sessions (503, never empty, when the season can't be read)

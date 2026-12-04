@@ -10,7 +10,7 @@ import type {
   RacecraftRow, TeammateBattle, RaceStoryResponse, TelemetryResponse, LapTelemetrySamples,
   HistoryRecords, HistoryMilestones, ConstructorLineage, DriverHistory, TeamHistory, RaceRecap, OnThisDay, TeamPitStop, CircuitTelemetry,
   GlobalSearchResponse, HomeResponse, StatusResponse, RacePageEvents, RacePagePrediction, RacePageResponse,
-  SitemapResponse, HistoryDriverProfile,
+  SitemapResponse, HistoryDriverProfile, HistoryConstructorProfile,
 } from '../../web/src/types';
 
 export const circuit: Circuit = {
@@ -751,6 +751,7 @@ export const sitemapResponse: SitemapResponse = {
   predictions: [{ raceId: 30 }],
   sprintPredictions: [{ raceId: 2 }],
   historyDrivers: [{ f1dbId: 'max-verstappen' }, { f1dbId: 'juan-manuel-fangio' }],
+  historyConstructors: [{ f1dbId: 'red-bull' }],
 };
 
 export const historyDriverProfile: HistoryDriverProfile = {
@@ -776,4 +777,17 @@ export const historyDriverLegacy: HistoryDriverProfile = {
   firstPodiumDate: null, firstPodiumName: null, firstPoleDate: null, firstPoleName: null,
   firstChampionshipDate: null, firstChampionshipName: null,
   core: null, seasons: [],
+};
+
+export const historyConstructorProfile: HistoryConstructorProfile = {
+  f1dbId: 'red-bull', name: 'Red Bull', fullName: 'Red Bull Racing', country: 'Austria',
+  championships: 6, raceStarts: 400, raceWins: 130, podiums: 290, polePositions: 110,
+  fastestLaps: 95, careerPoints: 6800,
+  core: { id: 1, teamKey: 'red_bull_racing' },
+  seasons: [{ year: 2026, chassis: 'RB22', engine: 'Red Bull Ford' }],
+  lineage: [
+    { f1dbId: 'stewart', name: 'Stewart', yearFrom: 1997, yearTo: 1999, raceWins: 1, championships: 0 },
+    { f1dbId: 'jaguar', name: 'Jaguar', yearFrom: 2000, yearTo: 2004, raceWins: 0, championships: 0 },
+    { f1dbId: 'red-bull', name: 'Red Bull', yearFrom: 2005, yearTo: null, raceWins: 130, championships: 6 },
+  ],
 };

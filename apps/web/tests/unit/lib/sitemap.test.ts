@@ -5,7 +5,7 @@ import { loadSitemapSources, renderUrlset, sitemapPaths } from '@/lib/sitemap';
 import type { SitemapResponse } from '@/types';
 
 const EMPTY: SitemapResponse = {
-  races: [], drivers: [], teams: [], circuits: [], predictions: [], sprintPredictions: [], historyDrivers: [],
+  races: [], drivers: [], teams: [], circuits: [], predictions: [], sprintPredictions: [], historyDrivers: [], historyConstructors: [],
 };
 
 const sources: SitemapResponse = {
@@ -20,6 +20,7 @@ const sources: SitemapResponse = {
   predictions: [{ raceId: 1 }],
   sprintPredictions: [{ raceId: 2 }],
   historyDrivers: [{ f1dbId: 'max-verstappen' }, { f1dbId: 'juan-manuel-fangio' }],
+  historyConstructors: [{ f1dbId: 'red-bull' }, { f1dbId: 'stewart' }],
 };
 
 const SITE = new URL('https://f1.example');
@@ -56,6 +57,7 @@ describe('sitemapPaths', () => {
       '/prediction/1', '/prediction/sprint/2',
       '/drivers/10', '/drivers/11', '/teams/1', '/circuits/monza',
       '/history/drivers/max-verstappen', '/history/drivers/juan-manuel-fangio',
+      '/history/constructors/red-bull', '/history/constructors/stewart',
     ]));
     expect(paths).not.toContain('/races/41/race-story');
     expect(paths).not.toContain('/prediction/2');

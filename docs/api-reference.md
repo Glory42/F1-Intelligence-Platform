@@ -787,6 +787,12 @@ One all-time driver by F1DB id (e.g. `max-verstappen`): career totals, first rac
 `core: { id, year } | null` and `seasons` rows (1980+ core data, identity-matched by name). Pre-1980
 careers return `core: null` and `seasons: []`; unknown ids are 404. Cached for a day.
 
+### `GET /api/history/constructors/:f1dbId`
+
+One all-time constructor by F1DB id: totals, chassis/engine per season, `core: { id, teamKey } | null`
+and its lineage family (years, wins, titles; empty when F1DB has no chronology). Unknown ids are 404.
+Cached for a day.
+
 ### `GET /api/drivers/:id/history`
 
 The core driver's all-time F1DB record (career totals, first race / podium / pole / win), matched

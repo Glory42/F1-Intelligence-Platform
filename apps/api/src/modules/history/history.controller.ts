@@ -4,12 +4,10 @@ import { readsQuery } from '../../common/query-params';
 import { parseId } from '../../common/route';
 import { createDb } from '../../config/database';
 import { HistoryService } from './history.service';
-import { HistoryProfileService } from './history-profile.service';
 import { OnThisDayService } from './on-this-day.service';
 import { CACHE_NOT_FOUND, cacheIfData } from '../../common/cache';
 
 const service = new HistoryService();
-const profileService = new HistoryProfileService();
 const onThisDay = new OnThisDayService();
 // F1DB updates after each race; a day-long cache is plenty for all-time history.
 const CACHE_HISTORY = 'public, max-age=86400';
@@ -57,20 +55,6 @@ export const HistoryController = {
     if (!data) {
       c.header('Cache-Control', CACHE_NOT_FOUND);
       return c.json({ data: null, error: { code: 'NOT_FOUND', message: `No history for driver ${id}` } }, 404);
-    }
-    c.header('Cache-Control', CACHE_HISTORY);
-    return c.json({ data, error: null });
-  }),
-
-  getDriverProfile: readsQuery([], async (c: Context<{ Bindings: Bindings }>) => {
-    const f1dbId = c.req.param('f1dbId') ?? '';
-    if (!f1dbId || f1dbId.length > 100) {
-      return c.json({ data: null, error: { code: 'INVALID_ID', message: 'f1dbId is required' } }, 400);
-    }
-    const data = await profileService.findDriverProfile(createDb(c.env.DATABASE_URL), f1dbId);
-    if (!data) {
-      c.header('Cache-Control', CACHE_NOT_FOUND);
-      return c.json({ data: null, error: { code: 'NOT_FOUND', message: `No driver ${f1dbId}` } }, 404);
     }
     c.header('Cache-Control', CACHE_HISTORY);
     return c.json({ data, error: null });

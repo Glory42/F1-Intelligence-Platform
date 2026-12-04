@@ -15,6 +15,7 @@ test('the dynamic sitemap lists every season, sprint/story pages and docs', asyn
   expect(xml).toContain('/teams/1</loc>');
   expect(xml).toContain('/circuits/monza</loc>');
   expect(xml).toContain('/history/drivers/max-verstappen</loc>');
+  expect(xml).toContain('/history/constructors/red-bull</loc>');
   expect(xml).toContain('/docs/frontend</loc>');
   expect(xml).toContain('/circuits</loc>');
 });

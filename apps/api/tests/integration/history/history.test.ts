@@ -10,7 +10,7 @@ import { createRaceResult } from '../../support/factories/raceResult.factory';
 import {
   createHistoryConstructor, createHistoryConstructorSeason, createHistoryDriver, createHistoryLineage,
 } from '../../support/factories/history.factory';
-import type { ConstructorLineage, HistoryDriverProfile, HistoryMilestones, HistoryRecords, OnThisDay } from '../../../src/common/types';
+import type { ConstructorLineage, HistoryConstructorProfile, HistoryDriverProfile, HistoryMilestones, HistoryRecords, OnThisDay } from '../../../src/common/types';
 
 describe('history (integration)', () => {
   const db = getTestDb();
@@ -190,4 +190,22 @@ describe('history (integration)', () => {
     const res = await apiRequest('/api/history/drivers/not-a-driver');
     expect(res.status).toBe(404);
   });
+
+  it('serves an all-time constructor with seasons, lineage and a core link', async () => {
+    const res = await apiRequest('/api/history/constructors/red-bull');
+    expect(res.status).toBe(200);
+    const { data } = (await res.json()) as { data: HistoryConstructorProfile };
+
+    expect(data.name).toBe('Red Bull');
+    expect(data.raceWins).toBe(130);
+    expect(data.core).toEqual({ id: redBullId, teamKey: 'red_bull_racing' });
+    expect(data.seasons).toEqual([{ year: 2026, chassis: 'RB22', engine: 'Red Bull Ford' }]);
+    expect(data.lineage.map((member) => member.name)).toEqual(['Stewart', 'Red Bull']);
+  });
+
+  it('404s an unknown F1DB constructor', async () => {
+    const res = await apiRequest('/api/history/constructors/not-a-team');
+    expect(res.status).toBe(404);
+  });
 });
+

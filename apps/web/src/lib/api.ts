@@ -8,7 +8,7 @@ import type {
   TitleOddsResponse, TeammateBattle, RacecraftRow, RaceStoryResponse, TelemetryResponse, QualifyingSession,
   HistoryRecords, HistoryMilestones, ConstructorLineage, DriverHistory, TeamHistory, RaceRecap, OnThisDay,
  TeamPitStop, CircuitTelemetry, GlobalSearchResponse, StatusResponse, SitemapResponse,
-  HistoryDriverProfile } from '@/types';
+  HistoryDriverProfile, HistoryConstructorProfile } from '@/types';
 import { defaultApiCache, fetchApiCached } from '@/lib/apiCache';
 import { isTransientApiStatus, reportApiFailure } from '@/lib/apiFailure';
 
@@ -107,6 +107,7 @@ export const api = {
   // v= sidesteps edge-cached responses from before each history shape changed; bump it with the shape.
   getHistoryRecords: () => get<HistoryRecords>('/api/history/records?v=3'),
   getHistoryDriverProfile: (f1dbId: string) => get<HistoryDriverProfile>(`/api/history/drivers/${encodeURIComponent(f1dbId)}`),
+  getHistoryConstructorProfile: (f1dbId: string) => get<HistoryConstructorProfile>(`/api/history/constructors/${encodeURIComponent(f1dbId)}`),
   getHistoryMilestones: () => get<HistoryMilestones>('/api/history/milestones?v=2'),
   getConstructorLineages: () => get<ConstructorLineage[]>('/api/history/lineages?v=2'),
   getOnThisDay: (monthDay: string) => get<OnThisDay>(`/api/history/on-this-day?date=${monthDay}&v=2`),

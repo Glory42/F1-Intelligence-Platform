@@ -10,7 +10,7 @@ import {
   sprintRaceControlMessages, raceStrategyResponse, raceStrategyInsightsResponse, races2025, longRunRows, pitCrewRankings, teamStandingsResponse, race2026DetailResponse,
   races2026, titleOddsResponse, racecraftRows, teammateBattle, raceStoryResponse, telemetryResponse,
   historyRecords, historyMilestones, constructorLineages, driverHistory, teamHistory, lastRaceRecap, lastRaceDetailResponse, onThisDay,
-  homeResponse, racePageFixtures, sitemapResponse, historyDriverProfile, historyDriverLegacy,
+  homeResponse, racePageFixtures, sitemapResponse, historyDriverProfile, historyDriverLegacy, historyConstructorProfile,
 } from './data';
 
 const PORT = Number(process.env.FIXTURE_API_PORT ?? 4310);
@@ -50,6 +50,7 @@ Bun.serve({
     if (url.pathname === '/api/history/records') return ok(historyRecords);
     if (url.pathname === '/api/history/drivers/max-verstappen') return ok(historyDriverProfile);
     if (url.pathname === '/api/history/drivers/one-race-wonder') return ok(historyDriverLegacy);
+    if (url.pathname === '/api/history/constructors/red-bull') return ok(historyConstructorProfile);
     if (url.pathname === '/api/history/milestones') return ok(historyMilestones);
     if (url.pathname === '/api/history/lineages') return ok(constructorLineages);
     if (url.pathname === '/api/history/on-this-day') return ok(onThisDay(url.searchParams.get('date') ?? ''));
