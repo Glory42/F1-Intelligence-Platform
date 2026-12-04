@@ -3,18 +3,20 @@ import { CheckCircle2, XCircle, Clock } from 'lucide-react';
 import StatTiles from '@/components/data/StatTiles.astro';
 import CalibrationChart from '@/features/predictions/components/CalibrationChart.astro';
 import ForecastScores from '@/features/predictions/components/ForecastScores.astro';
+import AccuracyBreakdowns from '@/features/predictions/components/AccuracyBreakdowns.astro';
 import { combineCalibration } from '@/features/predictions/calibration';
 import { formatDate } from '@/lib/utils';
 import { bestCall, worstMiss, longestStreak } from '@/lib/f1/predictionMath';
-import type { PredictionHistoryItem, SeasonAccuracy } from '@/types';
+import type { AccuracyBreakdowns as Breakdowns, PredictionHistoryItem, SeasonAccuracy } from '@/types';
 
 interface Props {
   history: PredictionHistoryItem[];
   seasonAccuracy: SeasonAccuracy[];
+  breakdowns: Breakdowns | null;
   year: number;
 }
 
-const { history, seasonAccuracy, year } = Astro.props;
+const { history, seasonAccuracy, breakdowns, year } = Astro.props;
 
 const ordered = [...history].sort((a, b) => a.roundNumber - b.roundNumber);
 const decided = ordered.filter((h) => h.correct !== null);
@@ -135,6 +137,8 @@ const hrefFor = (h: PredictionHistoryItem) => (h.isSprint ? `/prediction/sprint/
       </div>
     )}
   </div>
+
+  <AccuracyBreakdowns data={breakdowns} />
 
   <ForecastScores seasonAccuracy={seasonAccuracy} year={year} />
 </section>

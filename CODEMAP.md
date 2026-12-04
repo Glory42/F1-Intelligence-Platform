@@ -162,8 +162,9 @@ apps/api/
 │       │   ├── teams.controller.ts
 │       │   └── teams.module.ts    # GET /standings, /pit-stops, /, /:id/career, /:id/pit-stops, /:id/history (HistoryController), /:id
 │       ├── predictions/
-│       │   ├── predictions.service.ts # Upcoming (date-guarded), by race, history (incl. sprint), accuracy-by-season, standings, model-info
+│       │   ├── predictions.service.ts # Upcoming (date-guarded), by race, history (incl. sprint), accuracy-by-season, accuracy breakdowns, standings, model-info
 │       │   ├── accuracy.helpers.ts    # aggregateAccuracyBySeason(): per-season gp/sprint/overall accuracy buckets + GP calibration
+│       │   ├── accuracy-breakdowns.helpers.ts # buildAccuracyBreakdowns(): circuit / pick-team / pick-grid-slot hit rate + Brier, tiny samples suppressed
 │       │   ├── calibration.service.ts # findGpCalibration(): every decided GP's field probabilities, winner and pole (3 flat reads)
 │       │   ├── calibration.helpers.ts # calibrationBySeason(): whole-field Brier/log loss vs pole + equal-chances baselines, 10-point bins
 │       │   ├── prediction-history.helpers.ts # buildHistoryItems(), buildWinnerMap(), buildProbPosMaps(), mergeHistoryByDateDesc()
@@ -171,7 +172,7 @@ apps/api/
 │       │   ├── title-odds.service.ts  # findTitleOdds(): latest round's driver/team title odds + per-round history for charting; GP finish counts for countback
 │       │   ├── pre-quali.service.ts   # PreQualiService.findUpcoming(): the next race still before qualifying with its forecast
 │       │   ├── predictions.controller.ts
-│       │   └── predictions.module.ts  # GET /model-info, /upcoming, /pre-quali/upcoming, /history, /accuracy, /standings, /title-odds, /race/:raceId
+│       │   └── predictions.module.ts  # GET /model-info, /upcoming, /pre-quali/upcoming, /history, /accuracy, /accuracy/breakdowns, /standings, /title-odds, /race/:raceId
 │       ├── sprint/
 │       │   ├── sprint.service.ts  # Sprint prediction (upcoming/by race) + sprint detail: results, SQ grid, lap summaries
 │       │   ├── sprint.controller.ts
@@ -216,7 +217,7 @@ apps/api/
 │   │   │   ├── circuits/          # circuit-era + circuit-stats helpers, track-outline (viewBox, y flip), track-profile (throttle, braking, corners, thinTrace)
 │   │   │   ├── drivers/           # classification (finishes vs DNF/DSQ/DNS), qualifying-gap (deepest shared session, median)
 │   │   │   ├── history/           # history.helpers (buildCoreLinks, nearestMonthDay, buildChases, groupLineages)
-│   │   │   ├── predictions/       # accuracy, calibration (hand-computed scores), prediction-history, intel-standings helpers
+│   │   │   ├── predictions/       # accuracy, accuracy-breakdowns, calibration (hand-computed scores), prediction-history, intel-standings helpers
 │   │   │   ├── race-events/       # openf1.mappers (race control, overtakes, team radio)
 │   │   │   └── quality/quality.test.ts # castSeverity()
 │   │   └── common/                # mappers, standings, feature-manifest, cache (write windows), edge-cache (stale-if-error), snapshot-store, identity (golden cases from docs/identity-cases.json),
@@ -251,7 +252,7 @@ apps/api/
 │   │   ├── query-counts/query-counts.test.ts # Neon HTTP round trips per route: drivers/teams 1, standings 2, telemetry 3 (was 4)
 │   │   ├── race-page/race-page.test.ts # /races/:id/page: trimmed prediction, events, circuit history, sprint rows, 404s
 │   │   ├── search/search.test.ts   # cross-season dedup
-│   │   ├── predictions/predictions.test.ts # upcoming/by-id/history/standings/accuracy/model-info, pre-quali upcoming + preQualiProbability
+│   │   ├── predictions/predictions.test.ts # upcoming/by-id/history/standings/accuracy/breakdowns/model-info, pre-quali upcoming + preQualiProbability
 │   │   ├── predictions/title-odds.test.ts  # latest-round odds ranked + history, expected-points tiebreak, finish counts
 │   │   ├── sprint/sprint.test.ts   # upcoming/by-id/detail, conventional-race guard
 │   │   ├── session-kind/           # predictions + lap summaries asserted the same way for GP and sprint (pit/null laps excluded)
@@ -358,7 +359,7 @@ apps/web/
 │   │   └── config.ts              # Astro Content Layer: docs collection via glob('../../docs'), excluding adr/ + plans/
 │   ├── pages/                     # File-based routes
 │   │   ├── index.astro            # Home: season progress strip + next race, last race (Recap), championship blocks
-│   │   ├── prediction.astro       # Tabs: Upcoming (GP + sprint panels, model ratings) · Scorecard (history, calibration, Brier)
+│   │   ├── prediction.astro       # Tabs: Upcoming (GP + sprint panels, model ratings) · Scorecard (history, calibration, Brier, breakdowns)
 │   │   ├── prediction/[id].astro  # Historical GP prediction: contribution breakdown, radar compare, what-if lab
 │   │   ├── 404.astro              # Interactive race-control hero, search, popular pages, noindex (status 404)
 │   │   ├── 500.astro              # Interactive race-control hero, retry, report, popular pages, noindex (status 500)
@@ -470,6 +471,7 @@ apps/web/
 │   │   │       ├── ModelRatingsTable.astro         # /prediction: season-average model rating per driver
 │   │   │       ├── WhatIfLab.astro                 # Re-weight sliders scale each feature's term; whatIfProbabilities() in-browser
 │   │   │       ├── Scorecard.astro                 # Scorecard tab: hit rates, season GP Brier, best call/worst miss/streak, race by race, seasons
+│   │   │       ├── AccuracyBreakdowns.astro        # Circuit / pick-team / pick-grid-slot hit rate + Brier, tiny samples hidden
 │   │   │       ├── CalibrationChart.astro          # Whole-field predicted vs actual win rate (every season, GP) + perfect-calibration diagonal
 │   │   │       ├── ForecastScores.astro            # Per-season GP Brier + log loss next to the pole and equal-chances baselines
 │   │   │       └── UpcomingPredictionPanel.astro   # /prediction hero panel (GP + sprint share it)
@@ -728,7 +730,7 @@ apps/web/
 | `/docs` | Astro Content Collections | Doc index: card grid of all 9 docs (adr/ and plans/ excluded) |
 | `/docs/[slug]` | Astro Content Collections | Rendered markdown with sidebar nav + on-this-page rail |
 | `/` | `races?year=` + `races/:id` + `predictions/upcoming` + `predictions/history` + `races/:id/recap` + driver/team standings + `predictions/title-odds` | Season progress strip + three blocks: next race, last race Recap, championship top 5 with title odds |
-| `/prediction` | Upcoming: `predictions/upcoming` + `sprint/upcoming` + `predictions/standings` + `predictions/model-info` · Scorecard: `predictions/history?year=N` + `predictions/accuracy` | Tabs: Upcoming · Scorecard (hit rates, best call/worst miss/streak, race by race, calibration when ≥5 races, every season) |
+| `/prediction` | Upcoming: `predictions/upcoming` + `sprint/upcoming` + `predictions/standings` + `predictions/model-info` · Scorecard: `predictions/history?year=N` + `predictions/accuracy` + `predictions/accuracy/breakdowns?year=N` | Tabs: Upcoming · Scorecard (hit rates, best call/worst miss/streak, race by race, calibration when ≥5 races, circuit/team/grid breakdowns, every season) |
 | `/prediction/[id]` | `predictions/race/:id` + `races/:id` | Historical GP prediction: contribution breakdown, radar compare, in-browser what-if lab |
 | `/prediction/sprint/[id]` | `sprint/race/:id` + `sprint/race/:id/detail` | Sprint prediction detail: same feature set, sprint model |
 | `/prediction/recap[/year]` | - | 301 → `/prediction?tab=scorecard[&year=N]` (`src/middleware.ts`) |

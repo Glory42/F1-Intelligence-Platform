@@ -185,6 +185,27 @@ describe('predictions (integration)', () => {
     expect(data.drivers.map((d) => [d.driver.code, d.winProbability])).toEqual([['BBB', '0.40000'], ['AAA', '0.25000']]);
   });
 
+  it('breaks accuracy down by circuit, pick team and grid slot, hiding tiny samples', async () => {
+    const res = await apiRequest('/api/predictions/accuracy/breakdowns?year=2099');
+    expect(res.status).toBe(200);
+    const { data } = (await res.json()) as {
+      data: {
+        year: number; minSample: number;
+        circuits: Array<{ key: string; races: number; hits: number; accuracyPct: number | null; brier: number | null; suppressed: boolean }>;
+        teams: Array<{ key: string; races: number }>;
+        gridBands: Array<{ key: string; races: number; suppressed: boolean }>;
+      };
+    };
+
+    expect(data.year).toBe(2099);
+    expect(data.minSample).toBe(5);
+    expect(data.circuits[0]).toMatchObject({
+      key: 'predictions-test-circuit', races: 1, hits: 1, accuracyPct: null, brier: null, suppressed: true,
+    });
+    expect(data.teams[0].races).toBe(1);
+    expect(data.gridBands[0]).toMatchObject({ key: 'p2-3', races: 1, suppressed: true });
+  });
+
   it('reports the model version in use', async () => {
     const res = await apiRequest('/api/predictions/model-info');
     expect(res.status).toBe(200);

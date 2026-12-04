@@ -50,6 +50,10 @@ export const PredictionsController = {
     load: ({ db, year }) => service.findHistory(db, year),
   }),
 
+  getAccuracyBreakdowns: seasonRoute({
+    load: ({ db, year }) => service.findAccuracyBreakdowns(db, year),
+  }),
+
   getAccuracy: readsQuery([], async (c: Context<{ Bindings: Bindings }>) => {
     const data = await service.findAccuracyBySeason(createDb(c.env.DATABASE_URL));
     // Response spans every season, and the most recent one is almost always still in

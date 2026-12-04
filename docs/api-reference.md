@@ -620,6 +620,37 @@ probability in every completed GP, against who won. It is `null` for a season wi
 }
 ```
 
+### `GET /api/predictions/accuracy/breakdowns?year=N`
+
+GP accuracy for one season grouped by circuit, by the team of the model's pick, and by that pick's grid
+slot (`P1`, `P2–3`, `P4–10`, `P11+`, `No grid`). Each row carries the sample size, hits, hit rate and the
+whole-field Brier (the same per-race Brier as `/accuracy`). Groups under `minSample` (5) races set
+`accuracyPct` and `brier` to `null` so a one-race circuit can't look like a model strength; `suppressed`
+marks them and `races` still reports the sample. Cached by season like the rest of `/predictions`.
+
+```json
+{
+  "data": {
+    "year": 2025,
+    "minSample": 5,
+    "circuits": [
+      { "key": "monza", "label": "Autodromo Nazionale Monza", "races": 6, "hits": 4,
+        "accuracyPct": 67, "brier": 0.3012, "suppressed": false },
+      { "key": "spa", "label": "Circuit de Spa-Francorchamps", "races": 1, "hits": 1,
+        "accuracyPct": null, "brier": null, "suppressed": true }
+    ],
+    "teams": [
+      { "key": "red_bull_racing", "label": "Red Bull Racing", "races": 9, "hits": 5,
+        "accuracyPct": 56, "brier": 0.3121, "suppressed": false }
+    ],
+    "gridBands": [
+      { "key": "p1", "label": "P1", "races": 8, "hits": 6, "accuracyPct": 75,
+        "brier": 0.2540, "suppressed": false }
+    ]
+  }
+}
+```
+
 ### `GET /api/predictions/standings?year=N`
 
 Returns the "Intelligence Standings": driver rankings by average prediction score (`rawWeightedScore`, `winProbability`, `overallScore`; no per-feature breakdown). Each row includes sprint aggregates (`sprintWins`, `sprintPodiums`, `sprintTotalPoints`) and `championshipPoints` (GP + sprint season points).

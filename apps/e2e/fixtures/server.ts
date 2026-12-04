@@ -1,5 +1,5 @@
 import {
-  predictionResponse, raceDetailResponse, raceControlMessages, raceOvertakes, teamRadioClips, predictionHistory, predictionHistory2026, seasonAccuracy, intelStandings,
+  predictionResponse, raceDetailResponse, raceControlMessages, raceOvertakes, teamRadioClips, predictionHistory, predictionHistory2026, seasonAccuracy, accuracyBreakdowns, accuracyBreakdowns2026, intelStandings,
   seasons, modelInfo, circuit, pastCircuit, circuitDetailResponse, circuitDetailResponseB, circuitTelemetry,
   driverCareer, driverBCareer, driverDetailResponse, driverBDetailResponse,
   teamCareer, teamPitStops, teamDetailResponse, driverStandingsResponse, driversListResponse,
@@ -45,6 +45,9 @@ Bun.serve({
     }
     if (url.pathname === '/api/predictions/standings') return ok(intelStandings);
     if (url.pathname === '/api/predictions/accuracy') return ok(seasonAccuracy);
+    if (url.pathname === '/api/predictions/accuracy/breakdowns') {
+      return ok(url.searchParams.get('year') === '2026' ? accuracyBreakdowns2026 : accuracyBreakdowns);
+    }
     if (url.pathname === '/api/seasons') return ok(seasons);
     if (url.pathname === '/api/sitemap') return ok(sitemapResponse);
     if (url.pathname === '/api/history/records') return ok(historyRecords);

@@ -119,6 +119,28 @@ export type SeasonAccuracy = {
   calibration: SeasonCalibration | null;
 };
 
+// One group (a circuit, a pick team, or a pick's grid-slot band). Rates and Brier are null while
+// the group is under the minimum sample, so a one-race circuit can't look like a model strength.
+export type AccuracyBreakdownRow = {
+  key: string;
+  label: string;
+  races: number;
+  hits: number;
+  accuracyPct: number | null;
+  brier: number | null;
+  suppressed: boolean;
+};
+
+export type AccuracyBreakdowns = {
+  year: number;
+  minSample: number;
+  circuits: AccuracyBreakdownRow[];
+  // The team of the model's predicted winner, not the actual winning team.
+  teams: AccuracyBreakdownRow[];
+  // The grid slot of the model's predicted winner.
+  gridBands: AccuracyBreakdownRow[];
+};
+
 export type IntelStandingRow = {
   driver: Driver;
   rawWeightedScore: string;

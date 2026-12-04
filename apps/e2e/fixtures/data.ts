@@ -1,7 +1,7 @@
 import type {
   Circuit, Team, Driver, Race, RaceResult, QualifyingResult, LapSummary,
   GpFeatures, DriverPrediction, PredictionResponse, RaceDetailResponse,
-  PredictionHistoryItem, SeasonAccuracy, IntelStandingRow, SeasonSummary, ModelInfo, CircuitDetailResponse,
+  PredictionHistoryItem, SeasonAccuracy, AccuracyBreakdowns, IntelStandingRow, SeasonSummary, ModelInfo, CircuitDetailResponse,
   DriverSeasonStats, DriverYearStats, DriverDetailResponse, TeamSeasonStats, TeamYearStats,
   TeamDetailResponse, DriverStanding,
   FeatureInfo, GpFeatureKey, DriverSprintPrediction, SprintPredictionResponse,
@@ -128,6 +128,26 @@ export const raceOvertakes: RaceOvertake[] = [
 export const teamRadioClips: TeamRadioClip[] = [
   { id: 1, raceId: 1, driverId: 10, date: '2025-09-07T13:45:52.000Z', recordingUrl: 'https://example.com/clip-ver.mp3' },
 ];
+
+export const accuracyBreakdowns: AccuracyBreakdowns = {
+  year: 2025, minSample: 5,
+  circuits: [
+    { key: 'monza', label: 'Autodromo Nazionale Monza', races: 6, hits: 4, accuracyPct: 67, brier: 0.301, suppressed: false },
+    { key: 'spa', label: 'Spa-Francorchamps', races: 1, hits: 1, accuracyPct: null, brier: null, suppressed: true },
+  ],
+  teams: [
+    { key: 'red-bull', label: 'Red Bull Racing', races: 5, hits: 3, accuracyPct: 60, brier: 0.288, suppressed: false },
+  ],
+  gridBands: [
+    { key: 'p1', label: 'P1', races: 4, hits: 3, accuracyPct: 75, brier: 0.254, suppressed: false },
+    { key: 'p4-10', label: 'P4–10', races: 2, hits: 1, accuracyPct: null, brier: null, suppressed: true },
+  ],
+};
+
+export const accuracyBreakdowns2026: AccuracyBreakdowns = {
+  ...accuracyBreakdowns, year: 2026,
+  circuits: [{ ...accuracyBreakdowns.circuits[0], races: 3, hits: 2, accuracyPct: null, brier: null, suppressed: true }],
+};
 
 export const predictionHistory: PredictionHistoryItem[] = [
   {
