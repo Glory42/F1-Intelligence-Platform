@@ -472,6 +472,7 @@ apps/web/
 │   │   │       ├── WhatIfLab.astro                 # Re-weight sliders scale each feature's term; whatIfProbabilities() in-browser
 │   │   │       ├── Scorecard.astro                 # Scorecard tab: hit rates, season GP Brier, best call/worst miss/streak, race by race, seasons
 │   │   │       ├── AccuracyBreakdowns.astro        # Circuit / pick-team / pick-grid-slot hit rate + Brier, tiny samples hidden
+│   │   │       ├── CalibrationDrift.astro          # Warns when live Brier/log loss drifts past the season's backtest baseline
 │   │   │       ├── CalibrationChart.astro          # Whole-field predicted vs actual win rate (every season, GP) + perfect-calibration diagonal
 │   │   │       ├── ForecastScores.astro            # Per-season GP Brier + log loss next to the pole and equal-chances baselines
 │   │   │       └── UpcomingPredictionPanel.astro   # /prediction hero panel (GP + sprint share it)
@@ -691,7 +692,7 @@ apps/web/
 │   │   │   └── f1/                           # predictionMath (all exports), predictionTerms, championshipMath, teamColors, teamLogos, tyres
 │   │   ├── features/races/ · features/telemetry/  # calendar, raceCalendarFeed, raceView + raceEventTabs, gridPenalties, weatherSpells, raceEventDisplay, tyreDegradation, pitBattles · telemetryCompare, trackMap
 │   │   ├── features/predictions/
-│   │   │   └── buildPredictionPageData.test.ts / predictionCopy.test.ts / calibration.test.ts  # GP + sprint page data, copy table, all-season bins
+│   │   │   └── buildPredictionPageData.test.ts / predictionCopy.test.ts / calibration.test.ts / drift.test.ts  # GP + sprint page data, copy table, all-season bins, drift tolerance
 │   │   ├── features/{drivers,teams,races,history}/load*PageData.test.ts  # page-data loaders, `node` env, MSW-stubbed API
 │   │   ├── features/history/
 │   │   │   └── historyView.test.ts / f1dbCountries.test.ts  # pure, `node` env: bars, holders, rates, chases, month-day, lineage, flags

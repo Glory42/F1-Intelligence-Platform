@@ -49,6 +49,14 @@ test('the Scorecard breaks accuracy down by circuit, pick team and grid slot', a
   await expect(grid.getByRole('row', { name: /P1/ })).toContainText('75%');
 });
 
+test('the Scorecard warns when live calibration drifts beyond the backtest tolerance', async ({ page }) => {
+  await page.goto('/prediction?tab=scorecard&year=2024');
+
+  const alert = page.getByRole('alert');
+  await expect(alert).toContainText('Calibration drift · 2024');
+  await expect(alert).toContainText('log loss 1.902 vs 1.568');
+});
+
 test('the old season recap URL lands on that season’s Scorecard', async ({ page }) => {
   await page.goto('/prediction/recap/2025');
 

@@ -380,6 +380,16 @@ next to two forecasts with no model, "the pole-sitter at the historical pole win
 chances". The ETL precomputes it (`compute_prediction_accuracy` → `prediction_accuracy`); the API only
 scores the raw tables when that table is empty, and `docs/accuracy-cases.json` pins both implementations.
 
+### Calibration drift monitor
+
+The Scorecard compares the selected season's live Brier and log loss (from the precomputed, out-of-sample
+calibration) with the same season's walk-forward `weighted-v4` backtest score. The monitor stays silent
+until the season has 10 scored GPs, then warns when either metric is more than **20%** worse than that
+season's backtest baseline (`DRIFT_BASELINES` in `apps/web/src/features/predictions/drift.ts`; a season
+without its own row uses the all-season 1.2084 log loss / 0.5655 Brier). The warning names the breaching
+metrics and both values. The tolerance is deliberately loose: per-season sample noise is large, and the
+point is to catch a broken pipeline or a stale model, not a hard weekend.
+
 ## Rejected: measured overtake rate (2026-10-10)
 
 Idea: replace the hand-seeded `circuits.overtake_rate` with one measured from `race_overtakes`
