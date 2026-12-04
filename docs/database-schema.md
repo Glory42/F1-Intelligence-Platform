@@ -176,6 +176,9 @@ sprint weekend:
   scheduled → sprint_qualifying_done → sprint_done → qualifying_done → completed
                       ↓                     ↓                ↓
                sprint features      ingest sprint       main qualifying
+
+A cancelled event leaves the flow for `cancelled` at any point: no session chain runs, the worker's
+active-race query skips it, and title odds only read completed races.
                sprint predictions   sprint season stats features + predictions
 ```
 

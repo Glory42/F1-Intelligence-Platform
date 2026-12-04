@@ -736,6 +736,15 @@ export const racePageFixtures: Record<string, RacePageResponse> = {
     results: [], qualifying: [], laps: [], prediction: null, longRuns: [], events: quietEvents,
     circuitHistory: circuitDetailResponse.history,
   },
+  '42:race': {
+    session: 'race',
+    race: {
+      ...race, id: 42, roundNumber: 3, name: 'Cancelled Grand Prix', status: 'cancelled',
+      raceDate: '2020-03-15', raceDateUtc: '2020-03-15T13:00:00.000Z',
+    },
+    results: [], qualifying: [], laps: [], prediction: null, longRuns: [], events: quietEvents,
+    circuitHistory: circuitDetailResponse.history,
+  },
   '2:sprint': {
     session: 'sprint', race: sprintDetailResponse.race, results: sprintDetailResponse.results,
     qualifying: [], laps: sprintDetailResponse.laps, prediction: trimPrediction(sprintDetailResponse.prediction),

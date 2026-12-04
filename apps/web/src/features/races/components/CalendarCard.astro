@@ -1,5 +1,5 @@
 ---
-import { MapPin, CalendarDays, Flag, Zap } from 'lucide-react';
+import { MapPin, CalendarDays, Flag, Zap, XCircle } from 'lucide-react';
 import LocalTime from '@/components/data/LocalTime.astro';
 import type { CalendarEntry } from '../calendar';
 
@@ -12,6 +12,7 @@ const { race, sprint: isSprint, href, date } = entry;
 const isQualiDone = race.status === 'qualifying_done';
 const isSprintDone = race.status === 'sprint_done';
 const isSQDone = race.status === 'sprint_qualifying_done';
+const isCancelled = race.status === 'cancelled';
 ---
 
 <div class={`relative p-5 transition-colors duration-150 group ${isSprint ? 'bg-[rgba(249,115,22,0.03)] hover:bg-[rgba(249,115,22,0.05)] border-l-2 border-l-orange-500/30' : 'bg-black hover:bg-white/[0.02]'}`}>
@@ -27,7 +28,12 @@ const isSQDone = race.status === 'sprint_qualifying_done';
         </span>
       )}
     </div>
-    {(isQualiDone || isSprintDone || isSQDone) && (
+    {isCancelled && (
+      <span class="flex items-center gap-1 font-mono text-[8px] tracking-[0.12em] uppercase px-1.5 py-0.5 border border-destructive/30 text-destructive">
+        <XCircle size={9} />cancelled
+      </span>
+    )}
+    {!isCancelled && (isQualiDone || isSprintDone || isSQDone) && (
       <span class={`flex items-center gap-1 font-mono text-[8px] tracking-[0.12em] uppercase px-1.5 py-0.5 border ${
         isQualiDone && !isSprint
           ? 'border-[rgba(168,85,247,0.3)] text-[#a855f7]'

@@ -4,7 +4,7 @@ import type { Driver, LapSummary, LongRunRow, QualifyingResult, Race, RaceResult
 export type RacePageKind = 'gp' | 'sprint';
 
 export interface StatusBadge {
-  icon: 'check' | 'zap' | 'timer';
+  icon: 'check' | 'zap' | 'timer' | 'x';
   label: string;
   toneClass: string;
 }
@@ -57,6 +57,8 @@ function gpStatus(race: Race): StatusBadge {
     case 'sprint_done':
     case 'sprint_qualifying_done':
       return { icon: 'zap', label, toneClass: 'border-orange-500/30 text-orange-400/70' };
+    case 'cancelled':
+      return { icon: 'x', label, toneClass: 'border-destructive/30 text-destructive' };
     default:
       return { icon: 'timer', label, toneClass: MUTED_TONE };
   }

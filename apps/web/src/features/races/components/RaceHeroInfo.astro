@@ -1,5 +1,5 @@
 ---
-import { MapPin, CalendarDays, RotateCcw, Gauge, CloudSun, Zap, CheckCircle2, Timer, Check } from 'lucide-react';
+import { MapPin, CalendarDays, RotateCcw, Gauge, CloudSun, Zap, CheckCircle2, Timer, Check, XCircle } from 'lucide-react';
 import RaceYearSelect from './RaceYearSelect.astro';
 import LocalTime from '@/components/data/LocalTime.astro';
 import type { PredictionAccent } from '@/features/predictions/types';
@@ -8,7 +8,7 @@ import { countdown as countdownState, parseCountdownDate } from '@/lib/countdown
 
 interface Props {
   kicker: string;
-  statusIcon: 'check' | 'zap' | 'timer';
+  statusIcon: 'check' | 'zap' | 'timer' | 'x';
   statusLabel: string;
   statusToneClass: string;
   raceName: string;
@@ -46,7 +46,7 @@ const initialParts = initial ? [initial.days, initial.hours, initial.minutes, in
       <RaceYearSelect items={yearItems} currentYear={currentYear} variant={yearVariant} />
     )}
     <span class={`flex items-center gap-1 font-mono text-[9px] tracking-[0.15em] uppercase px-2 py-1 border ${statusToneClass}`}>
-      {statusIcon === 'check' ? <CheckCircle2 size={10} /> : statusIcon === 'zap' ? <Zap size={10} /> : <Timer size={10} />}
+      {statusIcon === 'check' ? <CheckCircle2 size={10} /> : statusIcon === 'zap' ? <Zap size={10} /> : statusIcon === 'x' ? <XCircle size={10} /> : <Timer size={10} />}
       {statusLabel}
     </span>
   </div>
