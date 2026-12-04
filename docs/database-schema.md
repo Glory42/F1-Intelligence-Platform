@@ -526,7 +526,7 @@ full per-round history.
 | `expected_points` | numeric(6,1) | Mean final points, GP + sprint |
 | `points_p10` / `points_p90` | numeric(6,1) | 10th / 90th percentile final points |
 | `simulations` | integer | 10,000 |
-| `model_version` | varchar(30) | `title-odds-v1` |
+| `model_version` | varchar(30) | `title-odds-v2` |
 | UNIQUE | `(season_id, after_round, driver_id)` / `(season_id, after_round, team_id)` | |
 
 ---

@@ -262,7 +262,7 @@ page shows how qualifying moved each driver's chance (`preQualiProbability`).
 For races without qualifying data, `compute_features` cannot run: those races have no predictions.
 
 
-## Championship title odds (`title-odds-v1`)
+## Championship title odds (`title-odds-v2`)
 
 `compute_title_odds` (data-engine) turns race-by-race win probabilities into championship odds:
 
@@ -274,11 +274,14 @@ For races without qualifying data, `compute_features` cannot run: those races ha
 3. **Finishing orders**: Plackett–Luce draws via the Gumbel-max trick: sort `log(p) + Gumbel noise`.
    The winner follows `p`; lower places follow the same softmax ranking, so each session keeps its own
    model's temperature (T = 1 for the GP, 0.3 for the sprint).
-4. **Points**: GP 25-18-15-12-10-8-6-4-2-1 (no fastest-lap point, as from 2025); sprint 8-7-…-1.
-   Current points are `total_points + sprint_total_points`.
+4. **Points**: GP 25-18-15-12-10-8-6-4-2-1; sprint 8-7-…-1. A 2019–2024 GP also pays the
+   fastest-lap point, drawn from the top-ten finishers weighted by win probability (the real point
+   requires a top-ten finish). Current points are `total_points + sprint_total_points`.
 5. **Aggregate**: 10,000 seasons, seeded by `(year, after_round)` so reruns are identical. A points
-   tie splits the title (countback isn't simulated). Team odds sum each team's drivers within the
-   same simulated seasons, so driver and constructor odds are consistent.
+   tie is settled on countback (most wins, then seconds, thirds, …) from each season's simulated
+   finish counts; only an exact tie on every result splits the title. Team odds sum each team's
+   drivers within the same simulated seasons, and count back the same way, so driver and constructor
+   odds are consistent.
 
 The web standings additionally show pure mathematical contention (`titleContention` in
 `apps/web/src/lib/f1/championshipMath.ts`): a driver is eliminated once their points plus every point
