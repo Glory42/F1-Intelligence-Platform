@@ -18,6 +18,8 @@ GP_V4_MODEL_VERSION = "weighted-v4"
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "gp_v4.json"
 PRE_QUALI_MODEL_VERSION = "pre-quali-v1"
 PRE_QUALI_MODEL_PATH = MODEL_PATH.with_name("gp_v4_prequali.json")
+# A season opener has no races this season: the pre-quali features run over the new entry list.
+PRE_SEASON_MODEL_VERSION = "pre-season-v1"
 # The 2010+ points table: older eras score finishes differently, so form features start here.
 TRAIN_FROM_YEAR = 2010
 DEFAULT_L2 = 1.0
@@ -97,11 +99,12 @@ class DriverPrediction:
 
 def predict(
     history: RaceHistory, race_id: int, model: LogitModel, field_of: Callable[[RaceHistory, int], Field] = gp_features,
+    temperature: float = 1.0,
 ) -> list[DriverPrediction]:
     """Every driver on the race's grid sheet (qualifying's, or the sprint's with sprint_features), most likely
-    winner first."""
+    winner first. Temperature > 1 widens the forecast for a season opener."""
     field = field_of(history, race_id)
-    probabilities = model.probabilities(field)
+    probabilities = model.probabilities(field, temperature)
     ranked = sorted(field, key=lambda d: probabilities[d], reverse=True)
     return [
         DriverPrediction(

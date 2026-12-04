@@ -11,7 +11,7 @@ from src.utils.identity import constructor_key, person_ids
 @dataclass
 class RaceHistory:
     races: dict[int, dict[str, Any]]           # race id → id, race_date, year, status, event_format,
-    #                                            circuit_id, overtake_rate, neutralised (SC/VSC shown)
+    #                                            circuit_id, round_number, overtake_rate, neutralised
     results: dict[int, list[dict[str, Any]]]   # race id → driver_id, team_id, grid_position, finish_position, status
     quali: dict[int, list[dict[str, Any]]]     # race id → driver_id, team_id, grid_position, q1/q2/q3_time_ms
     long_runs: dict[int, list[dict[str, Any]]]  # race id → driver_id, compound, median_lap_ms
@@ -45,7 +45,7 @@ def load_history(conn: Any, since: date, until: Optional[date] = None) -> RaceHi
     window = (since, until)
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT r.id, r.race_date, s.year, r.status::text AS status, r.event_format, r.circuit_id, "
+            "SELECT r.id, r.race_date, s.year, r.round_number, r.status::text AS status, r.event_format, r.circuit_id, "
             "       c.overtake_rate, (COALESCE(r.safety_car_laps, 0) + COALESCE(r.vsc_laps, 0)) > 0 AS neutralised "
             "FROM races r JOIN seasons s ON s.id = r.season_id JOIN circuits c ON c.id = r.circuit_id "
             "WHERE r.race_date BETWEEN %s AND %s",

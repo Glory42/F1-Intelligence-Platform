@@ -20,10 +20,12 @@ class LogitModel:
     def _standardize(self, x: np.ndarray) -> np.ndarray:
         return (x - self.mean) / self.scale
 
-    def probabilities(self, field: dict[Hashable, dict[str, float]]) -> dict[Hashable, float]:
+    def probabilities(self, field: dict[Hashable, dict[str, float]], temperature: float = 1.0) -> dict[Hashable, float]:
+        if temperature <= 0:
+            raise ValueError("temperature must be positive")
         drivers = list(field)
         x = np.array([[field[d][f] for f in self.features] for d in drivers], dtype=float)
-        u = self._standardize(x) @ self.coef
+        u = (self._standardize(x) @ self.coef) / temperature
         p = np.exp(u - u.max())
         p /= p.sum()
         return {d: float(pi) for d, pi in zip(drivers, p)}

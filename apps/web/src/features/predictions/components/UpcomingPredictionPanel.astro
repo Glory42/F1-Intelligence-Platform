@@ -21,12 +21,13 @@ interface Props {
   winnerLabel: string;
   confidenceLabel: string;
   topBorder?: boolean;
+  note?: string;
 }
 
 const {
   winnerName, teamName, drivers, modelVersion, accent,
   kicker, showZap = false, detailHref, detailLabel,
-  winnerLabel, confidenceLabel, topBorder = false,
+  winnerLabel, confidenceLabel, topBorder = false, note,
 } = Astro.props;
 
 const p1 = Number(drivers[0]?.winProbability);
@@ -73,6 +74,7 @@ const confidence = Math.round(p1 * 100);
       <div class="font-mono text-[8px] text-muted-foreground">%</div>
       <ConfidenceBadge p1={p1} p2={p2} class="mt-1" />
       <div class="font-mono text-[8px] text-muted-foreground tracking-widest mt-2">{modelVersion}</div>
+      {note && <p class="mt-1 max-w-[28ch] text-center font-mono text-[8px] leading-relaxed text-amber-300/80">{note}</p>}
     </div>
   </div>
 </div>

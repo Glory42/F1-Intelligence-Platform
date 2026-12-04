@@ -217,6 +217,13 @@ def pre_quali_features(h: RaceHistory, race_id: int) -> dict[int, dict[str, floa
     return _field_features(h, race_id, previous_lineup(h, race_id), [])
 
 
+def preseason_features(
+    h: RaceHistory, race_id: int, lineup: list[dict[str, Any]],
+) -> dict[int, dict[str, float]]:
+    """A season opener's field: the new season's entry list, with form from the seasons before it."""
+    return _field_features(h, race_id, lineup, [])
+
+
 def _field_features(
     h: RaceHistory, race_id: int, rows: list[dict[str, Any]], sprint_rows: list[dict[str, Any]],
 ) -> dict[int, dict[str, float]]:
