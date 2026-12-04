@@ -56,3 +56,20 @@ test('search also works from inside a doc', async ({ page }) => {
   await search.fill('idempotency');
   await expect(page.locator('[data-docs-search-results]').getByRole('link', { name: /idempotency/i })).toBeVisible({ timeout: 15_000 });
 });
+
+test('the docs index points at this repo and renders its markdown copy', async ({ page }) => {
+  await page.goto('/docs');
+
+  await expect(page.getByRole('link', { name: /check on github/i }))
+    .toHaveAttribute('href', 'https://github.com/Glory42/F1-Intelligence-Platform');
+  expect(await page.locator('main').innerText()).not.toContain('**');
+  await expect(page.getByText(/sprint-v3/).first()).toBeVisible();
+  await expect(page.getByText(/8-feature/)).toHaveCount(0);
+});
+
+test('a docs detail page uses its frontmatter description', async ({ page }) => {
+  await page.goto('/docs/frontend');
+
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',
+    'Astro SSR app, routing, the server-only data-fetch rule, component layout, and styling');
+});

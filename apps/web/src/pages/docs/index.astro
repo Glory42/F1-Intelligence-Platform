@@ -48,7 +48,7 @@ const pipeline = [
         </p>
       </div>
       <a
-        href="https://github.com/Glory42/F1-Prediction-Platform"
+        href="https://github.com/Glory42/F1-Intelligence-Platform"
         target="_blank"
         rel="noopener noreferrer"
         class="shrink-0 flex items-center gap-1.5 font-mono text-[9px] tracking-[0.18em] uppercase text-muted-foreground hover:text-foreground transition-colors"
@@ -79,12 +79,15 @@ const pipeline = [
             win probabilities.
           </p>
           <p class="text-sm text-muted-foreground leading-relaxed">
-            Sprint weekends run a separate 8-feature model tuned for the shorter format: heavier
-            weight on grid position and car pace, no tyre degradation or long-run pace signals since
-            there are no pit stops in a sprint.
+            Sprint weekends reuse the grand prix model's fitted weights on the sprint's own grid
+            (<code class="font-mono text-[12px]">sprint-v3</code>): the features are built from sprint
+            qualifying and the shorter race, which has no pit stops. Sprints carry no podium chance.
           </p>
           <p class="text-sm text-muted-foreground leading-relaxed">
-            The platform also features a detailed **Circuits Directory** mapping track footprint layouts, overtake rates, and safety car likelihood, along with **Head-to-Head Comparison Tools** for analyzing driver and constructor performance side-by-side.
+            The platform also features a detailed <strong>Circuits Directory</strong> mapping track
+            footprint layouts, overtake rates and safety-car likelihood, along with
+            <strong>Head-to-Head Comparison Tools</strong> for analysing driver and constructor
+            performance side by side.
           </p>
         </div>
         <div class="space-y-4">
