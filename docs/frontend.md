@@ -166,7 +166,8 @@ second unrelated feature needs it.
   any F1DB career, including pre-1980 drivers and defunct constructors. The driver page shows totals,
   firsts, seasons/teams (1980+) and a round-trip link to the current driver page; the constructor page
   shows totals, chassis/engine by season, its lineage (both directions) and the current team link.
-  Records, milestones, chases and lineage timelines link into these pages instead of only core rows.
+  Records, milestones, chases and lineage timelines link into these pages instead of only core rows;
+  a driver's Career tab and a team's History tab link out to the full all-time page.
 - **Cancelled races**: `races.status = 'cancelled'` is skipped by the worker/title odds and shown
   as a `CANCELLED` badge in the calendar plus a destructive status banner on the race page; no
   results table is rendered.

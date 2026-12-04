@@ -22,7 +22,12 @@ const milestones = [
 ---
 
 <section aria-label="All-time career" class="space-y-4">
-  <SectionKicker label="./career · all-time" class="" />
+  <SectionKicker
+    label="./career · all-time"
+    class=""
+    href={`/history/drivers/${encodeURIComponent(history.f1dbId)}`}
+    linkLabel="full career page"
+  />
   <StatTiles
     cols="grid-cols-3 sm:grid-cols-6"
     items={[
