@@ -12,6 +12,22 @@ both free with no account (`utils/openf1_session.py`). FastF1 did this until Fas
 none. FastF1 is kept only for the event calendar, the pre-2018 `_legacy` jobs (results from
 Ergast, still free) and the 2018–2022 backfills, which work from an existing cache. Why we don't pay or log in: ADR 0011.
 
+## Database timeouts
+
+`data-engine/src/db/client.py` builds every pooled connection with `connect_timeout` (default 15 s),
+`application_name=f1-data-engine` and `statement_timeout` (default 30 s). A stalled Neon connection or
+query raises instead of holding a worker cycle open, so the job exits 1 and the runner records a
+structured failure.
+
+| Variable | Default | Use |
+|---|---|---|
+| `DB_CONNECT_TIMEOUT_S` | `15` | TCP/TLS connect budget; minimum 1 |
+| `DB_STATEMENT_TIMEOUT_MS` | `30000` | Per-statement budget; `0` disables it for a long local backfill |
+| `DB_APPLICATION_NAME` | `f1-data-engine` | Shows in `pg_stat_activity` |
+
+Long backfills run locally (never on Render) and may set `DB_STATEMENT_TIMEOUT_MS=0` explicitly.
+Normal ingest, feature and prediction jobs keep the defaults.
+
 ## Jobs
 
 All jobs live in `data-engine/src/jobs/`. They are invoked via `src/main.py --job <name>`. `src/jobs/registry.py` is the one list of jobs: each entry says which arguments it needs (`--year`, `--year --round` with auto-detect, plus `--session`, or `--race_id`) and how it is called, and both the CLI and `weekend_pipeline.JOBS` read it, so a new job is one entry. The pre-2018 `_legacy` jobs and `import_f1db` are not in it: `scripts/backfill_full.py` and `scripts/import_f1db.py` call them directly.
