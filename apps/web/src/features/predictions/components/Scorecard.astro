@@ -4,6 +4,7 @@ import StatTiles from '@/components/data/StatTiles.astro';
 import CalibrationChart from '@/features/predictions/components/CalibrationChart.astro';
 import ForecastScores from '@/features/predictions/components/ForecastScores.astro';
 import AccuracyBreakdowns from '@/features/predictions/components/AccuracyBreakdowns.astro';
+import CalibrationDrift from '@/features/predictions/components/CalibrationDrift.astro';
 import { combineCalibration } from '@/features/predictions/calibration';
 import { formatDate } from '@/lib/utils';
 import { bestCall, worstMiss, longestStreak } from '@/lib/f1/predictionMath';
@@ -40,6 +41,8 @@ const hrefFor = (h: PredictionHistoryItem) => (h.isSprint ? `/prediction/sprint/
     { label: 'Top 5 hit', value: share(winnerWithin(5)) },
     { label: 'Brier (GP)', value: seasonScores ? seasonScores.model.brier.toFixed(3) : '-' },
   ]} />
+
+  <CalibrationDrift seasonAccuracy={seasonAccuracy} year={year} />
 
   <p class="-mt-4 text-[10px] leading-relaxed text-muted-foreground">
     P1, Top 3 and Top 5 cover every decided GP and sprint. Brier is GP only and is summed across the whole field,
