@@ -7,6 +7,7 @@ from psycopg2.extras import execute_batch
 
 from src.db.client import get_conn
 from src.utils.quality_utils import health_from_issues, is_fixable
+from src.jobs.data_quality_checks import extended_issues
 from src.session_kind import is_sprint_weekend
 
 # FP2 coverage below this triggers a flag: mirrors compute_features' fallback gate.
@@ -38,6 +39,8 @@ def _load_races(conn, year: int | None, all_years: bool) -> list[dict]:
         conn,
         f"""
         SELECT r.id, r.round_number, r.name, r.status, r.event_format, r.season_id,
+               r.race_date, r.race_date_utc, r.qualifying_date, r.sprint_date,
+               r.sprint_qualifying_date, r.weather,
                s.year, COALESCE(c.lap_count, 0) AS lap_count,
                (SELECT COUNT(*) FROM qualifying_results WHERE race_id = r.id) AS quali_count,
                (SELECT COUNT(*) FROM race_results WHERE race_id = r.id) AS result_count
@@ -220,9 +223,10 @@ def run(year: int | None = None, all_years: bool = False) -> None:
             )
             if run_season_stats:
                 season_stats_emitted.add(race["season_id"])
-            issues, health = _audit_race(conn, race, run_season_stats=run_season_stats)
+            issues, _ = _audit_race(conn, race, run_season_stats=run_season_stats)
+            issues.extend(extended_issues(conn, race))
             all_issues.extend(issues)
-            total_health += health
+            total_health += health_from_issues(issues)
 
         overall = round(total_health / len(races), 2) if races else 0.0
         summary = {
