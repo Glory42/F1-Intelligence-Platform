@@ -375,3 +375,29 @@ Observed while building it: `circuit_adj_start_pos` multiplies the start-positio
 at low-overtake tracks and then clamps at 1.0, so at Monaco-like circuits the front of the grid all
 scores 1.0: pole and P2 become indistinguishable on that feature. weighted-v4's −log(grid) features fix
 this for the GP, and sprint-v3 uses them too.
+
+## Rejected: track-category interactions (2026-12-04)
+
+Idea: let the track type change the grid and car-pace coefficients. `circuits.track_category` is static
+(seeded from the layout, never derived from results), so using the target race's category is leakage-free:
+`circuits.id` and its category are known before the weekend. Three candidates added to `scripts/backtest.py`
+as one-hot interactions, with `balanced` as the reference:
+
+- `grid_processional_<category>`: overtaking difficulty weighted differently on street, high-speed and
+  high-downforce circuits.
+- `team_pace_<category>`: the outfit's race pace weighted differently per track type.
+- both together.
+
+190 races, 2018–2026, refit before every race:
+
+| model | log loss | Brier | top-1 | top-3 | Δ log loss vs v4 |
+|---|---|---|---|---|---|
+| weighted-v4 | 1.2084 | 0.5655 | 60.0% | 90.0% | — |
+| + category grid | 1.2119 | 0.5666 | 58.9% | 90.0% | +0.0035 ± 0.0070 |
+| + category pace | 1.2141 | 0.5693 | 58.4% | 91.1% | +0.0057 ± 0.0311 |
+| + category both | 1.2168 | 0.5702 | 60.0% | 91.6% | +0.0084 ± 0.0318 |
+
+Every candidate is slightly worse on log loss and Brier; the top-3 moves are inside the paired noise.
+The features were removed after the test, so the model and its stored predictions are unchanged. The
+category stays visible on circuit pages (issue #242) and can be retried as a `Candidate` once the
+snapshot has more races per layout.
