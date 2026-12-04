@@ -86,3 +86,15 @@ test('structured data describes the race, driver, team and docs breadcrumbs', as
   };
   expect(docsCrumbs.itemListElement.map((item) => item.name)).toEqual(['Home', 'Docs', 'Frontend']);
 });
+
+test('canonical links drop query strings and utility pages are noindex', async ({ page }) => {
+  await page.goto('/races/1?tab=strategy');
+  await expect(page.locator('link[rel="canonical"]'))
+    .toHaveAttribute('href', 'https://f1.gorkemkaryol.dev/races/1');
+
+  for (const path of ['/compare/drivers', '/compare/teams', '/compare/circuits', '/health-quality']) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('link[rel="canonical"]'), path).not.toHaveAttribute('href', /\?/);
+  }
+});

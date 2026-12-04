@@ -265,7 +265,9 @@ tab); `lib/seo.ts`'s `describe()` joins the parts and trims to 155 characters on
 The default description is only a fallback, not a page's SEO copy. Social cards emit
 `og:image:alt` and `twitter:image:alt` from the same `imageAlt`, so the share image is described too.
 `metadata.spec.ts` walks the main pages and fails on a missing/generic/duplicate description or a
-title past 70 characters.
+title past 70 characters. Canonical links always keep only the pathname (query variants are not
+separate pages), `www.` and the production `*.pages.dev` alias 301 to the apex host, and the compare
+pages plus `/health-quality` are `noindex` in addition to `robots.txt`.
 
 `BaseLayout` also takes `jsonLd` (one block or a list, nulls dropped) and renders each as a
 server-side `application/ld+json` script. `lib/seo.ts` builds the schema: `SportsEvent` for a race
