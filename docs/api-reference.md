@@ -127,6 +127,14 @@ Returns every season, newest first, with its number of races and completed races
 }
 ```
 
+### `POST /api/cache/purge`
+
+Internal, token-guarded maintenance route (not for the site): deletes the current
+`SNAPSHOT_VERSION`'s R2 snapshots so the next request re-reads Neon after the F1DB import. Requires
+`Authorization: Bearer $CACHE_PURGE_TOKEN`; 503 when the secret/bucket is absent, 401 on a bad token.
+The weekly workflow calls it; the edge cache is purged separately when Cloudflare credentials are
+configured. `Cache-Control: no-store`.
+
 ### `GET /api/sitemap`
 
 Crawler support: every season's URL sources in one read (one row per race/driver/team/circuit, plus
