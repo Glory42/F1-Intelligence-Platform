@@ -2,7 +2,7 @@ import type {
   drivers, teams, races, circuits, raceResults, qualifyingResults, sprintResults,
 } from '../db/schema';
 import type {
-  Driver, StrategyDriver, Team, Race, Circuit, RaceResult, QualifyingResult, SprintResult,
+  Driver, StrategyDriver, Team, Race, Circuit, RaceResult, QualifyingResult, SprintResult, TrackCategory,
 } from './types';
 import { SPRINT_FORMATS } from './constants';
 
@@ -44,6 +44,13 @@ export function toStrategyDriver(d: typeof drivers.$inferSelect, t: typeof teams
   };
 }
 
+const TRACK_CATEGORIES: readonly TrackCategory[] = ['street', 'high_speed', 'high_downforce', 'balanced'];
+
+// Seed rows and legacy circuits can carry a null or unknown category; 'balanced' keeps the DTO typed.
+function toTrackCategory(value: string | null): TrackCategory {
+  return TRACK_CATEGORIES.includes(value as TrackCategory) ? (value as TrackCategory) : 'balanced';
+}
+
 export function toCircuit(circuit: typeof circuits.$inferSelect): Circuit {
   const r2PublicUrl = globalThis.process?.env?.R2_PUBLIC_URL || '';
   const cleanBase = r2PublicUrl.replace(/\/$/, '');
@@ -66,6 +73,7 @@ export function toCircuit(circuit: typeof circuits.$inferSelect): Circuit {
     numberOfCorners: circuit.numberOfCorners ?? null,
     drsZones: circuit.drsZones ?? null,
     scProbability: circuit.scProbability ?? null,
+    trackCategory: toTrackCategory(circuit.trackCategory ?? null),
     imageUrl,
   };
 }

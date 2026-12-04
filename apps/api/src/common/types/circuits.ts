@@ -2,6 +2,8 @@ import type { TrackProfile } from '../../modules/circuits/track-profile.helpers'
 import type { Driver } from './drivers';
 import type { Team } from './teams';
 
+export type TrackCategory = 'street' | 'high_speed' | 'high_downforce' | 'balanced';
+
 export type Circuit = {
   id: number;
   circuitKey: string;
@@ -14,6 +16,7 @@ export type Circuit = {
   numberOfCorners: number | null;
   drsZones: number | null;
   scProbability: string | null;
+  trackCategory: TrackCategory;
   imageUrl: string | null;
 };
 

@@ -1,4 +1,11 @@
-import type { CircuitDetailResponse, Race } from '@/types';
+import type { CircuitDetailResponse, Race, TrackCategory } from '@/types';
+
+export const TRACK_CATEGORY_LABELS: Record<TrackCategory, string> = {
+  street: 'Street',
+  high_speed: 'High speed',
+  high_downforce: 'High downforce',
+  balanced: 'Balanced',
+};
 
 // The forecast only matters for the circuit that hosts the next race (or the season's last one once it's over).
 export function isRaceWeekCircuit(races: Race[], circuitKey: string): boolean {

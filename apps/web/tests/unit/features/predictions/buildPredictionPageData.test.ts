@@ -30,7 +30,7 @@ const driverB: Driver = {
 const circuit: Circuit = {
   id: 5, circuitKey: 'monza', name: 'Autodromo Nazionale Monza', country: 'Italy', city: 'Monza',
   lapCount: 53, trackLengthKm: '5.793', overtakeRate: '0.850',
-  numberOfCorners: 11, drsZones: 2, scProbability: '0.300', imageUrl: null,
+  numberOfCorners: 11, drsZones: 2, scProbability: '0.300', trackCategory: 'high_speed', imageUrl: null,
 };
 const race: Race = {
   id: 1, seasonId: 2025, roundNumber: 5, name: 'Italian Grand Prix',
