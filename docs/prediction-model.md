@@ -287,6 +287,33 @@ race's worth of rows, tagged with the new model version).
 For races without qualifying data, `compute_features` cannot run: those races have no predictions.
 
 
+## 2010–2017 (`weighted-legacy-v1`)
+
+The GP data for 2010–2017 has qualifying times and race results but no lap times, so `team_race_pace`
+is constant there. Predictions for those seasons use `LEGACY_FEATURES`: grid, qualifying pace, team
+qualifying pace, driver points, team-mate edge and grid × processional. Weights are fitted per season on
+the seasons before it, from 2006 (`LEGACY_TRAIN_FROM_YEAR`), and rows are tagged `weighted-legacy-v1`.
+No sprint or pre-qualifying rows are written for the era.
+
+`scripts/backtest.py --from 2010 --to 2017 --train-from 2006`:
+
+| model | races | log loss | Brier | top-1 | top-3 |
+|---|---|---|---|---|---|
+| **legacy-2010s** | 156 | **1.3435** | **0.6444** | 54.5% | 90.4% |
+| weighted-v4 | 156 | 1.3435 | 0.6444 | 54.5% | 90.4% |
+| grid-history | 156 | 1.4296 | 0.6490 | 51.9% | 89.7% |
+| equal chances | 156 | 3.0938 | 0.9545 | 4.5% | 13.6% |
+
+Legacy beats the grid baseline by 0.086 ± 0.085 log loss (2 SE is 0.169): a modest, noisy gain, so the
+UI labels the era lower confidence. Dropping `team_race_pace` changes nothing when its column is
+constant, which is why the row matches weighted-v4; the reduced list keeps the stored feature JSON
+honest. Backfill locally with
+`python scripts/backfill_all_predictions.py --from 2010 --skip-sprint --skip-pre-quali`, then rerun
+`compute_prediction_accuracy` so the scorecard includes the seasons, and bump `SNAPSHOT_VERSION`.
+
+Storage: about 156 races × 22 drivers ≈ 3.4k `driver_prediction_features` rows (six features each) plus
+156 `race_predictions` rows, roughly 3–4 MB (<0.5% of the 1 GB budget).
+
 ## Championship title odds (`title-odds-v2`)
 
 `compute_title_odds` (data-engine) turns race-by-race win probabilities into championship odds:

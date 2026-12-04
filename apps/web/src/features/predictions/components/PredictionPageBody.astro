@@ -58,6 +58,13 @@ const kicker = race ? copy.kicker(race.roundNumber) : '';
         accent={accent}
       />
 
+      {raceYear !== null && raceYear <= 2017 && (
+        <p class="border border-amber-500/20 bg-amber-500/[0.04] p-3 text-[11px] leading-relaxed text-muted-foreground">
+          2010–2017 prediction: this era has no lap-time data, so the model uses a reduced feature set
+          (no team race pace) and the probabilities are lower confidence than a modern race.
+        </p>
+      )}
+
       {correct !== null && actualWinner && (
         <PredictionOutcomeBanner
           predictedName={prediction.predictedWinner.fullName}

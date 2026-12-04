@@ -39,6 +39,10 @@ GP_V4_FEATURES: tuple[str, ...] = (
 # The forecast before qualifying (ADR 0015): v4 without the three features qualifying sets. Adding FP2 long
 # runs made it worse, as it did for v4; driver form alone scores within noise of it.
 PRE_QUALI_FEATURES: tuple[str, ...] = ("driver_points", "team_race_pace", "team_quali_pace", "teammate_edge")
+# 2010–2017 has qualifying and race results but no lap times, so team race pace is missing there.
+LEGACY_FEATURES: tuple[str, ...] = (
+    "grid", "quali_pace", "team_quali_pace", "driver_points", "teammate_edge", "grid_processional",
+)
 
 # Finishing positions are scored on the 2010+ table in every era, so form compares across seasons.
 POINTS = (25, 18, 15, 12, 10, 8, 6, 4, 2, 1)

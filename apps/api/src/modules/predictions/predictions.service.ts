@@ -203,11 +203,13 @@ export class PredictionsService {
     const [gp, sprint] = await Promise.all([
       db.select({ version: racePredictions.modelVersion })
         .from(racePredictions)
-        .orderBy(desc(racePredictions.computedAt))
+        .innerJoin(races, eq(racePredictions.raceId, races.id))
+        .orderBy(desc(races.raceDate))
         .limit(1),
       db.select({ version: sprintPredictions.modelVersion })
         .from(sprintPredictions)
-        .orderBy(desc(sprintPredictions.computedAt))
+        .innerJoin(races, eq(sprintPredictions.raceId, races.id))
+        .orderBy(desc(races.raceDate))
         .limit(1),
     ]);
     return {

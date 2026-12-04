@@ -56,9 +56,11 @@ def store_prediction(
     conn.commit()
 
 
-def write_prediction(conn: Any, race_id: int, predictions: list[DriverPrediction]) -> None:
+def write_prediction(
+    conn: Any, race_id: int, predictions: list[DriverPrediction], model_version: str = GP_V4_MODEL_VERSION,
+) -> None:
     store_prediction(conn, race_id, prediction_rows(race_id, predictions),
-                     ("driver_prediction_features", "race_predictions"), GP_V4_MODEL_VERSION)
+                     ("driver_prediction_features", "race_predictions"), model_version)
 
 
 def run(race_id: int) -> None:

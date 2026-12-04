@@ -17,8 +17,13 @@ sys.path.insert(0, ".")
 from src.db.client import get_conn
 from src.jobs import compute_features, compute_pre_quali, compute_sprint_features
 from src.utils.conditional_logit import LogitModel
-from src.utils.gp_features_v4 import PRE_QUALI_FEATURES, pre_quali_features, previous_lineup, sprint_features
-from src.utils.gp_model_v4 import TRAIN_FROM_YEAR, fit, history_start, load_committed, predict, training_races
+from src.utils.gp_features_v4 import (
+    LEGACY_FEATURES, PRE_QUALI_FEATURES, pre_quali_features, previous_lineup, sprint_features,
+)
+from src.utils.gp_model_v4 import (
+    GP_V4_MODEL_VERSION, LEGACY_MODEL_VERSION, LEGACY_TRAIN_FROM_YEAR, fit, history_start, load_committed, predict,
+    training_races,
+)
 from src.utils.race_history import RaceHistory, load_history
 from src.utils.storage_guard import read_storage_tier
 
@@ -27,8 +32,9 @@ Writer = Callable[[Any, int, Models], None]
 Target = tuple[str, int, Writer]
 
 
-def _write_gp(history: RaceHistory) -> Writer:
-    return lambda conn, race_id, m: compute_features.write_prediction(conn, race_id, predict(history, race_id, m["gp"]))
+def _write_gp(history: RaceHistory, version: str) -> Writer:
+    return lambda conn, race_id, m: compute_features.write_prediction(
+        conn, race_id, predict(history, race_id, m["gp"]), version)
 
 
 def _write_sprint(history: RaceHistory) -> Writer:
@@ -57,7 +63,8 @@ def targets(history: RaceHistory, start_year: int, gp: bool, sprint: bool, pre_q
         if race["year"] < start_year:
             continue
         if gp and race["status"] in ("qualifying_done", "completed") and history.quali.get(race["id"]):
-            by_year.setdefault(race["year"], []).append(("GP", race["id"], _write_gp(history)))
+            version = LEGACY_MODEL_VERSION if race["year"] <= 2017 else GP_V4_MODEL_VERSION
+            by_year.setdefault(race["year"], []).append(("GP", race["id"], _write_gp(history, version)))
         if sprint and history.sprint_grid.get(race["id"]):
             by_year.setdefault(race["year"], []).append(("sprint", race["id"], _write_sprint(history)))
         if pre_quali and race["status"] in ("qualifying_done", "completed") and _has_lineup(history, race["id"]):
@@ -70,19 +77,30 @@ def backfill(start_year: int, gp: bool, sprint: bool, pre_quali: bool) -> list[t
     try:
         if not read_storage_tier(conn).allows_backfill:
             raise SystemExit("storage_guard: Neon storage too full for a backfill")
-        history = load_history(conn, since=history_start(TRAIN_FROM_YEAR))
+        history = load_history(conn, since=history_start(LEGACY_TRAIN_FROM_YEAR))
     finally:
         conn.close()
 
     l2 = load_committed().l2
     training = training_races(history)
+    legacy_training = training_races(history, from_year=LEGACY_TRAIN_FROM_YEAR)
     errors = []
-    for year, season in sorted(targets(history, start_year, gp, sprint, pre_quali).items()):
+    planned = targets(history, start_year, gp, sprint, pre_quali)
+    for year, season in sorted(planned.items()):
+        # Before 2018 there is no lap data and no pre-qualifying forecast worth storing.
+        if year <= 2017:
+            season = [t for t in season if t[0] != "pre-quali"]
+            if not season:
+                continue
         before = datetime.date(year, 1, 1)
-        models = {
-            "gp": fit(training, before=before, l2=l2),
-            "pre-quali": fit(training, before=before, features=PRE_QUALI_FEATURES, l2=l2),
-        }
+        legacy = year <= 2017
+        gp_model = (
+            fit(legacy_training, before=before, features=LEGACY_FEATURES, l2=l2)
+            if legacy else fit(training, before=before, l2=l2)
+        )
+        models = {"gp": gp_model}
+        if any(t[0] == "pre-quali" for t in season):
+            models["pre-quali"] = fit(training, before=before, features=PRE_QUALI_FEATURES, l2=l2)
         print(f"── {year}: {len(season)} predictions, weights fitted on races before {year}")
         for kind, race_id, write in season:
             t0 = time.time()

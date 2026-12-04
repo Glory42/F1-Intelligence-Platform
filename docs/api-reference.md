@@ -474,6 +474,10 @@ Returns the prediction for the next `qualifying_done` race with `race_date >= to
 }
 ```
 
+A 2010–2017 race returns `modelVersion: "weighted-legacy-v1"` and six features (no `teamRacePace`,
+because the era has no lap times); the API shape is otherwise identical, and the page labels it lower
+confidence.
+
 `features` is `GpFeatures`: each of weighted-v4's 7 features with its `value` (in the feature's own
 units) and `contribution` (its term in the driver's log-odds score). A plain softmax (T = 1) of the
 summed contributions over the field gives `winProbability`. Sprint predictions use the same shape
