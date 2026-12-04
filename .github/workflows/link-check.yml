@@ -1,0 +1,27 @@
+name: link-check
+
+on:
+  pull_request:
+    paths:
+      - 'README.md'
+      - 'docs/**'
+      - 'apps/api/README.md'
+      - 'apps/web/README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          # 403/429 are rate limits, not rot; localhost examples are dev commands.
+          args: >-
+            --no-progress --accept 200..=299,403,429 --max-retries 3 --max-redirects 5
+            --exclude '^http://localhost'
+            README.md docs apps/api/README.md apps/web/README.md
+          fail: true

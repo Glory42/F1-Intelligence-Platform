@@ -248,6 +248,10 @@ Four jobs, on every push to `master` and every PR:
 The `api` job runs the integration suite against the same `docker-compose.test.yml` stack: CI never
 spends Neon CU-hours, and no `TEST_DATABASE_URL` secret is needed any more.
 
+A separate `link-check.yml` workflow runs `lychee` over `README.md`, `docs/**` and both app READMEs
+when they change (and on demand). It accepts 403/429 as rate limits rather than rot and ignores
+`localhost` examples; broken external documentation links fail that workflow.
+
 Locally, a husky `pre-commit` hook runs `lint-staged` (`lint-staged.config.mjs`): staged files under
 `apps/api/` or `apps/web/` trigger that app's `bun run typecheck` and `bun run lint` (including the
 `max-lines` budget). Tests are not part of the hook.
