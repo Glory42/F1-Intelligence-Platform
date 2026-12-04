@@ -9,6 +9,8 @@ export type Bindings = {
   ENVIRONMENT?: string;
   // Local dev only (.dev.vars): the docker-compose.dev.yml proxy in front of a local Postgres.
   NEON_FETCH_ENDPOINT?: string;
+  // Bearer token for POST /api/cache/purge (set with `wrangler secret put`).
+  CACHE_PURGE_TOKEN?: string;
 };
 
 export type ApiSuccess<T> = { data: T; error: null };

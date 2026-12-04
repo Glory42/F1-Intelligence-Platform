@@ -156,7 +156,18 @@ paced); 2018–2022 comes from FastF1 (above).
 ### Historical data (F1DB)
 
 `python scripts/import_f1db.py [--version vYYYY.RR.M]` downloads F1DB's `json-splitted` release,
-checks its SHA-256 against the release's own checksum file, extracts it into a fresh temp dir and runs
+After importing, the workflow calls `POST /api/cache/purge` (bearer `CACHE_PURGE_TOKEN`) to delete the
+current version's R2 snapshots; when `CF_API_TOKEN`/`CF_ZONE_ID` are configured it also purges the zone
+edge cache, so the new history is visible on the next request. Without the token the step logs the
+manual command and exits cleanly. Manual equivalent:
+
+```bash
+curl -fsS -X POST https://f1-api.gorkemkaryol.dev/api/cache/purge -H "Authorization: Bearer $CACHE_PURGE_TOKEN"
+```
+
+`SNAPSHOT_VERSION` is only bumped for a manual Neon write outside those windows.
+
+It checks its SHA-256 against the release's own checksum file, extracts it into a fresh temp dir and runs
 `jobs/import_f1db.py`: driver bios + career totals + first race/podium/pole/win (computed from F1DB race
 results), constructor totals, chassis/engine per season, and constructor lineage: ~700 KB in Neon.
 Already-imported versions are skipped (`f1db_imports`), and the import respects `storage_guard`'s

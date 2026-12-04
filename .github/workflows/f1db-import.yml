@@ -32,3 +32,25 @@ jobs:
         run: pip install -r requirements.txt
       - if: steps.secret.outputs.present == 'true'
         run: python scripts/import_f1db.py
+
+      - name: Purge API snapshots after a new release
+        if: steps.secret.outputs.present == 'true'
+        env:
+          CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}
+          API_URL: ${{ vars.API_URL || 'https://f1-api.gorkemkaryol.dev' }}
+        run: |
+          if [ -z "$CACHE_PURGE_TOKEN" ]; then
+            echo "CACHE_PURGE_TOKEN is not set; run the documented manual purge."
+            exit 0
+          fi
+          curl -fsS -X POST "$API_URL/api/cache/purge" -H "Authorization: Bearer $CACHE_PURGE_TOKEN"
+
+      - name: Purge the Cloudflare edge cache (optional)
+        if: steps.secret.outputs.present == 'true' && secrets.CF_API_TOKEN != '' && secrets.CF_ZONE_ID != ''
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: |
+          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}'

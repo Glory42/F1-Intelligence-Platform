@@ -12,6 +12,30 @@ export type SnapshotPutOptions = { customMetadata: Record<string, string> };
 export interface SnapshotBucket {
   get(key: string): Promise<SnapshotObject | null>;
   put(key: string, value: string, options: SnapshotPutOptions): Promise<unknown>;
+  // Optional so the read-path tests (and bindings without purge rights) can omit them.
+  list?(options: { prefix?: string; cursor?: string; limit?: number }): Promise<{
+    objects: Array<{ key: string }>;
+    truncated?: boolean;
+    cursor?: string;
+  }>;
+  delete?(keys: string[]): Promise<unknown>;
+}
+
+// Post-import purge: only one version's keys, so a future version is never touched.
+export async function purgeSnapshots(bucket: SnapshotBucket, prefix: string): Promise<number> {
+  if (!bucket.list || !bucket.delete) throw new Error('This bucket binding cannot list/delete snapshots');
+  let cursor: string | undefined;
+  let deleted = 0;
+  do {
+    const page = await bucket.list({ prefix, cursor, limit: 1000 });
+    const keys = page.objects.map((object) => object.key);
+    if (keys.length > 0) {
+      await bucket.delete(keys);
+      deleted += keys.length;
+    }
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  return deleted;
 }
 
 type Ctx = Context<{ Bindings: Bindings }>;

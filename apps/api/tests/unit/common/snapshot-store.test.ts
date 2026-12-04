@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from 'bun:test';
 import { Hono } from 'hono';
 import { CACHE_ACTIVE, CACHE_COMPLETED, CACHE_QUIET } from '../../../src/common/cache';
 import { readsQuery } from '../../../src/common/query-params';
-import { snapshotStore } from '../../../src/common/snapshot-store';
+import { purgeSnapshots, snapshotStore } from '../../../src/common/snapshot-store';
 import type { Bindings } from '../../../src/common/types';
 import { FakeSnapshotBucket } from '../../support/cache/fake-snapshot-bucket';
 
@@ -157,5 +157,27 @@ describe('snapshotStore default binding', () => {
     await app(answering('v1')).request('/data', undefined, { ...PRODUCTION, ENVIRONMENT: 'development', SNAPSHOTS: bucket });
 
     expect(bucket.objects.size).toBe(0);
+  });
+});
+
+describe('purgeSnapshots', () => {
+  test('deletes every page under the requested version prefix only', async () => {
+    const listed: Array<string | undefined> = [];
+    const deleted: string[][] = [];
+    const bucket = {
+      get: async () => null,
+      put: async () => undefined,
+      list: async ({ prefix, cursor }: { prefix?: string; cursor?: string }) => {
+        listed.push(cursor);
+        return cursor
+          ? { objects: [{ key: `${prefix}/races/2` }], truncated: false }
+          : { objects: [{ key: `${prefix}/races/1` }], truncated: true, cursor: 'next' };
+      },
+      delete: async (keys: string[]) => void deleted.push(keys),
+    };
+
+    expect(await purgeSnapshots(bucket, 'v7')).toBe(2);
+    expect(listed).toEqual([undefined, 'next']);
+    expect(deleted).toEqual([['v7/races/1'], ['v7/races/2']]);
   });
 });
