@@ -10,7 +10,7 @@ import type {
   RacecraftRow, TeammateBattle, RaceStoryResponse, TelemetryResponse, LapTelemetrySamples,
   HistoryRecords, HistoryMilestones, ConstructorLineage, DriverHistory, TeamHistory, RaceRecap, OnThisDay, TeamPitStop, CircuitTelemetry,
   GlobalSearchResponse, HomeResponse, StatusResponse, RacePageEvents, RacePagePrediction, RacePageResponse,
-  SitemapResponse,
+  SitemapResponse, HistoryDriverProfile,
 } from '../../web/src/types';
 
 export const circuit: Circuit = {
@@ -751,4 +751,29 @@ export const sitemapResponse: SitemapResponse = {
   predictions: [{ raceId: 30 }],
   sprintPredictions: [{ raceId: 2 }],
   historyDrivers: [{ f1dbId: 'max-verstappen' }, { f1dbId: 'juan-manuel-fangio' }],
+};
+
+export const historyDriverProfile: HistoryDriverProfile = {
+  f1dbId: 'max-verstappen', name: 'Max Verstappen', abbreviation: 'VER',
+  dateOfBirth: '1997-09-30', dateOfDeath: null, nationality: 'netherlands',
+  championships: 4, raceStarts: 230, raceWins: 72, podiums: 120, polePositions: 49,
+  fastestLaps: 35, careerPoints: 3200, sprintWins: 12, grandSlams: 2,
+  firstRaceDate: '2015-03-15', firstRaceName: 'Australian GP',
+  firstWinDate: '2016-05-15', firstWinName: 'Spanish GP',
+  firstPodiumDate: '2015-09-20', firstPodiumName: 'Singapore GP',
+  firstPoleDate: '2018-05-26', firstPoleName: 'Monaco GP',
+  firstChampionshipDate: '2021-12-12', firstChampionshipName: '2021 season',
+  core: { id: 10, year: 2025 },
+  seasons: [{ year: 2025, driverId: 10, teamId: 1, teamName: 'Red Bull Racing', teamKey: 'red_bull_racing' }],
+};
+
+export const historyDriverLegacy: HistoryDriverProfile = {
+  ...historyDriverProfile,
+  f1dbId: 'one-race-wonder', name: 'One Race Wonder', abbreviation: null,
+  dateOfBirth: null, nationality: null, championships: 0, raceStarts: 1, raceWins: 0,
+  podiums: 0, polePositions: 0, fastestLaps: 0, careerPoints: 0,
+  firstRaceDate: '1950-05-13', firstRaceName: 'British GP', firstWinDate: null, firstWinName: null,
+  firstPodiumDate: null, firstPodiumName: null, firstPoleDate: null, firstPoleName: null,
+  firstChampionshipDate: null, firstChampionshipName: null,
+  core: null, seasons: [],
 };

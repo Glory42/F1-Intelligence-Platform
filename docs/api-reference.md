@@ -781,6 +781,12 @@ recurs (Renault, Sauber) repeats them. Active families first.
 day, newest first, with the winner. When the day has none, `date` is the nearest day that does.
 `date` is required: missing or not a real day → 400 `INVALID_DATE`.
 
+### `GET /api/history/drivers/:f1dbId`
+
+One all-time driver by F1DB id (e.g. `max-verstappen`): career totals, first race/win/podium/pole/title,
+`core: { id, year } | null` and `seasons` rows (1980+ core data, identity-matched by name). Pre-1980
+careers return `core: null` and `seasons: []`; unknown ids are 404. Cached for a day.
+
 ### `GET /api/drivers/:id/history`
 
 The core driver's all-time F1DB record (career totals, first race / podium / pole / win), matched

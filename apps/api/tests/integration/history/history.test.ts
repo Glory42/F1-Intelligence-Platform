@@ -10,7 +10,7 @@ import { createRaceResult } from '../../support/factories/raceResult.factory';
 import {
   createHistoryConstructor, createHistoryConstructorSeason, createHistoryDriver, createHistoryLineage,
 } from '../../support/factories/history.factory';
-import type { ConstructorLineage, HistoryMilestones, HistoryRecords, OnThisDay } from '../../../src/common/types';
+import type { ConstructorLineage, HistoryDriverProfile, HistoryMilestones, HistoryRecords, OnThisDay } from '../../../src/common/types';
 
 describe('history (integration)', () => {
   const db = getTestDb();
@@ -164,5 +164,30 @@ describe('history (integration)', () => {
 
     expect(data.constructor.raceWins).toBe(130);
     expect(data.seasons).toEqual([{ year: 2026, chassis: 'RB22', engine: 'Red Bull Ford' }]);
+  });
+
+  it('serves an all-time driver by F1DB id with core-season links', async () => {
+    const res = await apiRequest('/api/history/drivers/sergio-perez');
+    expect(res.status).toBe(200);
+    const { data } = (await res.json()) as { data: HistoryDriverProfile };
+
+    expect(data.name).toBe('Sergio Pérez');
+    expect(data.raceWins).toBe(6);
+    expect(data.core).toEqual({ id: perezId, year: 2085 });
+    expect(data.seasons).toContainEqual({ year: 2085, driverId: perezId, teamId: redBullId, teamName: 'Red Bull Racing', teamKey: 'red_bull_racing' });
+  });
+
+  it('renders a pre-core career with no season rows and no core link', async () => {
+    const res = await apiRequest('/api/history/drivers/one-race-wonder');
+    expect(res.status).toBe(200);
+    const { data } = (await res.json()) as { data: HistoryDriverProfile };
+
+    expect(data.seasons).toEqual([]);
+    expect(data.core).toBeNull();
+  });
+
+  it('404s an unknown F1DB driver', async () => {
+    const res = await apiRequest('/api/history/drivers/not-a-driver');
+    expect(res.status).toBe(404);
   });
 });

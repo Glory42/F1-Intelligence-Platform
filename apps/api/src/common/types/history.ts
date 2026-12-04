@@ -56,3 +56,42 @@ export type OnThisDayRace = { raceId: number; year: number; name: string; winner
 
 // date is the month-day actually shown: the nearest one with races when requested has none.
 export type OnThisDay = { requested: string; date: string; races: OnThisDayRace[] };
+
+export type HistoryDriverSeason = {
+  year: number;
+  driverId: number;
+  teamId: number;
+  teamName: string;
+  teamKey: string;
+};
+
+export type HistoryDriverProfile = {
+  f1dbId: string;
+  name: string;
+  abbreviation: string | null;
+  dateOfBirth: string | null;
+  dateOfDeath: string | null;
+  nationality: string | null;
+  championships: number;
+  raceStarts: number;
+  raceWins: number;
+  podiums: number;
+  polePositions: number;
+  fastestLaps: number;
+  careerPoints: number;
+  sprintWins: number;
+  grandSlams: number;
+  firstRaceDate: string | null;
+  firstRaceName: string | null;
+  firstWinDate: string | null;
+  firstWinName: string | null;
+  firstPodiumDate: string | null;
+  firstPodiumName: string | null;
+  firstPoleDate: string | null;
+  firstPoleName: string | null;
+  firstChampionshipDate: string | null;
+  firstChampionshipName: string | null;
+  // Most recent core-season row (1980+), for the round-trip link; null for pre-1980 careers.
+  core: { id: number; year: number } | null;
+  seasons: HistoryDriverSeason[];
+};

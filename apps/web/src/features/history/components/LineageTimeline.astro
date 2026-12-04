@@ -70,9 +70,7 @@ const LABEL_MIN_WIDTH = 9;
               {family.members.map((m, i) => (
                 <li class="flex items-center gap-1.5">
                   {i > 0 && <span class="text-white/20" aria-hidden="true">→</span>}
-                  {m.coreId != null
-                    ? <a href={`/teams/${m.coreId}`} class:list={['hover:text-[#a855f7] transition-colors', m.yearTo == null && 'text-white']}>{m.name}</a>
-                    : <span class={m.yearTo == null ? 'text-white' : ''}>{m.name}</span>}
+                  <a href={`/history/constructors/${encodeURIComponent(m.f1dbId)}`} class:list={['hover:text-[#a855f7] transition-colors', m.yearTo == null && 'text-white']}>{m.name}</a>
                   <span class="text-muted-foreground">{formatYearRange(m)}</span>
                 </li>
               ))}

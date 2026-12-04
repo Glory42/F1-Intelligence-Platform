@@ -49,7 +49,7 @@ export interface HistoryPageData {
   lineageStart: number;
 }
 
-const driverHref = (e: { coreId: number | null }) => (e.coreId != null ? `/drivers/${e.coreId}` : undefined);
+const driverHref = (e: { f1dbId: string }) => `/history/drivers/${encodeURIComponent(e.f1dbId)}`;
 
 function driverRows(rows: RecordEntry[], display?: (v: number) => string): LeaderboardEntry[] {
   return rows.map((r) => ({
@@ -59,7 +59,7 @@ function driverRows(rows: RecordEntry[], display?: (v: number) => string): Leade
 
 function constructorRows(rows: RecordEntry[]): LeaderboardEntry[] {
   return rows.map((r) => ({
-    name: r.name, value: r.value, nationality: r.nationality, href: r.coreId != null ? `/teams/${r.coreId}` : undefined, active: r.active,
+    name: r.name, value: r.value, nationality: r.nationality, href: `/history/constructors/${encodeURIComponent(r.f1dbId)}`, active: r.active,
   }));
 }
 

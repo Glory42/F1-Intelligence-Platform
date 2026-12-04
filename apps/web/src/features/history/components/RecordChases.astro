@@ -13,7 +13,7 @@ const cards = chases.flatMap((chase) => {
   const view = describeChase(chase);
   return view && chase.chaser ? [{ chase, chaser: chase.chaser, view }] : [];
 });
-const driverHref = (e: RecordEntry) => (e.coreId != null ? `/drivers/${e.coreId}` : undefined);
+const driverHref = (e: RecordEntry) => `/history/drivers/${encodeURIComponent(e.f1dbId)}`;
 ---
 
 {cards.length > 0 && (

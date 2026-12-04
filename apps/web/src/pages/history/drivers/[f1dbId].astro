@@ -1,0 +1,130 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/page/PageHeader.astro';
+import SectionKicker from '@/components/page/SectionKicker.astro';
+import StatTiles from '@/components/data/StatTiles.astro';
+import EmptyState from '@/components/page/EmptyState.astro';
+import F1dbCredit from '@/features/history/components/F1dbCredit.astro';
+import { f1dbCountryFlag, f1dbCountryName } from '@/features/history/f1dbCountries';
+import { api } from '@/lib/api';
+import { describe } from '@/lib/seo';
+import { missingPageStatus } from '@/lib/renderHealth';
+import type { HistoryDriverProfile } from '@/types';
+
+const { f1dbId } = Astro.params;
+
+let profile: HistoryDriverProfile | null = null;
+try {
+  profile = f1dbId ? await api.getHistoryDriverProfile(f1dbId) : null;
+} catch {
+  profile = null;
+}
+Astro.response.status = missingPageStatus(profile !== null);
+
+const firsts = profile ? [
+  { label: 'First race', date: profile.firstRaceDate, name: profile.firstRaceName },
+  { label: 'First win', date: profile.firstWinDate, name: profile.firstWinName },
+  { label: 'First podium', date: profile.firstPodiumDate, name: profile.firstPodiumName },
+  { label: 'First pole', date: profile.firstPoleDate, name: profile.firstPoleName },
+  { label: 'First title', date: profile.firstChampionshipDate, name: profile.firstChampionshipName },
+].filter((first) => first.date) : [];
+---
+
+<BaseLayout
+  title={profile ? `${profile.name} - Career` : 'Driver history'}
+  description={profile ? describe(`${profile.name}: ${profile.championships} titles, ${profile.raceWins} wins, ${profile.podiums} podiums and ${profile.polePositions} poles from ${profile.raceStarts} starts.`) : 'Formula 1 driver career.'}
+>
+  <div class="space-y-8">
+    <a href="/history?tab=records" class="inline-block font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors duration-150">
+      ← all-time records
+    </a>
+
+    {profile ? (
+      <>
+        <PageHeader
+          kicker="./history/driver"
+          title={profile.name}
+          subtitle={`${profile.abbreviation ? `${profile.abbreviation} · ` : ''}${f1dbCountryName(profile.nationality)}${profile.dateOfBirth ? ` · born ${profile.dateOfBirth}` : ''}`}
+        >
+          <span slot="aside" class="text-lg" aria-hidden="true">{f1dbCountryFlag(profile.nationality)}</span>
+        </PageHeader>
+
+        {profile.core && (
+          <p class="border border-white/[0.06] bg-white/[0.01] px-4 py-3 text-[12px]">
+            On the current dataset:
+            <a href={`/drivers/${profile.core.id}?year=${profile.core.year}`} class="text-[#a855f7] hover:text-foreground transition-colors">
+              {profile.core.year} driver page →
+            </a>
+          </p>
+        )}
+
+        <section>
+          <SectionKicker label="./career totals" />
+          <StatTiles
+            items={[
+              { label: 'Titles', value: profile.championships },
+              { label: 'Wins', value: profile.raceWins },
+              { label: 'Podiums', value: profile.podiums },
+              { label: 'Poles', value: profile.polePositions },
+              { label: 'Starts', value: profile.raceStarts },
+              { label: 'Fastest laps', value: profile.fastestLaps },
+              { label: 'Career points', value: profile.careerPoints },
+              { label: 'Sprint wins', value: profile.sprintWins },
+            ]}
+          />
+        </section>
+
+        {firsts.length > 0 && (
+          <section>
+            <SectionKicker label="./firsts" />
+            <dl class="grid gap-px bg-white/[0.06] sm:grid-cols-2 xl:grid-cols-5">
+              {firsts.map((first) => (
+                <div class="bg-black p-4">
+                  <dt class="font-mono text-[8px] uppercase tracking-widest text-muted-foreground">{first.label}</dt>
+                  <dd class="mt-1 text-[12px]">{first.date}</dd>
+                  <dd class="font-mono text-[9px] text-muted-foreground">{first.name}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        <section>
+          <SectionKicker label="./seasons" />
+          {profile.seasons.length > 0 ? (
+            <div class="overflow-x-auto border border-white/[0.06]">
+              <table aria-label={`${profile.name} seasons`} class="w-full text-left text-[12px]">
+                <thead class="border-b border-white/[0.06] font-mono text-[8px] uppercase tracking-widest text-muted-foreground">
+                  <tr>
+                    <th scope="col" class="px-4 py-2.5">Season</th>
+                    <th scope="col" class="px-4 py-2.5">Team</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {profile.seasons.map((season) => (
+                    <tr class="border-t border-white/[0.04]">
+                      <th scope="row" class="px-4 py-2.5 text-left font-mono font-bold">
+                        <a href={`/drivers/${season.driverId}?year=${season.year}`} class="hover:text-[#a855f7] transition-colors">{season.year}</a>
+                      </th>
+                      <td class="px-4 py-2.5">
+                        <a href={`/teams/${season.teamId}?year=${season.year}`} class="hover:text-[#a855f7] transition-colors">{season.teamName}</a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p class="border border-white/[0.06] p-4 text-sm text-muted-foreground">
+              Season-by-season rows start with the core dataset (1980 onward); this career predates them.
+            </p>
+          )}
+        </section>
+
+        <F1dbCredit />
+      </>
+    ) : (
+      <EmptyState tone="error" message="No driver with that F1DB id." />
+    )}
+  </div>
+</BaseLayout>

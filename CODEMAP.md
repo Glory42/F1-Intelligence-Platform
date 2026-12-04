@@ -177,7 +177,8 @@ apps/api/
 │       │   ├── sprint.controller.ts
 │       │   └── sprint.module.ts   # GET /upcoming, /race/:raceId, /race/:raceId/detail
 │       ├── history/               # F1DB all-time history (mounted at /api/history; driver/team history routes live on those modules)
-│       │   ├── history.service.ts     # findRecords(), findMilestones(), findLineages(), findDriverHistory(), findTeamHistory()
+│       │   ├── history.service.ts     # findRecords/Milestones/Lineages + findDriverHistory/findTeamHistory
+│       │   ├── history-profile.service.ts # All-time driver profile (totals, firsts, core seasons) for /history/drivers/:f1dbId
 │       │   ├── on-this-day.service.ts # findOnThisDay(): completed races on a month-day (or the nearest one that has any)
 │       │   ├── history.helpers.ts     # Pure: buildCoreLinks() (F1DB → core page ids, active flag), nearestMonthDay() (wraps New Year), buildChases() (best active driver per record), groupLineages()
 │       │   ├── history.controller.ts  # Also serves /api/drivers/:id/history + /api/teams/:id/history; validates date=MM-DD
@@ -366,6 +367,7 @@ apps/web/
 │   │   ├── status.astro           # Public /status: freshness, season coverage, known gaps (noindex; 503 fallback)
 │   │   ├── offline.astro          # Prerendered offline fallback; links the last cached race
 │   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB); current-grid legend under the subtitle
+│   │   ├── history/drivers/[f1dbId].astro # All-time driver: totals, firsts, 1980+ seasons/team links, core round-trip
 │   │   ├── search-docs.json.ts    # Prerendered docs index (title/description/slug) for the search palette
 │   │   ├── docs-index.json.ts     # Prerendered headings index for in-docs search (slug/title/heading/anchor/depth)
 │   │   ├── calendar.ics.ts        # Subscribable iCalendar feed: this + next season's SQ/sprint/qualifying/race sessions (503, never empty, when the season can't be read)
