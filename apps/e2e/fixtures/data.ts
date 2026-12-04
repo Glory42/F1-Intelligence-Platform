@@ -10,6 +10,7 @@ import type {
   RacecraftRow, TeammateBattle, RaceStoryResponse, TelemetryResponse, LapTelemetrySamples,
   HistoryRecords, HistoryMilestones, ConstructorLineage, DriverHistory, TeamHistory, RaceRecap, OnThisDay, TeamPitStop, CircuitTelemetry,
   GlobalSearchResponse, HomeResponse, StatusResponse, RacePageEvents, RacePagePrediction, RacePageResponse,
+  SitemapResponse,
 } from '../../web/src/types';
 
 export const circuit: Circuit = {
@@ -735,4 +736,19 @@ export const racePageFixtures: Record<string, RacePageResponse> = {
     longRuns: [], events: { ...quietEvents, raceControlMessages: sprintRaceControlMessages },
     circuitHistory: circuitDetailResponse.history,
   },
+};
+
+export const sitemapResponse: SitemapResponse = {
+  races: [
+    { id: 30, raceDate: '2026-12-06', hasSprint: false, status: 'completed' },
+    { id: 2, raceDate: '2025-09-07', hasSprint: true, status: 'completed' },
+    { id: 1, raceDate: '2025-09-07', hasSprint: false, status: 'completed' },
+    { id: 41, raceDate: '2020-03-01', hasSprint: false, status: 'scheduled' },
+  ],
+  drivers: [{ id: 10 }, { id: 11 }],
+  teams: [{ id: 1 }, { id: 2 }],
+  circuits: [{ circuitKey: 'monza' }],
+  predictions: [{ raceId: 30 }],
+  sprintPredictions: [{ raceId: 2 }],
+  historyDrivers: [{ f1dbId: 'max-verstappen' }, { f1dbId: 'juan-manuel-fangio' }],
 };

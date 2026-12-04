@@ -34,7 +34,7 @@ parameter (`apps/api/src/common/route.ts`, rules in `common/cache.ts`):
 - **Season-scoped** routes (`?year=N` lists, and `/api/drivers/:id*` / `/api/teams/:id*`, whose ids belong
   to one season): immutable for a past season, 10 min for the current one. For the `:id` routes the
   season is the driver's/team's own: `?year=` never changes the lifetime. Careers use their newest season.
-- **Reference data** (`/api/seasons`, `/api/search`, `/api/races/circuits`, `/api/races/circuit/:key`,
+- **Reference data** (`/api/seasons`, `/api/sitemap`, `/api/search`, `/api/races/circuits`, `/api/races/circuit/:key`,
   `/api/predictions/model-info`): `public, max-age=3600`.
 - In-progress answers above are `public, max-age=600` from Friday to Monday 12:00 UTC, when the ETL ingests
   (`isIngestWindow`), and `public, max-age=3600` between race weekends.
@@ -126,6 +126,27 @@ Returns every season, newest first, with its number of races and completed races
   ]
 }
 ```
+
+### `GET /api/sitemap`
+
+Crawler support: every season's URL sources in one read (one row per race/driver/team/circuit, plus
+the race ids that have a GP or sprint prediction). Compact ids only; the web app expands them into
+`/races/:id`, sprint/story/telemetry, `/prediction/:raceId` and entity URLs, and adds docs pages.
+
+```json
+{
+  "data": {
+    "races": [{ "id": 1, "raceDate": "2025-09-07", "hasSprint": false, "status": "completed" }],
+    "drivers": [{ "id": 10 }],
+    "teams": [{ "id": 1 }],
+    "circuits": [{ "circuitKey": "monza" }],
+    "predictions": [{ "raceId": 1 }],
+    "sprintPredictions": [{ "raceId": 2 }]
+  }
+}
+```
+
+`Cache-Control: public, max-age=3600` (reference data).
 
 ---
 

@@ -7,7 +7,7 @@ import type {
   QualityReport, RaceSession, RacePageResponse, StrategyInsightsResponse, StrategyResponse, PitCrewRanking, LongRunRow,
   TitleOddsResponse, TeammateBattle, RacecraftRow, RaceStoryResponse, TelemetryResponse, QualifyingSession,
   HistoryRecords, HistoryMilestones, ConstructorLineage, DriverHistory, TeamHistory, RaceRecap, OnThisDay,
- TeamPitStop, CircuitTelemetry, GlobalSearchResponse, StatusResponse } from '@/types';
+ TeamPitStop, CircuitTelemetry, GlobalSearchResponse, StatusResponse, SitemapResponse } from '@/types';
 import { defaultApiCache, fetchApiCached } from '@/lib/apiCache';
 import { isTransientApiStatus, reportApiFailure } from '@/lib/apiFailure';
 
@@ -128,6 +128,7 @@ export const api = {
 
   // Seasons
   getSeasons: () => get<SeasonSummary[]>('/api/seasons'),
+  getSitemap: () => get<SitemapResponse>('/api/sitemap'),
 
   // Search
   getGlobalSearch: () => get<GlobalSearchResponse>('/api/search'),

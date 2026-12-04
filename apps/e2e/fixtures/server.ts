@@ -10,7 +10,7 @@ import {
   sprintRaceControlMessages, raceStrategyResponse, raceStrategyInsightsResponse, races2025, longRunRows, pitCrewRankings, teamStandingsResponse, race2026DetailResponse,
   races2026, titleOddsResponse, racecraftRows, teammateBattle, raceStoryResponse, telemetryResponse,
   historyRecords, historyMilestones, constructorLineages, driverHistory, teamHistory, lastRaceRecap, lastRaceDetailResponse, onThisDay,
-  homeResponse, racePageFixtures,
+  homeResponse, racePageFixtures, sitemapResponse,
 } from './data';
 
 const PORT = Number(process.env.FIXTURE_API_PORT ?? 4310);
@@ -46,6 +46,7 @@ Bun.serve({
     if (url.pathname === '/api/predictions/standings') return ok(intelStandings);
     if (url.pathname === '/api/predictions/accuracy') return ok(seasonAccuracy);
     if (url.pathname === '/api/seasons') return ok(seasons);
+    if (url.pathname === '/api/sitemap') return ok(sitemapResponse);
     if (url.pathname === '/api/history/records') return ok(historyRecords);
     if (url.pathname === '/api/history/milestones') return ok(historyMilestones);
     if (url.pathname === '/api/history/lineages') return ok(constructorLineages);
