@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { breadcrumbSchema } from '@/lib/seo';
 import OnThisPage from '@/features/docs/components/OnThisPage.astro';
 import DocsSearch from '@/features/docs/components/DocsSearch.astro';
 import DocsCodeCopy from '@/features/docs/components/DocsCodeCopy.astro';
@@ -25,9 +26,10 @@ if (!entry) return Astro.redirect('/docs');
 
 const { Content, headings } = await render(entry);
 const sections = headings.filter(h => h.depth === 2);
+const seoBase = Astro.site ?? Astro.url;
 ---
 
-<BaseLayout title={`${entry.data.title} | Docs`} description={entry.data.description}>
+<BaseLayout title={`${entry.data.title} | Docs`} description={entry.data.description} jsonLd={breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Docs', path: '/docs' }, { name: entry.data.title, path: `/docs/${slug}` }], seoBase)}>
   <div>
 
     <!-- breadcrumb -->

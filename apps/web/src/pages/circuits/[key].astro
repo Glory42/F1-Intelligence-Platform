@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { describe } from '@/lib/seo';
+import { describe, breadcrumbSchema } from '@/lib/seo';
 import { api } from '@/lib/api';
 import { MapPin } from 'lucide-react';
 import { getCountryFlag } from '@/lib/f1/countryFlags';
@@ -42,6 +42,7 @@ const fastestLap = details?.fastestLap ?? null;
 const dominance = details?.dominance;
 const qualifyingImpact = details?.qualifyingImpact;
 const telemetry = telemetryResult.status === 'fulfilled' ? telemetryResult.value : null;
+const seoBase = Astro.site ?? Astro.url;
 const { lat, lng } = circuit ? getCircuitCoordinates(circuit.circuitKey) : { lat: 0, lng: 0 };
 const showForecast = !!circuit && racesResult.status === 'fulfilled' && isRaceWeekCircuit(racesResult.value, circuit.circuitKey);
 const forecast: ForecastDay[] | null = showForecast && lat !== 0 && lng !== 0
@@ -56,6 +57,7 @@ const forecastLabels = sessionLabelsForRace(upcomingRace);
 <BaseLayout
   title={circuit ? `${circuit.name} - Circuit Details` : 'Circuit'}
   description={circuit ? describe(`${circuit.name}, ${circuit.city}, ${circuit.country}: layout, lap record, winners, overtake rate and safety-car record.`) : 'Formula 1 circuit details.'}
+  jsonLd={circuit ? breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Circuits', path: '/circuits' }, { name: circuit.name, path: `/circuits/${circuit.circuitKey}` }], seoBase) : null}
 >
   {details && circuit && dominance && qualifyingImpact ? (
     <div class="space-y-6">

@@ -49,3 +49,40 @@ test('descriptions name the entity and use live data where there is some', async
   await page.goto('/circuits/monza');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Monza/);
 });
+
+test('structured data describes the race, driver, team and docs breadcrumbs', async ({ page }) => {
+  const blocks = async () => (await page.locator('script[type="application/ld+json"]').allTextContents())
+    .map((raw) => JSON.parse(raw) as Record<string, unknown>);
+
+  await page.goto('/races/1');
+  const raceBlocks = await blocks();
+  const event = raceBlocks.find((block) => block['@type'] === 'SportsEvent');
+  expect(event).toMatchObject({
+    '@type': 'SportsEvent',
+    name: 'Italian Grand Prix 2025',
+    startDate: '2025-09-07',
+    location: { '@type': 'Place', name: 'Autodromo Nazionale Monza' },
+  });
+  const crumbs = raceBlocks.find((block) => block['@type'] === 'BreadcrumbList') as {
+    itemListElement: Array<{ position: number; name: string }>;
+  };
+  expect(crumbs.itemListElement.map((item) => [item.position, item.name])).toEqual([
+    [1, 'Home'], [2, 'Races'], [3, 'Italian Grand Prix'],
+  ]);
+  const ids = raceBlocks.map((block) => block['@id']);
+  expect(new Set(ids).size).toBe(ids.length);
+
+  await page.goto('/drivers/10?year=2025');
+  const person = (await blocks()).find((block) => block['@type'] === 'Person');
+  expect(person).toMatchObject({ name: 'Max Verstappen', jobTitle: 'Formula 1 driver' });
+
+  await page.goto('/teams/1?year=2026');
+  const team = (await blocks()).find((block) => block['@type'] === 'SportsTeam');
+  expect(team).toMatchObject({ name: 'Red Bull Racing', sport: 'Formula 1' });
+
+  await page.goto('/docs/frontend');
+  const docsCrumbs = (await blocks()).find((block) => block['@type'] === 'BreadcrumbList') as {
+    itemListElement: Array<{ name: string }>;
+  };
+  expect(docsCrumbs.itemListElement.map((item) => item.name)).toEqual(['Home', 'Docs', 'Frontend']);
+});

@@ -267,6 +267,13 @@ The default description is only a fallback, not a page's SEO copy. Social cards 
 `metadata.spec.ts` walks the main pages and fails on a missing/generic/duplicate description or a
 title past 70 characters.
 
+`BaseLayout` also takes `jsonLd` (one block or a list, nulls dropped) and renders each as a
+server-side `application/ld+json` script. `lib/seo.ts` builds the schema: `SportsEvent` for a race
+(name, start date, event status, circuit `Place`), `Person` for a driver (names, nationality, team),
+`SportsTeam` for a constructor, and `BreadcrumbList` for race, driver, team, circuit and docs pages.
+Blocks carry unique `@id`s, and anything missing (a 404 race, an unloaded driver) produces no block
+rather than empty markup.
+
 ## Styling
 
 Tailwind for everything; dark is the default (`<html class="dark" data-theme="dark">`), colour tokens

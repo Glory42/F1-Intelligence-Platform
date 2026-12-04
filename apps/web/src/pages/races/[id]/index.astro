@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { describe } from '@/lib/seo';
+import { describe, sportsEventSchema, breadcrumbSchema } from '@/lib/seo';
 import { raceShareImage } from '@/lib/shareImage';
 import { RaceResultsTable } from '@/features/races/components/RaceResultsTable';
 import { QualifyingGrid } from '@/features/races/components/QualifyingGrid';
@@ -27,6 +27,7 @@ const {
 } = await loadRacePageData('gp', Number(Astro.params.id), { tab: Astro.url.searchParams.get(TAB_PARAM) });
 Astro.response.status = missingPageStatus(!error);
 
+const seoBase = Astro.site ?? Astro.url;
 const raceWinner = results.find((r) => r.finishPosition === 1)?.driver.fullName;
 const resultsExportRows = results.map((r) => ({
   pos: r.finishPosition ?? 'DNF',
@@ -51,6 +52,7 @@ const resultsExportColumns = [
   image={raceShareImage(race)}
   imageAlt={race ? `${race.name} ${raceYear} race results and prediction` : 'Formula 1 race preview'}
   description={race ? describe(`${race.name} ${raceYear}:`, raceWinner ? `${raceWinner} won.` : '', 'Full results, qualifying, strategy, race story and the model prediction.') : 'Formula 1 race results.'}
+  jsonLd={[sportsEventSchema(race, raceYear, seoBase), race ? breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Races', path: '/races' }, { name: race.name, path: `/races/${race.id}` }], seoBase) : null]}
 >
   <div class="space-y-8">
 

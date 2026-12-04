@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { describe } from '@/lib/seo';
+import { describe, driverSchema, breadcrumbSchema } from '@/lib/seo';
 import { DriverStatsGrid } from '@/features/drivers/components/DriverStatsGrid';
 import { RecentResultsTable } from '@/features/drivers/components/RecentResultsTable';
 import TeammateBattleCard from '@/features/drivers/components/TeammateBattleCard.astro';
@@ -22,11 +22,13 @@ const {
 } = await loadDriverPageData(Astro.url, Number(Astro.params.id));
 Astro.response.status = missingPageStatus(!error);
 const driver = data?.driver;
+const seoBase = Astro.site ?? Astro.url;
 ---
 
 <BaseLayout
   title={driver?.fullName ?? 'Driver'}
   description={driver ? describe(`${driver.fullName}, ${driver.team.name} in ${year}: points, results, teammate battle and career record.`) : 'Formula 1 driver profile.'}
+  jsonLd={[driverSchema(driver, seoBase), driver ? breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Drivers', path: `/drivers?year=${year}` }, { name: driver.fullName, path: `/drivers/${driver.id}` }], seoBase) : null]}
 >
   <div>
     <div class="mb-6 flex items-center gap-4">
