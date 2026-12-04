@@ -1,39 +1,56 @@
 import { api } from '@/lib/api';
-import { unwrapSettled } from '@/lib/utils';
-import type { Circuit, Driver, PredictionHistoryItem, Race, Team } from '@/types';
+import type { SitemapResponse } from '@/types';
 
-export type SitemapSources = {
-  races: Race[];
-  drivers: Driver[];
-  teams: Team[];
-  circuits: Circuit[];
-  predictions: PredictionHistoryItem[];
+export type SitemapEntry = { path: string; lastmod?: string };
+
+const STATIC_PATHS: SitemapEntry[] = [
+  { path: '/' },
+  { path: '/races' },
+  { path: '/drivers' },
+  { path: '/teams' },
+  { path: '/circuits' },
+  { path: '/prediction' },
+  { path: '/history' },
+  { path: '/docs' },
+];
+
+const EMPTY: SitemapResponse = {
+  races: [], drivers: [], teams: [], circuits: [], predictions: [], sprintPredictions: [], historyDrivers: [],
 };
 
-// The build-time sitemap only knows static routes; detail pages are listed here instead.
-// One season keeps the request to five cached API reads, well inside Workers Free.
-export async function loadSitemapSources(year: number): Promise<SitemapSources> {
-  const [races, drivers, teams, circuits, predictions] = await Promise.allSettled([
-    api.getRaces(year), api.getDrivers(year), api.getTeams(year), api.getCircuits(), api.getPredictionHistory(year),
-  ]);
-  return {
-    races: unwrapSettled(races, []),
-    drivers: unwrapSettled(drivers, []),
-    teams: unwrapSettled(teams, []),
-    circuits: unwrapSettled(circuits, []),
-    predictions: unwrapSettled(predictions, []),
-  };
+// Build-time pages are static; every season's detail pages come from one compact API read.
+export async function loadSitemapSources(): Promise<SitemapResponse> {
+  try {
+    return await api.getSitemap();
+  } catch {
+    return EMPTY;
+  }
 }
 
-export function sitemapPaths({ races, drivers, teams, circuits, predictions }: SitemapSources): string[] {
-  const paths = [
-    ...races.map((race) => `/races/${race.id}`),
-    ...predictions.map((item) => `/prediction/${item.raceId}`),
-    ...drivers.map((driver) => `/drivers/${driver.id}`),
-    ...teams.map((team) => `/teams/${team.id}`),
-    ...circuits.map((circuit) => `/circuits/${encodeURIComponent(circuit.circuitKey)}`),
-  ];
-  return [...new Set(paths)];
+export function sitemapPaths({ races, drivers, teams, circuits, predictions, sprintPredictions, historyDrivers }: SitemapResponse): SitemapEntry[] {
+  const entries = new Map<string, string | undefined>();
+  const add = (path: string, lastmod?: string) => {
+    if (!entries.has(path)) entries.set(path, lastmod);
+  };
+  STATIC_PATHS.forEach((entry) => add(entry.path, entry.lastmod));
+
+  const raceDates = new Map(races.map((race) => [race.id, race.raceDate]));
+  for (const race of races) {
+    add(`/races/${race.id}`, race.raceDate);
+    if (race.hasSprint) add(`/races/${race.id}/sprint`, race.raceDate);
+    if (race.status === 'completed') {
+      add(`/races/${race.id}/race-story`, race.raceDate);
+      add(`/races/${race.id}/telemetry`, race.raceDate);
+    }
+  }
+  for (const prediction of predictions) add(`/prediction/${prediction.raceId}`, raceDates.get(prediction.raceId));
+  for (const prediction of sprintPredictions) add(`/prediction/sprint/${prediction.raceId}`, raceDates.get(prediction.raceId));
+  for (const driver of drivers) add(`/drivers/${driver.id}`);
+  for (const team of teams) add(`/teams/${team.id}`);
+  for (const circuit of circuits) add(`/circuits/${encodeURIComponent(circuit.circuitKey)}`);
+  for (const driver of historyDrivers) add(`/history/drivers/${encodeURIComponent(driver.f1dbId)}`);
+
+  return Array.from(entries, ([path, lastmod]) => ({ path, lastmod }));
 }
 
 const XML_ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
@@ -42,8 +59,12 @@ function escapeXml(text: string): string {
   return text.replace(/[&<>"']/g, (char) => XML_ENTITIES[char]);
 }
 
-export function renderUrlset(site: URL, paths: string[]): string {
-  const urls = paths.map((path) => `<url><loc>${escapeXml(new URL(path, site).href)}</loc></url>`);
+export function renderUrlset(site: URL, entries: Array<string | SitemapEntry>): string {
+  const urls = entries.map((entry) => {
+    const { path, lastmod } = typeof entry === 'string' ? { path: entry, lastmod: undefined } : entry;
+    const lastmodXml = lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : '';
+    return `<url><loc>${escapeXml(new URL(path, site).href)}</loc>${lastmodXml}</url>`;
+  });
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

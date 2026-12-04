@@ -201,7 +201,7 @@ second unrelated feature needs it.
 | `/404` · `/500` | No data: one interactive race-control `ErrorState` hero (purple car, pointer steering, click-to-rev) plus the shared "pit lane" quick links; `noindex`. Astro serves them for unmatched routes and thrown renders, so no visitor sees the bare Astro default |
 | `/error-probe` | No data: throws in dev so e2e proves the 500 path; 404 outside `import.meta.env.DEV` |
 | `/calendar.ics` | `races?year=` for this season and the next: every Sprint Qualifying, Sprint, Qualifying and Race start as an RFC 5545 feed (`lib/icalendar.ts`), linked from `/races` as `webcal://` and Google Calendar. No practice sessions: they aren't stored. 503 rather than an empty feed if this season can't be read, so subscribers never lose their events. Edge-cached like a page |
-| `/sitemap-dynamic.xml` | `races?year=` + `predictions/history?year=` + `drivers?year=` + `teams?year=` + `races/circuits`: the current season's detail pages, which the build-time `@astrojs/sitemap` can't list (`customSitemaps` adds it to `sitemap-index.xml`). Edge-cached like a page |
+| `/sitemap-dynamic.xml` | `GET /api/sitemap`: every season's race, sprint, story, telemetry, prediction, driver, team and circuit URLs plus the docs collection. Race-scoped entries carry the race date as `lastmod`; the build-time `@astrojs/sitemap` can't enumerate runtime ids (`customSitemaps` adds it to `sitemap-index.xml`). Edge-cached like a page |
 
 **Prerendering:** only `/docs`, `/docs/[slug]` and `/docs-index.json` set `prerender = true`. The build emits their HTML
 and Cloudflare Pages excludes `/docs/*` from the Worker (`_routes.json`), so they cost no render at all.
