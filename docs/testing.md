@@ -210,7 +210,8 @@ smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own 
   `/races/[id]` (+ sprint, race story, telemetry), `/prediction/[id]` (radar selects), `/circuits` +
   `/circuits/[key]`, `/drivers` + `/drivers/[id]`, `/teams` + `/teams/[id]`, both compare pages
   (including a keyboard-only picker), `/history` (all four tabs, old-URL redirects),
-  the sidebar, page metadata (unique descriptions + image alt + JSON-LD), branding, the global search palette,
+  the history all-time driver and constructor pages (core, pre-1980 and defunct careers), the
+  sidebar, page metadata (unique descriptions + image alt + JSON-LD + canonical/noindex),
   the interactive 404/500 race-control scene (car
   click, popular links; the 500 via the dev-only `/error-probe` throw), the global share dialog (destinations, copy, keyboard open, close),
   the CSV/JSON exports, the modal search palette (focus trap, focus restore, open-palette axe), the

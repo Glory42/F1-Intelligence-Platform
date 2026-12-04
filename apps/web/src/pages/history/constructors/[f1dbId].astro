@@ -1,0 +1,119 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/page/PageHeader.astro';
+import SectionKicker from '@/components/page/SectionKicker.astro';
+import StatTiles from '@/components/data/StatTiles.astro';
+import EmptyState from '@/components/page/EmptyState.astro';
+import F1dbCredit from '@/features/history/components/F1dbCredit.astro';
+import { api } from '@/lib/api';
+import { describe } from '@/lib/seo';
+import { missingPageStatus } from '@/lib/renderHealth';
+import type { HistoryConstructorProfile } from '@/types';
+
+const { f1dbId } = Astro.params;
+
+let profile: HistoryConstructorProfile | null = null;
+try {
+  profile = f1dbId ? await api.getHistoryConstructorProfile(f1dbId) : null;
+} catch {
+  profile = null;
+}
+Astro.response.status = missingPageStatus(profile !== null);
+---
+
+<BaseLayout
+  title={profile ? `${profile.name} - Constructor history` : 'Constructor history'}
+  description={profile ? describe(`${profile.name}: ${profile.championships} titles, ${profile.raceWins} wins and ${profile.podiums} podiums from ${profile.raceStarts} starts, with chassis and engine by season.`) : 'Formula 1 constructor history.'}
+>
+  <div class="space-y-8">
+    <a href="/history?tab=lineage" class="inline-block font-mono text-[9px] tracking-[0.15em] uppercase text-muted-foreground hover:text-foreground transition-colors duration-150">
+      ← team lineage
+    </a>
+
+    {profile ? (
+      <>
+        <PageHeader
+          kicker="./history/constructor"
+          title={profile.name}
+          subtitle={profile.fullName && profile.fullName !== profile.name ? profile.fullName : profile.country ?? undefined}
+        >
+          {profile.core && (
+            <a slot="aside" href={`/teams/${profile.core.id}`} class="text-[12px] text-[#a855f7] hover:text-foreground transition-colors">
+              Current team page →
+            </a>
+          )}
+        </PageHeader>
+
+        <section>
+          <SectionKicker label="./constructor totals" />
+          <StatTiles
+            items={[
+              { label: 'Titles', value: profile.championships },
+              { label: 'Wins', value: profile.raceWins },
+              { label: 'Podiums', value: profile.podiums },
+              { label: 'Poles', value: profile.polePositions },
+              { label: 'Starts', value: profile.raceStarts },
+              { label: 'Fastest laps', value: profile.fastestLaps },
+              { label: 'Career points', value: profile.careerPoints },
+            ]}
+            cols="grid-cols-2 sm:grid-cols-4 xl:grid-cols-7"
+          />
+        </section>
+
+        {profile.lineage.length > 1 && (
+          <section>
+            <SectionKicker label="./lineage" />
+            <ol class="grid gap-px bg-white/[0.06] sm:grid-cols-2 xl:grid-cols-4">
+              {profile.lineage.map((member) => (
+                <li class="bg-black p-4">
+                  <a
+                    href={`/history/constructors/${encodeURIComponent(member.f1dbId)}`}
+                    class={`text-[13px] font-medium hover:text-[#a855f7] transition-colors ${member.f1dbId === profile.f1dbId ? 'text-[#a855f7]' : ''}`}
+                    aria-current={member.f1dbId === profile.f1dbId ? 'page' : undefined}
+                  >
+                    {member.name}
+                  </a>
+                  <p class="mt-0.5 font-mono text-[9px] text-muted-foreground">
+                    {member.yearFrom}–{member.yearTo ?? 'now'} · {member.raceWins} wins · {member.championships} titles
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        <section>
+          <SectionKicker label="./seasons" />
+          {profile.seasons.length > 0 ? (
+            <div class="overflow-x-auto border border-white/[0.06]">
+              <table aria-label={`${profile.name} seasons`} class="w-full text-left text-[12px]">
+                <thead class="border-b border-white/[0.06] font-mono text-[8px] uppercase tracking-widest text-muted-foreground">
+                  <tr>
+                    <th scope="col" class="px-4 py-2.5">Season</th>
+                    <th scope="col" class="px-4 py-2.5">Chassis</th>
+                    <th scope="col" class="px-4 py-2.5">Engine</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {profile.seasons.map((season) => (
+                    <tr class="border-t border-white/[0.04]">
+                      <th scope="row" class="px-4 py-2.5 text-left font-mono font-bold">{season.year}</th>
+                      <td class="px-4 py-2.5">{season.chassis ?? '–'}</td>
+                      <td class="px-4 py-2.5">{season.engine ?? '–'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p class="border border-white/[0.06] p-4 text-sm text-muted-foreground">No season entries in the imported release.</p>
+          )}
+        </section>
+
+        <F1dbCredit />
+      </>
+    ) : (
+      <EmptyState tone="error" message="No constructor with that F1DB id." />
+    )}
+  </div>
+</BaseLayout>

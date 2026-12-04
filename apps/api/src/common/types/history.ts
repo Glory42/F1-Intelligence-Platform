@@ -95,3 +95,27 @@ export type HistoryDriverProfile = {
   core: { id: number; year: number } | null;
   seasons: HistoryDriverSeason[];
 };
+
+export type HistoryConstructorProfile = {
+  f1dbId: string;
+  name: string;
+  fullName: string | null;
+  country: string | null;
+  championships: number;
+  raceStarts: number;
+  raceWins: number;
+  podiums: number;
+  polePositions: number;
+  fastestLaps: number;
+  careerPoints: number;
+  core: { id: number; teamKey: string } | null;
+  seasons: Array<{ year: number; chassis: string | null; engine: string | null }>;
+  lineage: Array<{
+    f1dbId: string;
+    name: string;
+    yearFrom: number;
+    yearTo: number | null;
+    raceWins: number;
+    championships: number;
+  }>;
+};

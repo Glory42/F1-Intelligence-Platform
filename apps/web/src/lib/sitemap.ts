@@ -15,7 +15,7 @@ const STATIC_PATHS: SitemapEntry[] = [
 ];
 
 const EMPTY: SitemapResponse = {
-  races: [], drivers: [], teams: [], circuits: [], predictions: [], sprintPredictions: [], historyDrivers: [],
+  races: [], drivers: [], teams: [], circuits: [], predictions: [], sprintPredictions: [], historyDrivers: [], historyConstructors: [],
 };
 
 // Build-time pages are static; every season's detail pages come from one compact API read.
@@ -27,7 +27,7 @@ export async function loadSitemapSources(): Promise<SitemapResponse> {
   }
 }
 
-export function sitemapPaths({ races, drivers, teams, circuits, predictions, sprintPredictions, historyDrivers }: SitemapResponse): SitemapEntry[] {
+export function sitemapPaths({ races, drivers, teams, circuits, predictions, sprintPredictions, historyDrivers, historyConstructors }: SitemapResponse): SitemapEntry[] {
   const entries = new Map<string, string | undefined>();
   const add = (path: string, lastmod?: string) => {
     if (!entries.has(path)) entries.set(path, lastmod);
@@ -49,6 +49,7 @@ export function sitemapPaths({ races, drivers, teams, circuits, predictions, spr
   for (const team of teams) add(`/teams/${team.id}`);
   for (const circuit of circuits) add(`/circuits/${encodeURIComponent(circuit.circuitKey)}`);
   for (const driver of historyDrivers) add(`/history/drivers/${encodeURIComponent(driver.f1dbId)}`);
+  for (const constructor of historyConstructors) add(`/history/constructors/${encodeURIComponent(constructor.f1dbId)}`);
 
   return Array.from(entries, ([path, lastmod]) => ({ path, lastmod }));
 }

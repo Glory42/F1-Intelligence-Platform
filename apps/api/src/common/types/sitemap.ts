@@ -13,4 +13,5 @@ export type SitemapResponse = {
   predictions: { raceId: number }[];
   sprintPredictions: { raceId: number }[];
   historyDrivers: { f1dbId: string }[];
+  historyConstructors: { f1dbId: string }[];
 };
