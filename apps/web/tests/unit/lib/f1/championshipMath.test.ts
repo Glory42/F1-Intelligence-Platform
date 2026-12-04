@@ -23,6 +23,16 @@ describe('titleContention', () => {
     expect(titleContention(standings, { year: 2025, grandsPrix: 2, sprints: 1 }).get(2)?.maxPoints).toBe(300);
     expect(titleContention(standings, { year: 2021, grandsPrix: 2, sprints: 1 }).get(2)?.maxPoints).toBe(297);
   });
+
+  it('counts the 26-point weekend while the fastest-lap point existed (2019–2024)', () => {
+    const one = [{ id: 1, points: 0 }];
+    const maxPoints = (year: number) => titleContention(one, { year, grandsPrix: 1, sprints: 0 }).get(1)?.maxPoints;
+
+    expect(maxPoints(2018)).toBe(25);
+    expect(maxPoints(2019)).toBe(26);
+    expect(maxPoints(2024)).toBe(26);
+    expect(maxPoints(2025)).toBe(25);
+  });
 });
 
 describe('remainingSessions', () => {

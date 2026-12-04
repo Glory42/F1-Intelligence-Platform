@@ -13,5 +13,9 @@ keeping the job idempotent like every other ETL job.
 ## Consequences
 
 Odds inherit the model's biases, including its grid-dominance (`docs/rulebased-architecture.md`).
-Reliability isn't modelled separately: a DNF only appears through low win probability. Ties are
-split rather than resolved on countback.
+Reliability isn't modelled separately: a DNF only appears through low win probability.
+
+The simulation also returns each season's finish counts, so a points tie is resolved on countback
+(most wins, then seconds, and so on); only an exact tie on every result splits the title. From
+`title-odds-v2`, 2019–2024 GPs pay the fastest-lap point, awarded to a top-ten finisher drawn with
+the driver's win probability as weight. Both keep the same seeded RNG, so reruns stay identical.

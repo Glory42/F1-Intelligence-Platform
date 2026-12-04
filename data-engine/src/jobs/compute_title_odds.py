@@ -3,11 +3,11 @@ from collections import defaultdict
 import numpy as np
 
 from src.db.client import get_conn
-from src.utils.title_odds import build_remaining_races, simulate_season_totals, summarize_totals
+from src.utils.title_odds import SeasonSimulation, build_remaining_races, simulate_season, summarize_simulation
 from src.utils.upsert import upsert
 
 SIMULATIONS = 10_000
-MODEL_VERSION = "title-odds-v1"
+MODEL_VERSION = "title-odds-v2"
 
 
 def _probabilities_by_race(rows: list[dict]) -> dict[int, dict[int, float]]:
@@ -96,13 +96,17 @@ def run(year: int, after_round: int | None = None) -> None:
             sprint_predictions = {k: v for k, v in sprint_predictions.items() if k in gp_predictions}
         driver_ids = [s["driver_id"] for s in standings]
         points = np.array([float(s["points"]) for s in standings])
-        remaining = build_remaining_races(races, gp_predictions, sprint_predictions, driver_ids)
+        remaining = build_remaining_races(races, gp_predictions, sprint_predictions, driver_ids, year)
         # Seeded per (season, round) so re-running a job reproduces identical odds (idempotent ETL).
-        totals = simulate_season_totals(points, remaining, n=SIMULATIONS, seed=year * 100 + after_round)
+        simulation = simulate_season(points, remaining, n=SIMULATIONS, seed=year * 100 + after_round)
         team_ids = sorted({s["team_id"] for s in standings})
         membership = np.array([[s["team_id"] == t for s in standings] for t in team_ids], dtype=float)
-        driver_odds = summarize_totals(totals)
-        team_odds = summarize_totals(totals @ membership.T)
+        driver_odds = summarize_simulation(simulation)
+        teams = SeasonSimulation(
+            totals=simulation.totals @ membership.T,
+            finishes=np.einsum("ndp,dt->ntp", simulation.finishes, membership),
+        )
+        team_odds = summarize_simulation(teams)
 
         upsert(conn, "title_odds_drivers", _odds_rows("driver_id", driver_ids, driver_odds, season_id, after_round),
                ["season_id", "after_round", "driver_id"])
