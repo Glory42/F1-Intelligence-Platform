@@ -558,7 +558,7 @@ One row per grand prix: the single predicted winner.
 | `race_id` | FK → races UNIQUE | |
 | `predicted_winner_id` | FK → drivers | |
 | `computed_at` | timestamptz | |
-| `model_version` | varchar(20) | `weighted-v4` (default) |
+| `model_version` | varchar(20) | `weighted-v4` (default); `weighted-legacy-v1` for the 2010–2017 reduced feature set |
 | `notes` | text | Nullable |
 
 ---

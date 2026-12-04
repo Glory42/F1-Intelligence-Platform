@@ -20,6 +20,9 @@ PRE_QUALI_MODEL_VERSION = "pre-quali-v1"
 PRE_QUALI_MODEL_PATH = MODEL_PATH.with_name("gp_v4_prequali.json")
 # A season opener has no races this season: the pre-quali features run over the new entry list.
 PRE_SEASON_MODEL_VERSION = "pre-season-v1"
+# 2010–2017 predictions: no lap data, so a smaller feature set and an earlier training start.
+LEGACY_MODEL_VERSION = "weighted-legacy-v1"
+LEGACY_TRAIN_FROM_YEAR = 2006
 # The 2010+ points table: older eras score finishes differently, so form features start here.
 TRAIN_FROM_YEAR = 2010
 DEFAULT_L2 = 1.0

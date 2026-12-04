@@ -35,6 +35,13 @@ const hrefFor = (h: PredictionHistoryItem) => (h.isSprint ? `/prediction/sprint/
 <section aria-labelledby="scorecard-heading" class="space-y-8">
   <h2 id="scorecard-heading" class="sr-only">Scorecard</h2>
 
+  {year <= 2017 && (
+    <p class="border border-amber-500/20 bg-amber-500/[0.04] p-3 text-[11px] leading-relaxed text-muted-foreground">
+      2010–2017 predictions use the legacy feature set: no lap times existed, so team race pace is missing.
+      Treat their Brier and hit rate as lower confidence than 2018+.
+    </p>
+  )}
+
   <StatTiles items={[
     { label: 'P1 hit', value: share(decided.filter((h) => h.correct === true).length) },
     { label: 'Top 3 hit', value: share(winnerWithin(3)) },
