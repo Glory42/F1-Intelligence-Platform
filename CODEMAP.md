@@ -516,8 +516,10 @@ apps/web/
 │   │   │   ├── trackMap.ts            # projectTrack(): telemetry x/y → SVG points, aspect ratio preserved
 │   │   │   └── components/
 │   │   │       └── DominanceMap.astro # Track map coloured by which of two drivers won each mini-sector
+│   │   ├── career/
+│   │   │   └── loadCareerPageData.ts  # the driver/team frame: tab, career year, season links, one failure path; each page supplies fetches + path
 │   │   ├── drivers/
-│   │   │   ├── loadDriverPageData.ts  # loadDriverPageData(url, id): career year, open tab's fetch only, degraded optional data
+│   │   │   ├── loadDriverPageData.ts  # loadDriverPageData(url, id): career frame + active tab's driver fetch
 │   │   │   └── teammateTally.ts       # Per-driver podiums, retirements, averages, best finish over shared races
 │   │   ├── drivers/components/
 │   │   │   ├── TeammateBattleCard.astro # Teammate tab: quali gap tiles, head-to-head bars, race-by-race list
@@ -526,7 +528,7 @@ apps/web/
 │   │   │   ├── DriverCareerTable.astro # Per-season career rows (Career tab)
 │   │   │   └── ModelTrackRecord.astro # Races the model tipped this driver to win (Model tab)
 │   │   ├── teams/
-│   │   │   ├── loadTeamPageData.ts    # loadTeamPageData(url, id): career year, open tab's fetch, teammate head-to-head rows
+│   │   │   ├── loadTeamPageData.ts    # loadTeamPageData(url, id): career frame + active tab's team fetch, teammate head-to-head rows
 │   │   │   ├── pitStopSummary.ts      # driverStopSummaries(): per-driver stop count, median, best
 │   │   │   ├── teamHistory.ts         # mergeTeamHistory(): our seasons + F1DB chassis/power unit by year
 │   │   │   └── components/
@@ -561,6 +563,7 @@ apps/web/
 │   │   │       └── ChampionshipBlock.astro # Top 5 drivers + teams: points, gap, title odds
 │   │   ├── history/                   # F1DB all-time history: /history + driver/team career tabs
 │   │   │   ├── loadHistoryPageData.ts # loadHistoryPageData(url): open tab's fetch + leaderboard/record rows
+│   │   │   ├── loadHistoryProfile.ts  # driver/constructor all-time profile fetch, missing/failed → null (404 page)
 │   │   │   ├── types.ts               # Leaderboard / record tile view-model types
 │   │   │   ├── historyView.ts         # Pure view helpers: bar widths, record holders, rate/chase summary, month-day
 │   │   │   │                          #   parse/step/format, years-ago label, lineage timeline spans + totals + colours

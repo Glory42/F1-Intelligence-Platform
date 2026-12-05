@@ -5,19 +5,13 @@ import SectionKicker from '@/components/page/SectionKicker.astro';
 import StatTiles from '@/components/data/StatTiles.astro';
 import EmptyState from '@/components/page/EmptyState.astro';
 import F1dbCredit from '@/features/history/components/F1dbCredit.astro';
-import { api } from '@/lib/api';
+import { loadHistoryConstructorProfile } from '@/features/history/loadHistoryProfile';
 import { describe } from '@/lib/seo';
 import { missingPageStatus } from '@/lib/renderHealth';
 import type { HistoryConstructorProfile } from '@/types';
 
 const { f1dbId } = Astro.params;
-
-let profile: HistoryConstructorProfile | null = null;
-try {
-  profile = f1dbId ? await api.getHistoryConstructorProfile(f1dbId) : null;
-} catch {
-  profile = null;
-}
+const profile = await loadHistoryConstructorProfile(f1dbId);
 Astro.response.status = missingPageStatus(profile !== null);
 ---
 

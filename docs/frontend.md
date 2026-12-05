@@ -54,8 +54,8 @@ so fetching stays server-side.
 
 | Loader | Page | Owns |
 |---|---|---|
-| `drivers/loadDriverPageData` | `/drivers/[id]` | career-year resolution, active-tab fetch (teammate / career / model), headshot/titles/flag, season links |
-| `teams/loadTeamPageData` | `/teams/[id]` | career-year resolution, active-tab fetch (standings / pit crew / history), teammate head-to-head rows, season links |
+| `drivers/loadDriverPageData` | `/drivers/[id]` | career frame (tab/year/links/failure), active-tab fetch (teammate / career / model), headshot/titles/flag |
+| `teams/loadTeamPageData` | `/teams/[id]` | career frame (tab/year/links/failure), active-tab fetch (standings / pit crew / history), teammate head-to-head rows |
 | `races/loadRacePageData(kind)` | `/races/[id]` + `/races/[id]/sprint` | status badge, visible tabs, prediction verdict, hero data; GP vs sprint differences live in one descriptor (`races/raceSessionBehaviour.ts`) |
 | `history/loadHistoryPageData` | `/history` | per-tab fetch, leaderboard rows, headline tiles, on-this-day date, lineage start year |
 | `predictions/buildPredictionPageData(kind)` | `/prediction/[id]` + `/prediction/sprint/[id]` | prediction + detail fetch, winner, breakdown |
