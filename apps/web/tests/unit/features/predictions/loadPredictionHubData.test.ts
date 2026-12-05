@@ -54,7 +54,7 @@ beforeEach(() => {
   vi.mocked(api.getSprintByRaceId).mockRejectedValue(new Error('none'));
   vi.mocked(api.getSprintUpcoming).mockRejectedValue(new Error('none'));
   vi.mocked(api.getIntelStandings).mockResolvedValue([]);
-  vi.mocked(api.getModelInfo).mockResolvedValue({ gpVersion: 'weighted-v4', sprintVersion: 'sprint-v3' });
+  vi.mocked(api.getModelInfo).mockResolvedValue({ gpVersion: 'weighted-v4', sprintVersion: 'sprint-v3', backtest: null });
   vi.mocked(api.getPredictionHistory).mockResolvedValue([]);
   vi.mocked(api.getPredictionAccuracy).mockResolvedValue([]);
   vi.mocked(api.getPredictionBreakdowns).mockRejectedValue(new Error('none'));

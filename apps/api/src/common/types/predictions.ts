@@ -6,6 +6,16 @@ import type { Team } from './teams';
 export type ModelInfo = {
   gpVersion: string;
   sprintVersion: string;
+  // The committed walk-forward scores the Scorecard's drift monitor compares live scores against.
+  backtest: BacktestBaseline | null;
+};
+
+export type BacktestBaseline = {
+  modelVersion: string;
+  seasons: Record<string, ForecastScore>;
+  allSeasons: ForecastScore;
+  tolerance: number;
+  minRaces: number;
 };
 
 // One feature of a driver's Prediction, for either model. value: the feature in its own units; contribution:

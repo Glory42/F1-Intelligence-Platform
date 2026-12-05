@@ -8,6 +8,7 @@ import type { AccuracyBreakdowns, PredictionHistoryItem, IntelStandingRow, Model
 import { resolveSeason } from '../../common/standings';
 import { GP, SPRINT, isDone, type AnySessionKind } from '../../common/session-kind';
 import { CURRENT_MODEL_VERSIONS } from '../../common/feature-manifest';
+import { BACKTEST_BASELINES } from '../../common/backtest-baselines';
 import { buildAccuracyBreakdowns, buildBreakdownRaces, type GridRow } from './accuracy-breakdowns.helpers';
 import {
   buildHistoryItems,
@@ -211,6 +212,7 @@ export class PredictionsService {
     return {
       gpVersion: gp[0]?.version ?? CURRENT_MODEL_VERSIONS.gp,
       sprintVersion: sprint[0]?.version ?? CURRENT_MODEL_VERSIONS.sprint,
+      backtest: BACKTEST_BASELINES,
     };
   }
 }

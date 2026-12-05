@@ -70,6 +70,7 @@ apps/api/
 │   │   ├── feature-manifest.ts    # MODEL_FEATURE_SPECS (each version's feature list, mirrored in docs/models.json) + GP_FEATURE_MANIFEST
 │   │   │                          #   (key, label, shortLabel, importance); featureInfoFor(version) + mapGpFeatures(version, row):
 │   │   │                          #   a legacy Prediction stores six features, not seven
+│   │   ├── backtest-baselines.ts  # BACKTEST_BASELINES from backtest-baselines.json: served with model info for the Scorecard drift monitor
 │   │   ├── identity.ts            # personKey(), isSamePerson(), f1dbPersonKey(), constructorKey()/constructorTeamKeys(), f1dbConstructorId():
 │   │   │                          #   the only "same driver / same team" rules; golden cases in docs/identity-cases.json (shared with Python)
 │   │   ├── cache.ts               # CACHE_COMPLETED/ACTIVE/QUIET/REFERENCE + isIngestWindow() (Fri–Mon noon UTC), cacheControlForActive/Status/Year(), cacheIfData();
@@ -474,7 +475,7 @@ apps/web/
 │   │   │       ├── WhatIfLab.astro                 # Re-weight sliders scale each feature's term; whatIfProbabilities() in-browser
 │   │   │       ├── Scorecard.astro                 # Scorecard tab: hit rates, season GP Brier, best call/worst miss/streak, race by race, seasons
 │   │   │       ├── AccuracyBreakdowns.astro        # Circuit / pick-team / pick-grid-slot hit rate + Brier, tiny samples hidden
-│   │   │       ├── CalibrationDrift.astro          # Warns when live Brier/log loss drifts past the season's backtest baseline
+│   │   │       ├── CalibrationDrift.astro          # Warns when live Brier/log loss drifts past the served backtest baseline
 │   │   │       ├── CalibrationChart.astro          # Whole-field predicted vs actual win rate (every season, GP) + perfect-calibration diagonal
 │   │   │       ├── ForecastScores.astro            # Per-season GP Brier + log loss next to the pole and equal-chances baselines
 │   │   │       └── UpcomingPredictionPanel.astro   # /prediction hero panel (GP + sprint share it)
@@ -989,6 +990,7 @@ data-engine/
 │   ├── neon_snapshot.py           # copy_neon_into(): shared pg_dump/pg_restore of the two snapshot scripts
 │   ├── neon_usage.py              # Print this month's Neon usage + projection (control-plane API: never wakes the DB)
 │   ├── fit_model_v4.py            # Refit weighted-v4 on the snapshot → src/models/gp_v4.json + importances in docs/feature-weights.json; --pre-quali → gp_v4_prequali.json
+│   ├── backtest.py                # Walk-forward GP model vs baselines; --publish writes apps/api/src/common/backtest-baselines.json
 │   ├── f1db_release.py            # Download + SHA-256-verify + extract an F1DB release (shared by the scripts below)
 │   ├── import_f1db.py             # Import F1DB all-time history tables (weekly via .github/workflows/f1db-import.yml, or local)
 │   ├── audit_results_vs_f1db.py   # Read-only: every race's results vs F1DB; --modern-plan lists 2018+ races to re-ingest

@@ -426,8 +426,9 @@ reads that payload, and `docs/accuracy-cases.json` pins the Python scorer.
 The Scorecard compares the selected season's live Brier and log loss (from the precomputed, out-of-sample
 calibration) with the same season's walk-forward `weighted-v4` backtest score. The monitor stays silent
 until the season has 10 scored GPs, then warns when either metric is more than **20%** worse than that
-season's backtest baseline (`DRIFT_BASELINES` in `apps/web/src/features/predictions/drift.ts`; a season
-without its own row uses the all-season 1.2084 log loss / 0.5655 Brier). The warning names the breaching
+season's backtest baseline (`apps/api/src/common/backtest-baselines.json`, written by
+`scripts/backtest.py --publish` and served with model info; a season without its own row uses the
+all-season 1.2084 log loss / 0.5655 Brier). The warning names the breaching
 metrics and both values. The tolerance is deliberately loose: per-season sample noise is large, and the
 point is to catch a broken pipeline or a stale model, not a hard weekend.
 

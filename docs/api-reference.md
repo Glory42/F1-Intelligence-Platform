@@ -423,13 +423,22 @@ but never its sister team Red Bull. Each entry keeps its own season's `teamId`.
 
 ### `GET /api/predictions/model-info`
 
-Returns the most recently computed model versions for GP and sprint predictions. Updates automatically whenever `compute_features` or `compute_sprint_features` runs: no deploy needed.
+Returns the most recently computed model versions for GP and sprint predictions, plus the committed
+walk-forward baselines the Scorecard's drift monitor uses. Updates automatically whenever
+`compute_features` or `compute_sprint_features` runs: no deploy needed.
 
 ```json
 {
   "data": {
     "gpVersion": "weighted-v4",
-    "sprintVersion": "sprint-v3"
+    "sprintVersion": "sprint-v3",
+    "backtest": {
+      "modelVersion": "weighted-v4",
+      "seasons": { "2026": { "logLoss": 1.0215, "brier": 0.4948 } },
+      "allSeasons": { "logLoss": 1.2084, "brier": 0.5655 },
+      "tolerance": 0.2,
+      "minRaces": 10
+    }
   }
 }
 ```

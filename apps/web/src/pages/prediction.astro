@@ -85,7 +85,7 @@ const gpVersion = gpPanel?.modelVersion ?? modelInfo?.gpVersion ?? 'weighted-v4'
         {standings.length > 0 && <ModelRatingsTable standings={standings} year={year} />}
       </div>
     ) : history.length > 0 ? (
-      <Scorecard history={history} seasonAccuracy={seasonAccuracy} breakdowns={breakdowns} year={year} />
+      <Scorecard history={history} seasonAccuracy={seasonAccuracy} breakdowns={breakdowns} year={year} modelInfo={modelInfo} />
     ) : (
       <EmptyState message={`No predictions for ${year} yet.`} />
     )}
