@@ -1,0 +1,17 @@
+{
+  "modelVersion": "weighted-v4",
+  "seasons": {
+    "2018": { "logLoss": 1.4565, "brier": 0.6643 },
+    "2019": { "logLoss": 1.3348, "brier": 0.7206 },
+    "2020": { "logLoss": 1.4442, "brier": 0.587 },
+    "2021": { "logLoss": 1.388, "brier": 0.5713 },
+    "2022": { "logLoss": 1.1773, "brier": 0.6085 },
+    "2023": { "logLoss": 0.4618, "brier": 0.2028 },
+    "2024": { "logLoss": 1.5676, "brier": 0.6889 },
+    "2025": { "logLoss": 1.0349, "brier": 0.5424 },
+    "2026": { "logLoss": 1.0215, "brier": 0.4948 }
+  },
+  "allSeasons": { "logLoss": 1.2084, "brier": 0.5655 },
+  "tolerance": 0.2,
+  "minRaces": 10
+}

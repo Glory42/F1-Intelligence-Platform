@@ -89,14 +89,16 @@ export async function loadPredictionHubData(url: URL): Promise<PredictionHubData
     modelInfo = unwrapSettled(modelInfoResult, null);
     panels = await upcomingPanels();
   } else {
-    const [historyResult, accuracyResult, breakdownsResult] = await Promise.allSettled([
+    const [historyResult, accuracyResult, breakdownsResult, modelInfoResult] = await Promise.allSettled([
       api.getPredictionHistory(year),
       api.getPredictionAccuracy(),
       api.getPredictionBreakdowns(year),
+      api.getModelInfo(),
     ]);
     history = unwrapSettled(historyResult, []);
     seasonAccuracy = unwrapSettled(accuracyResult, []);
     breakdowns = unwrapSettled(breakdownsResult, null);
+    modelInfo = unwrapSettled(modelInfoResult, null);
   }
 
   return { tab, year, seasons, panels, standings, modelInfo, history, seasonAccuracy, breakdowns };

@@ -8,16 +8,17 @@ import CalibrationDrift from '@/features/predictions/components/CalibrationDrift
 import { combineCalibration } from '@/features/predictions/calibration';
 import { formatDate } from '@/lib/utils';
 import { bestCall, worstMiss, longestStreak } from '@/lib/f1/predictionMath';
-import type { AccuracyBreakdowns as Breakdowns, PredictionHistoryItem, SeasonAccuracy } from '@/types';
+import type { AccuracyBreakdowns as Breakdowns, ModelInfo, PredictionHistoryItem, SeasonAccuracy } from '@/types';
 
 interface Props {
   history: PredictionHistoryItem[];
   seasonAccuracy: SeasonAccuracy[];
   breakdowns: Breakdowns | null;
   year: number;
+  modelInfo?: ModelInfo | null;
 }
 
-const { history, seasonAccuracy, breakdowns, year } = Astro.props;
+const { history, seasonAccuracy, breakdowns, year, modelInfo = null } = Astro.props;
 
 const ordered = [...history].sort((a, b) => a.roundNumber - b.roundNumber);
 const decided = ordered.filter((h) => h.correct !== null);
@@ -50,7 +51,7 @@ const hrefFor = (h: PredictionHistoryItem) => (h.isSprint ? `/prediction/sprint/
     { label: 'Brier (GP)', value: seasonScores ? seasonScores.model.brier.toFixed(3) : '-' },
   ]} />
 
-  <CalibrationDrift seasonAccuracy={seasonAccuracy} year={year} />
+  <CalibrationDrift seasonAccuracy={seasonAccuracy} year={year} backtest={modelInfo?.backtest ?? null} />
 
   <p class="-mt-4 text-[10px] leading-relaxed text-muted-foreground">
     P1, Top 3 and Top 5 cover every decided GP and sprint. Brier is GP only and is summed across the whole field,

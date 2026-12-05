@@ -220,7 +220,19 @@ export const seasons: SeasonSummary[] = [
   { year: 2024, raceCount: 24, completedCount: 24 },
 ];
 
-export const modelInfo: ModelInfo = { gpVersion: 'weighted-v4', sprintVersion: 'sprint-v3' };
+export const modelInfo: ModelInfo = {
+  gpVersion: 'weighted-v4', sprintVersion: 'sprint-v3',
+  backtest: {
+    modelVersion: 'weighted-v4',
+    seasons: {
+      2024: { logLoss: 1.5676, brier: 0.6889 },
+      2025: { logLoss: 1.0349, brier: 0.5424 },
+    },
+    allSeasons: { logLoss: 1.2084, brier: 0.5655 },
+    tolerance: 0.2,
+    minRaces: 10,
+  },
+};
 
 const driverSeasonStats: DriverSeasonStats = {
   racesEntered: 16, racesFinished: 15, wins: 8, podiums: 12, poles: 6,

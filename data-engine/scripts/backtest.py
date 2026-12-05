@@ -34,6 +34,8 @@ BACKTEST_DATABASE_URL = os.environ.get(
     "BACKTEST_DATABASE_URL", "postgresql://f1:f1@localhost:5434/f1_backtest"
 )
 RESULTS_DIR = pathlib.Path("cache/backtest")
+# The API serves this artifact with model info; the Scorecard's drift monitor reads it.
+PUBLISH_PATH = pathlib.Path(__file__).resolve().parents[2] / "apps/api/src/common/backtest-baselines.json"
 
 Probabilities = dict[int, float]
 
@@ -232,6 +234,7 @@ def main() -> None:
     parser.add_argument("--reference", default="grid-history", help="model the others are paired against")
     parser.add_argument("--places", action="store_true", help="also score P(podium) / P(points) for weighted-v4")
     parser.add_argument("--json", action="store_true", help="also save the full result under cache/backtest/")
+    parser.add_argument("--publish", action="store_true", help="also write the drift baselines the API serves")
     args = parser.parse_args()
 
     conn = connect()
@@ -247,6 +250,20 @@ def main() -> None:
         path = RESULTS_DIR / f"results-{datetime.datetime.now():%Y%m%d-%H%M}.json"
         path.write_text(json.dumps(out, indent=2, default=str))
         print(f"\nSaved {path}")
+    if args.publish:
+        summary = out["summary"]["weighted-v4"]
+        baseline = {
+            "modelVersion": "weighted-v4",
+            "seasons": {
+                str(year): {"logLoss": season["log_loss"], "brier": season["brier"]}
+                for year, season in out["by_year"]["weighted-v4"].items()
+            },
+            "allSeasons": {"logLoss": summary["log_loss"], "brier": summary["brier"]},
+            "tolerance": 0.2,
+            "minRaces": 10,
+        }
+        PUBLISH_PATH.write_text(json.dumps(baseline, indent=2) + "\n")
+        print(f"Published {PUBLISH_PATH}")
 
 
 if __name__ == "__main__":
