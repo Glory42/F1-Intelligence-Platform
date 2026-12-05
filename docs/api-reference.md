@@ -194,8 +194,9 @@ The race page in one answer, composed from the same services as the routes above
   (`predictedWinner` + `{ driver, winProbability, predictedPosition }` rows: no feature rows), `longRuns`,
   `events` (`raceControlMessages`, `overtakes`, `teamRadio`, `strategy`, `insights`), and
   `circuitHistory` (the circuit page's recent seasons).
-- Sprint: the raw sprint `results` (grid-only placeholders included, so the page can build the SQ grid),
-  `qualifying: []`, `longRuns: []`, the trimmed sprint prediction, and the sprint session's event feeds.
+- Sprint: the raw sprint `results` (grid-only placeholders included for a web build from before this
+  shape), `qualifying` as the sprint's SQ grid (same `QualifyingResult` shape as a GP sheet),
+  `longRuns: []`, the trimmed sprint prediction, and the sprint session's event feeds.
 
 404 when `session=sprint` is asked of a conventional weekend. Cached by the race's status, like
 `/api/races/:id`; the individual routes above remain for other callers.

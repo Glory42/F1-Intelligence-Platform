@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
-  circuitYearItems, conditionsOf, fastestLapOf, predictedPodium, sprintQualifyingGrid, winnerOf,
+  circuitYearItems, conditionsOf, fastestLapOf, predictedPodium, winnerOf,
 } from '../../../../src/features/races/raceView';
 import { NO_RACE_EVENTS, raceEventTabs } from '../../../../src/features/races/loadRaceEvents';
-import type { CircuitHistoryItem, Driver, LapSummary, SprintResult } from '../../../../src/types';
+import type { CircuitHistoryItem, Driver, LapSummary } from '../../../../src/types';
 
 const driver = (id: number, code: string): Driver => ({
   id, seasonId: 2025, teamId: 1, driverNumber: id, code, firstName: code, lastName: code, fullName: code,
@@ -41,15 +41,6 @@ describe('race view helpers', () => {
     ] as CircuitHistoryItem[];
     expect(circuitYearItems(history, 'race')).toEqual([{ year: 2025, href: '/races/9' }, { year: 2023, href: '/races/5' }]);
     expect(circuitYearItems(history, 'sprint')).toEqual([{ year: 2025, href: '/races/9/sprint' }]);
-  });
-
-  test('turns sprint results into a qualifying grid in grid order', () => {
-    const row = (id: number, gridPosition: number, sq3TimeMs: number | null) => ({
-      id, driverId: id, gridPosition, sq1TimeMs: null, sq2TimeMs: null, sq3TimeMs, sqSector1Ms: null,
-      sqSector2Ms: null, sqSector3Ms: null, sqSpeedSt: null, driver: driver(id, `D${id}`),
-    }) as SprintResult;
-    const grid = sprintQualifyingGrid([row(1, 2, 90_100), row(2, 1, 90_000)]);
-    expect(grid.map((g) => [g.gridPosition, g.q3TimeMs])).toEqual([[1, 90_000], [2, 90_100]]);
   });
 });
 

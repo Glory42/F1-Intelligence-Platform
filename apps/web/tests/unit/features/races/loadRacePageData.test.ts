@@ -58,8 +58,8 @@ function trimmed(prediction: PredictionResponse | SprintPredictionResponse | nul
 
 const quietEvents: RacePageEvents = { raceControlMessages: [], overtakes: [], teamRadio: [], strategy: null, insights: null };
 
-type GpPage = Extract<RacePageResponse, { session: 'race' }>;
-type SprintPage = Extract<RacePageResponse, { session: 'sprint' }>;
+type GpPage = RacePageResponse;
+type SprintPage = RacePageResponse;
 
 function gpPage(overrides: Partial<GpPage> = {}): GpPage {
   return {
@@ -208,10 +208,19 @@ function sprintRow(driverId: number, d: Driver, finishPosition: number | null, g
   };
 }
 
+function sprintQualifyingRow(driverId: number, d: Driver, gridPosition: number): QualifyingResult {
+  return {
+    id: driverId, driverId, gridPosition, q1TimeMs: 90_000, q2TimeMs: null, q3TimeMs: null,
+    sector1Ms: null, sector2Ms: null, sector3Ms: null, speedSt: null, driver: d,
+  };
+}
+
 function sprintPage(overrides: Partial<SprintPage> = {}): SprintPage {
   return {
-    session: 'sprint', race: sprintRace, results: [sprintRow(10, driver, 1, 2), sprintRow(11, driverB, null, 1, 'grid_set')],
-    qualifying: [], laps, prediction: null, longRuns: [], events: quietEvents, circuitHistory,
+    session: 'sprint', race: sprintRace,
+    results: [sprintRow(10, driver, 1, 2), sprintRow(11, driverB, null, 1, 'grid_set')],
+    qualifying: [sprintQualifyingRow(11, driverB, 1), sprintQualifyingRow(10, driver, 2)],
+    laps, prediction: null, longRuns: [], events: quietEvents, circuitHistory,
     ...overrides,
   };
 }
@@ -244,7 +253,8 @@ describe('loadRacePageData: sprint', () => {
       drivers: [{ driver: driverB, winProbability: '0.52000', podiumProbability: null, preQualiProbability: null, predictedPosition: 1, gridPosition: 1, features: {} as PredictionResponse['drivers'][number]['features'] }],
     };
     serveSprint({
-      race: upcoming, prediction: trimmed(prediction), results: [sprintRow(10, driver, null, 1, 'grid_set')], laps: [], circuitHistory: [],
+      race: upcoming, prediction: trimmed(prediction), results: [], qualifying: [sprintQualifyingRow(10, driver, 1)],
+      laps: [], circuitHistory: [],
     });
 
     const data = await loadRacePageData('sprint', 7, { now: NOW });

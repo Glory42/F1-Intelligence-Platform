@@ -3,10 +3,10 @@ import { weekendSessions, type WeekendSession } from '@/features/hub/nextSession
 import { gridDrops, type GridDrop } from './gridPenalties';
 import { NO_RACE_EVENTS, raceEventTabs, type RaceEventTab, type RaceEvents } from './loadRaceEvents';
 import {
-  circuitYearItems, conditionsOf, driverMapOf, fastestLapOf, predictedPodium, sprintQualifyingGrid, winnerOf, type Condition,
+  circuitYearItems, conditionsOf, driverMapOf, fastestLapOf, predictedPodium, winnerOf, type Condition,
 } from './raceView';
 import {
-  MUTED_TONE, SESSION_BEHAVIOUR, type RacePageKind, type RacePagePrediction, type RacePredictionRow, type SessionData, type StatusBadge,
+  MUTED_TONE, SESSION_BEHAVIOUR, type RacePageKind, type RacePagePrediction, type RacePredictionRow, type StatusBadge,
 } from './raceSessionBehaviour';
 import type { CircuitHistoryItem, Driver, LapSummary, LongRunRow, QualifyingResult, Race, RacePageResponse, RaceResult } from '@/types';
 
@@ -61,27 +61,6 @@ const NO_RACE: RacePageData = {
   conditions: [], fastestLap: null, yearItems: [], links: [], schedule: [], tabs: [], activeTab: 'circuit',
 };
 
-function sessionDataOf(page: RacePageResponse): SessionData {
-  if (page.session === 'sprint') {
-    return {
-      race: page.race,
-      results: page.results.filter((r) => r.status !== 'grid_set'),
-      qualifying: sprintQualifyingGrid(page.results),
-      laps: page.laps,
-      prediction: page.prediction,
-      longRuns: [],
-    };
-  }
-  return {
-    race: page.race,
-    results: page.results,
-    qualifying: page.qualifying,
-    laps: page.laps,
-    prediction: page.prediction,
-    longRuns: page.longRuns,
-  };
-}
-
 export async function loadRacePageData(
   kind: RacePageKind,
   raceId: number,
@@ -94,7 +73,12 @@ export async function loadRacePageData(
   } catch (reason) {
     return { ...NO_RACE, raceYear: now.getFullYear(), error: reason instanceof Error ? reason.message : behaviour.loadError };
   }
-  const { race, results, qualifying, laps, prediction, longRuns } = sessionDataOf(page);
+  const { race, qualifying, laps, prediction, longRuns } = page;
+  // A web build from before the API normalised the sprint page still gets raw `results`; the grid-only
+  // placeholders are not race results, so the results table skips them.
+  const results = page.session === 'sprint'
+    ? page.results.filter((r) => r.status !== 'grid_set')
+    : page.results;
   const circuitHistory: CircuitHistoryItem[] = page.circuitHistory;
 
   const isDone = behaviour.isDone(race);

@@ -21,7 +21,7 @@ interface RacePageBody {
     session: 'race' | 'sprint';
     race: { id: number };
     results: Array<{ driver: { code: string }; status: string }>;
-    qualifying: Array<{ driver: { code: string } }>;
+    qualifying: Array<{ driver: { code: string }; gridPosition: number }>;
     laps: unknown[];
     prediction: { predictedWinner: { code: string }; drivers: Array<Record<string, unknown>> } | null;
     longRuns: Array<{ driver: { code: string } }>;
@@ -99,15 +99,16 @@ describe('race page (integration)', () => {
     expect(JSON.stringify(data.prediction)).not.toContain('featureInfo');
   });
 
-  it('answers a sprint page with its raw rows, event feed and no long runs', async () => {
+  it('answers a sprint page with its finished results, SQ grid and no long runs', async () => {
     const res = await apiRequest(`/api/races/${sprintId}/page?session=sprint`);
     const { data } = (await res.json()) as RacePageBody;
 
     expect(res.status).toBe(200);
     expect(data.session).toBe('sprint');
     expect(data.results.map((r) => [r.driver.code, r.status])).toEqual([['LEC', 'Finished'], ['PIA', 'grid_set']]);
+    expect(data.qualifying.map((q) => [q.driver.code, q.gridPosition])).toEqual([['PIA', 1], ['LEC', 2]]);
     expect(data.prediction?.predictedWinner.code).toBe('LEC');
-    expect([data.qualifying, data.longRuns]).toEqual([[], []]);
+    expect(data.longRuns).toEqual([]);
   });
 
   it('404s a sprint page for a conventional weekend and an unknown race', async () => {

@@ -397,6 +397,14 @@ export const sprintDetailResponse: SprintDetailResponse = {
   laps: [],
 };
 
+// The API now normalises the sprint's SQ grid, so the fixture carries the same shape as a GP sheet.
+const sprintQualifyingResults: QualifyingResult[] = sprintResults.map((r) => ({
+  id: r.id, driverId: r.driverId, gridPosition: r.gridPosition,
+  q1TimeMs: r.sq1TimeMs, q2TimeMs: r.sq2TimeMs, q3TimeMs: r.sq3TimeMs,
+  sector1Ms: r.sqSector1Ms, sector2Ms: r.sqSector2Ms, sector3Ms: r.sqSector3Ms,
+  speedSt: r.sqSpeedSt, driver: r.driver,
+}));
+
 export const sprintWeekendRaceDetailResponse: RaceDetailResponse = {
   race: { ...sprintRace, status: 'completed' },
   results: raceResults.map((r) => ({ ...r, raceId: 2 })),
@@ -768,7 +776,7 @@ export const racePageFixtures: Record<string, RacePageResponse> = {
   },
   '2:sprint': {
     session: 'sprint', race: sprintDetailResponse.race, results: sprintDetailResponse.results,
-    qualifying: [], laps: sprintDetailResponse.laps, prediction: trimPrediction(sprintDetailResponse.prediction),
+    qualifying: sprintQualifyingResults, laps: sprintDetailResponse.laps, prediction: trimPrediction(sprintDetailResponse.prediction),
     longRuns: [], events: { ...quietEvents, raceControlMessages: sprintRaceControlMessages },
     circuitHistory: circuitDetailResponse.history,
   },
