@@ -63,12 +63,16 @@ describe('predictions (integration)', () => {
     completedRaceId = completed.id;
 
     // 2010–2017: no lap times, so the row carries six features and the API must not ask for the seventh.
-    const legacy = await createRace(db, season.id, circuit.id, {
-      roundNumber: 4, name: 'Legacy GP', raceDate: '2098-05-01', status: 'qualifying_done',
+    // A separate Season keeps it out of 2099's upcoming/history assertions.
+    const legacySeason = await createSeason(db, { year: 2098 });
+    const legacyTeam = await createTeam(db, legacySeason.id);
+    const legacyDriver = await createDriver(db, legacySeason.id, legacyTeam.id, { code: 'LEG' });
+    const legacy = await createRace(db, legacySeason.id, circuit.id, {
+      roundNumber: 1, name: 'Legacy GP', raceDate: '2017-05-01', status: 'qualifying_done',
     });
     const { team_race_pace: _dropped, ...legacyFeatures } = storedGpFeatures();
-    await createRacePrediction(db, legacy.id, other.id, { modelVersion: 'weighted-legacy-v1' });
-    await createDriverPredictionFeatures(db, legacy.id, other.id, {
+    await createRacePrediction(db, legacy.id, legacyDriver.id, { modelVersion: 'weighted-legacy-v1' });
+    await createDriverPredictionFeatures(db, legacy.id, legacyDriver.id, {
       features: legacyFeatures, winProbability: '0.50000', predictedPosition: 1,
     });
     legacyRaceId = legacy.id;
