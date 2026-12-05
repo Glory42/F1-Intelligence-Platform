@@ -65,8 +65,9 @@ apps/api/
 │   │   ├── active-season.ts       # activeSeasonYear(): the newest season with a completed race (the dashboard's default year; mirrors apps/web lib/activeSeason.ts)
 │   │   ├── route.ts               # raceRoute / seasonRoute / driverRoute / teamRoute: id/year/session validation, the 404,
 │   │   │                          #   Cache-Control from the loaded row's own status/season (never ?year=), {data,error} envelope
-│   │   ├── feature-manifest.ts    # GP_FEATURE_MANIFEST (key, label, shortLabel, importance) + featureInfo(): served with every
-│   │   │                          #   Prediction; mapGpFeatures(): both models' feature rows as {value, contribution}
+│   │   ├── feature-manifest.ts    # MODEL_FEATURE_SPECS (each version's feature list, mirrored in docs/models.json) + GP_FEATURE_MANIFEST
+│   │   │                          #   (key, label, shortLabel, importance); featureInfoFor(version) + mapGpFeatures(version, row):
+│   │   │                          #   a legacy Prediction stores six features, not seven
 │   │   ├── identity.ts            # personKey(), isSamePerson(), f1dbPersonKey(), constructorKey()/constructorTeamKeys(), f1dbConstructorId():
 │   │   │                          #   the only "same driver / same team" rules; golden cases in docs/identity-cases.json (shared with Python)
 │   │   ├── cache.ts               # CACHE_COMPLETED/ACTIVE/QUIET/REFERENCE + isIngestWindow() (Fri–Mon noon UTC), cacheControlForActive/Status/Year(), cacheIfData();
@@ -939,7 +940,8 @@ data-engine/
 │       ├── gp_features_v4.py      # gp_features(history, race_id): weighted-v4's features in real units, from races before this one only;
 │       │                          #   sprint_features(): the same from the sprint's grid sheet (SQ times; qualifying's in 2021–22);
 │       │                          #   PRE_QUALI_FEATURES + pre_quali_features() over previous_lineup() (the season's last race)
-│       ├── gp_model_v4.py         # the GP model: training_races() → fit(before=) → predict(); load_committed()/save_model() for src/models/gp_v4.json,
+│       ├── gp_model_v4.py         # the GP model: training_races() → fit(before=) → predict(); MODEL_SPECS (versions → features,
+│       │                          #   mirrored in docs/models.json); load_committed()/save_model() for src/models/gp_v4.json,
 │       │                          #   load_pre_quali() for gp_v4_prequali.json
 │       ├── race_history.py        # RaceHistory + load_history(conn, since, until): the in-memory slice the v4 features read (incl. sprint_grid)
 │       ├── identity.py            # person_key(), is_same_person(), constructor_key(): mirrors apps/api common/identity.ts
@@ -998,6 +1000,7 @@ data-engine/
 │   ├── test_conditional_logit.py   # fit recovers known weights from simulated races, field probabilities
 │   ├── test_gp_features_v4.py      # quali/long-run/pace gaps, neutralisation rate, decayed form, gp_features, sprint_features, pre_quali_features, load_history
 │   ├── test_gp_model_v4.py         # gp_v4.json save/load, importance percentages, training set
+│   ├── test_model_catalog.py       # MODEL_SPECS against docs/models.json (the API mirrors the same fixture)
 │   ├── test_identity.py            # person_key/is_same_person/constructor_key against docs/identity-cases.json
 │   ├── test_backtest.py            # race metrics, summarize, paired difference, calibration table, GridWinRates
 │   ├── test_main_cli.py            # CLI dispatch over jobs/registry.py: session jobs, sprint auto-detect, race-scoped exit(1), every job a CLI choice + pipeline step
@@ -1125,6 +1128,7 @@ data-engine/
 | `testing.md` | The five suites (pytest, api unit/integration, web vitest, e2e Playwright): what each covers, how to run, CI jobs |
 | `identity-cases.json` | Golden "same driver / same team" cases read by the API's `identity.test.ts` and pytest's `test_identity.py` / `test_f1db.py` |
 | `feature-weights.json` | Canonical GP importances + labels (sprint-v3 shares them): checked by `test_weights.py` (against `gp_v4.json`) and the API's `feature-manifest.test.ts` (labels, importances) |
+| `models.json` | Every model version's feature list + legacy flag: read by pytest's `test_model_catalog.py` and the API's `feature-manifest.test.ts` |
 | `plans/intelligence-platform-roadmap.md` | Intelligence-platform roadmap + free-tier budget rules (Neon, Render, OpenF1) |
 | `plans/architecture-deepening.md` | Plan from the 2026-10-13 architecture review: nine deepening candidates + bugs, in three tracks (data engine, API, web) |
 | `adr/0000`–`0015` | Legacy decisions; apps/ layout; DNF incl. DSQ/DNS; local-Postgres integration tests; OpenF1 pacing/budget; edge-cached responses; race events `session_type`; Plackett-Luce title odds; telemetry as resampled JSONB; drivers unique per person + pre-2018 results from F1DB; GP model as a fitted conditional logit; live ingest from OpenF1 + Jolpica; versioned KV read cache (superseded: KV Free's write cap); R2 snapshot store behind the edge cache; sprint model reuses the GP weights; forecast before qualifying |

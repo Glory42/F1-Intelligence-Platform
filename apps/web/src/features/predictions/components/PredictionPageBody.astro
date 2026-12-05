@@ -58,7 +58,7 @@ const kicker = race ? copy.kicker(race.roundNumber) : '';
         accent={accent}
       />
 
-      {raceYear !== null && raceYear <= 2017 && (
+      {prediction.modelVersion === 'weighted-legacy-v1' && (
         <p class="border border-amber-500/20 bg-amber-500/[0.04] p-3 text-[11px] leading-relaxed text-muted-foreground">
           2010–2017 prediction: this era has no lap-time data, so the model uses a reduced feature set
           (no team race pace) and the probabilities are lower confidence than a modern race.
@@ -94,26 +94,32 @@ const kicker = race ? copy.kicker(race.roundNumber) : '';
 
         <div class="space-y-6">
           <DriverRadarCompare drivers={prediction.drivers} features={radarFeatures} accent={accent} />
-          <ModelWeightsGrid heading={copy.weightsHeading} featureMeta={featureMeta} accent={accent} note={copy.weightsNote} class="hidden xl:block" />
+          {prediction.modelVersion !== 'weighted-legacy-v1' && (
+            <ModelWeightsGrid heading={copy.weightsHeading} featureMeta={featureMeta} accent={accent} note={copy.weightsNote} class="hidden xl:block" />
+          )}
         </div>
       </div>
 
-      <WhatIfLab
-        drivers={prediction.drivers}
-        featureMeta={featureMeta}
-        weights={weights}
-        accent={accent}
-        sliderMax={copy.sliderMax}
-        blurb={copy.whatIfBlurb}
-      />
+      {prediction.modelVersion !== 'weighted-legacy-v1' && (
+        <WhatIfLab
+          drivers={prediction.drivers}
+          featureMeta={featureMeta}
+          weights={weights}
+          accent={accent}
+          sliderMax={copy.sliderMax}
+          blurb={copy.whatIfBlurb}
+        />
+      )}
 
-      <ModelWeightsGrid
-        heading={copy.weightsHeading}
-        featureMeta={featureMeta}
-        accent={accent}
-        gridClass="grid-cols-2 sm:grid-cols-4"
-        class="xl:hidden"
-      />
+      {prediction.modelVersion !== 'weighted-legacy-v1' && (
+        <ModelWeightsGrid
+          heading={copy.weightsHeading}
+          featureMeta={featureMeta}
+          accent={accent}
+          gridClass="grid-cols-2 sm:grid-cols-4"
+          class="xl:hidden"
+        />
+      )}
     </>
   ) : null}
 </div>

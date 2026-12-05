@@ -7,10 +7,8 @@ from typing import Any
 from src.db.client import get_conn
 from src.jobs.compute_features import model_rows, store_prediction
 from src.utils.gp_features_v4 import sprint_features
-from src.utils.gp_model_v4 import DriverPrediction, history_start, load_committed, predict
+from src.utils.gp_model_v4 import SPRINT_MODEL_VERSION, DriverPrediction, history_start, load_committed, predict
 from src.utils.race_history import load_history
-
-SPRINT_MODEL_VERSION = "sprint-v3"
 
 
 def write_prediction(conn: Any, race_id: int, predictions: list[DriverPrediction]) -> None:

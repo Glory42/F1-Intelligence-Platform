@@ -2,6 +2,7 @@ import { and, asc, eq, gte, inArray, isNotNull, sql } from 'drizzle-orm';
 import type { Db } from '../config/database';
 import { circuits, drivers, races, teams } from '../db/schema';
 import type { LapSummary, PredictionOf } from './types';
+import { featureInfoFor } from './feature-manifest';
 import { toDriver, toRace } from './mappers';
 import type { AnySessionKind, SessionKind } from './session-kind';
 
@@ -75,7 +76,7 @@ async function assemblePrediction<TF extends FeatureTable, TS>(
     predictedWinner: toDriver(winner.driver, winner.team),
     computedAt: prediction.computedAt.toISOString(),
     modelVersion: prediction.modelVersion,
-    featureInfo: kind.featureInfo,
+    featureInfo: featureInfoFor(prediction.modelVersion),
     drivers: rows.map((r) => ({
       driver: toDriver(r.driver, r.team),
       winProbability: r.feature.winProbability,
@@ -83,7 +84,7 @@ async function assemblePrediction<TF extends FeatureTable, TS>(
       podiumProbability: kind.podiumProbability(r.feature as TF['$inferSelect']),
       preQualiProbability: preQuali.get(r.driver.id) ?? null,
       gridPosition: r.gridPosition,
-      features: kind.mapFeatures(r.feature as TF['$inferSelect']),
+      features: kind.mapFeatures(r.feature as TF['$inferSelect'], prediction.modelVersion),
     })),
   };
 }

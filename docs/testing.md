@@ -65,7 +65,8 @@ pandas/psycopg2-heavy modules are typed.
   `docs/feature-weights.json`), weighted-v4's pieces (`test_conditional_logit.py`: the fit
   recovers known weights; `test_gp_features_v4.py`, over the in-memory history in
   `tests/support/race_history.py`; `test_gp_model_v4.py`: save/load, importances, training set;
-  `test_identity.py`, against `docs/identity-cases.json`), the backtest scoring (`test_backtest.py`:
+  `test_model_catalog.py`: `MODEL_SPECS` against `docs/models.json`; `test_identity.py`, against
+  `docs/identity-cases.json`), the backtest scoring (`test_backtest.py`:
   metrics, calibration, `GridWinRates`), `rank_by_probability`,
   `race_weekend_window`, `weekend_pipeline` (`test_weekend_pipeline.py`: `plan`, the chains,
   `due_statuses`, `repair_plan`, `prediction_steps`), `enrichment_coverage` (`test_enrichment_coverage.py`:
@@ -111,7 +112,8 @@ pandas/psycopg2-heavy modules are typed.
 pure `*.helpers.ts` (`circuits/` track outline, track profile, circuit era/stats; `drivers/`
 classification, qualifying gap; `history/` helpers; `predictions/` accuracy, prediction
 history, intel standings; `race-events/openf1.mappers`; `quality`). `feature-manifest.test.ts` checks the
-manifest's labels against `docs/feature-weights.json`, the same file the Python and web drift tests read. Fixtures are plain objects typed as
+manifest's labels against `docs/feature-weights.json` and every version's feature list against
+`docs/models.json`, the same file pytest's `test_model_catalog.py` checks. Fixtures are plain objects typed as
 `typeof <table>.$inferSelect`; see `mappers.test.ts` for the pattern. `identity.test.ts` reads its
 cases from `docs/identity-cases.json`, the same file `data-engine/tests/test_f1db.py` checks
 `normalize_person_name` against, so the two languages can't drift on the F1DB join key. The GP/sprint reads in

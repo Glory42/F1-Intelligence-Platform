@@ -141,7 +141,7 @@ describe('loadDriverPageData: optional tab data', () => {
     const tip = (raceId: number, roundNumber: number, predictedWinner: Driver, correct: boolean | null): PredictionHistoryItem => ({
       raceId, raceName: `Round ${roundNumber}`, raceDate: '2025-05-01', roundNumber, circuit,
       predictedWinner, actualWinner: null, winProbability: '0.40000', correct, computedAt: '2025-05-01T00:00:00Z',
-      isSprint: false, actualWinnerPredictedPosition: null,
+      isSprint: false, actualWinnerPredictedPosition: null, modelVersion: 'weighted-v4',
     });
     server.use(
       apiOk('/api/drivers/10/career', [season(2025)]),
