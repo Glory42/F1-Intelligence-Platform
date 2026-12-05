@@ -26,6 +26,12 @@ const barBaseY = PADDING.top + BAR_MAX_HEIGHT;
 // Time label anchor: just below the code label
 // rotate(-90) is counterclockwise in SVG → text-anchor="end" makes text go downward
 const timeLabelY = barBaseY + 22;
+
+// Theme-token fills: literal white alphas vanish on the light theme's white background.
+const FASTEST_FILL = 'hsl(var(--accent-electric))';
+const BAR_FILL = 'hsl(var(--chart-bar))';
+const CODE_FILL = 'hsl(var(--muted-foreground))';
+const TIME_FILL = 'hsl(var(--muted-foreground) / 0.75)';
 ---
 
 {withFastest.length === 0 ? (
@@ -53,7 +59,7 @@ const timeLabelY = barBaseY + 22;
             <rect
               x={x} y={y}
               width={BAR_WIDTH} height={barH}
-              fill={isWinner ? '#a855f7' : 'rgba(255,255,255,0.08)'}
+              fill={isWinner ? FASTEST_FILL : BAR_FILL}
             />
             {/* Driver code: horizontal, just below bar */}
             <text
@@ -62,7 +68,7 @@ const timeLabelY = barBaseY + 22;
               text-anchor="middle"
               font-family="JetBrains Mono Variable, monospace"
               font-size="9"
-              fill={isWinner ? '#a855f7' : 'rgba(255,255,255,0.5)'}
+              fill={isWinner ? FASTEST_FILL : CODE_FILL}
             >
               {lap.driver?.code ?? '???'}
             </text>
@@ -77,7 +83,7 @@ const timeLabelY = barBaseY + 22;
               text-anchor="end"
               font-family="JetBrains Mono Variable, monospace"
               font-size="8"
-              fill="rgba(255,255,255,0.35)"
+              fill={TIME_FILL}
               transform={`rotate(-90, ${cx}, ${timeLabelY})`}
             >
               {formatMs(lap.fastestLapMs)}
