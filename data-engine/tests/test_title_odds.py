@@ -1,10 +1,26 @@
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from src.utils.title_odds import (
-    GP_POINTS, SPRINT_POINTS, RemainingRace, SeasonSimulation, build_remaining_races, form_win_probs,
-    sample_finishing_orders, simulate_title_odds, summarize_simulation,
+    GP_POINTS, SPRINT_POINTS, SPRINT_POINTS_2021, RemainingRace, SeasonSimulation, build_remaining_races,
+    form_win_probs, sample_finishing_orders, simulate_title_odds, sprint_points, summarize_simulation,
 )
+
+POINTS_FIXTURE = Path(__file__).resolve().parents[2] / "docs" / "championship-points.json"
+
+
+class TestPointsSystem:
+    def test_the_tables_match_the_shared_fixture(self):
+        payload = json.loads(POINTS_FIXTURE.read_text())
+
+        assert list(GP_POINTS) == payload["grand_prix"]
+        assert list(sprint_points(2021)) == payload["sprint"]["2021"]
+        assert list(sprint_points(2025)) == payload["sprint"]["default"]
+        assert list(SPRINT_POINTS) == payload["sprint"]["default"]
+        assert list(SPRINT_POINTS_2021) == [3, 2, 1]
 
 
 class TestSampleFinishingOrders:
@@ -124,7 +140,7 @@ class TestBuildRemainingRaces:
 
         remaining = build_remaining_races(races, gp_predictions, sprint_predictions={}, driver_ids=[7, 8], year=2021)
 
-        assert [r.points for r in remaining] == [GP_POINTS, SPRINT_POINTS, GP_POINTS]
+        assert [r.points for r in remaining] == [GP_POINTS, SPRINT_POINTS_2021, GP_POINTS]
         assert [r.fastest_lap_point for r in remaining] == [1, 0, 1]
         assert remaining[0].win_probs.tolist() == pytest.approx([0.2, 0.8])
         assert remaining[1].win_probs.tolist() == pytest.approx([0.4, 0.6])  # form: mean of rounds 1-2

@@ -1,6 +1,5 @@
 import { pointsSystem } from '@/lib/f1/championshipMath';
 import { isPending, SPRINT_STILL_TO_RUN } from '@/lib/raceStatus';
-import type { Race } from '@/types';
 
 export type Entrant = 'driver' | 'team';
 
@@ -32,7 +31,14 @@ export interface ScenarioPick {
   sprint: number | null;
 }
 
-export function remainingWeekends(races: Array<Pick<Race, 'roundNumber' | 'name' | 'status' | 'hasSprint'>>): Weekend[] {
+export interface RaceWeekend {
+  roundNumber: number;
+  name: string;
+  status: string;
+  hasSprint: boolean;
+}
+
+export function remainingWeekends(races: RaceWeekend[]): Weekend[] {
   return races
     .filter((r) => isPending(r.status))
     .sort((a, b) => a.roundNumber - b.roundNumber)
@@ -96,7 +102,7 @@ export function clinchSentence(outlook: ClinchOutlook, entrant: Entrant): string
 }
 
 export function titleRaceSentence(
-  contenders: Contender[], races: Parameters<typeof remainingWeekends>[0], year: number, entrant: Entrant,
+  contenders: Contender[], races: RaceWeekend[], year: number, entrant: Entrant,
 ): string | null {
   const outlook = clinchOutlook(contenders, remainingWeekends(races), year, entrant);
   return outlook ? clinchSentence(outlook, entrant) : null;

@@ -538,6 +538,7 @@ apps/web/
 │   │   │       └── TeamHistoryTable.astro # History tab: one season-by-season table incl. chassis + power unit
 │   │   ├── standings/
 │   │   │   └── titleScenario.ts       # remainingWeekends(), weekendMaxPoints(), clinchOutlook() + clinchSentence(), rankWithCountback(), applyScenario(), scenarioOutcome()
+│   │   │   └── titleRace.ts           # buildTitleRace(): one model of remaining weekends, contention, alive field and clinch sentence; titleContention()
 │   │   ├── standings/components/
 │   │   │   ├── TitleWhatIf.tsx        # client:idle island: pick places for the rest of the season → who takes the title, where (props only)
 │   │   │   ├── ClinchNote.astro       # "X clinches at Y by outscoring Z by N or more" line on both title tabs
@@ -663,7 +664,7 @@ apps/web/
 │   │       │                      #   bestCall/worstMiss/longestStreak (no model metadata: the API serves featureInfo)
 │   │       ├── predictionTerms.ts # termsOf(): each driver's served contributions; edgeBreakdown(), fieldScaled(),
 │   │       │                      #   whatIfProbabilities(): the "why" bar, radar and What-If Lab for both models
-│   │       ├── championshipMath.ts # pointsSystem(year), titleContention() (mathematically out), remainingSessions(), formatTitleOdds()
+│   │       ├── championshipMath.ts # pointsSystem(year), formatTitleOdds()
 │   │       └── tyres.ts           # compoundToken(compound, year): tyre compound → colour token (2018 named compounds use the 2018 palette)
 │   ├── middleware.ts              # 301s the pages.dev alias, retired URLs and unknown query params; serves pages through servePageCached(); adds security headers to every response
 │   ├── types/                     # Type-only re-exports of apps/api common/types/ (+ search.ts GlobalSearchResponse): seasons, circuits,
@@ -767,7 +768,8 @@ apps/web/
 | `lib/f1/teamColors.ts` | Maps `team_key` strings (e.g. `red_bull`, `ferrari`) to official hex colors. Used for colored badges/dots across standings, driver pages, and result tables. |
 | `lib/f1/teamLogos.ts` | Maps `team_key` to a static logo path under `/teams/`. Returns `null` for historical teams with no logo file. Used on teams index, teams detail, and drivers standings pages. |
 | `features/history/f1dbCountries.ts` | `f1dbCountryFlag()` / `f1dbCountryName()`: F1DB kebab-case country ids → flag emoji (via ISO 3166 codes) and display name; used by the history leaderboards, record tiles and chases. |
-| `lib/f1/championshipMath.ts` | Title contention (who is mathematically out given remaining GPs + sprints and the era's points) and title-odds formatting. |
+| `lib/f1/championshipMath.ts` | The era's points tables and title-odds formatting. |
+| `features/standings/titleRace.ts` | `buildTitleRace()`: one model of remaining weekends, mathematical contention, the alive field and the clinch sentence; the Title Fight and What-If read it. |
 | `lib/raceStatus.ts` | The web's Race Status vocabulary: completed/cancelled are resolved, never pending; remaining-round counts and season completion read it. |
 | `components/data/chartScale.ts` / `labelLayout.ts` | Scale + tick + label-spreading primitives behind the plain-SVG `LineChart` and `StintChart` (no chart library). |
 | `lib/activeSeason.ts` | `activeSeasonYear(seasons, now)`: current year when it has a completed race, else the latest completed season. Keeps the home/standings/calendar pages on last season during the off-season. |
@@ -1134,6 +1136,7 @@ data-engine/
 | `identity-cases.json` | Golden "same driver / same team" cases read by the API's `identity.test.ts` and pytest's `test_identity.py` / `test_f1db.py` |
 | `feature-weights.json` | Canonical GP importances + labels (sprint-v3 shares them): checked by `test_weights.py` (against `gp_v4.json`) and the API's `feature-manifest.test.ts` (labels, importances) |
 | `models.json` | Every model version's feature list + legacy flag: read by pytest's `test_model_catalog.py` and the API's `feature-manifest.test.ts` |
+| `championship-points.json` | GP/sprint points by year and the fastest-lap window: pytest's `test_title_odds.py` and the web's `championshipMath.test.ts` pin both languages |
 | `plans/intelligence-platform-roadmap.md` | Intelligence-platform roadmap + free-tier budget rules (Neon, Render, OpenF1) |
 | `plans/architecture-deepening.md` | Plan from the 2026-10-13 architecture review: nine deepening candidates + bugs, in three tracks (data engine, API, web) |
 | `adr/0000`–`0015` | Legacy decisions; apps/ layout; DNF incl. DSQ/DNS; local-Postgres integration tests; OpenF1 pacing/budget; edge-cached responses; race events `session_type`; Plackett-Luce title odds; telemetry as resampled JSONB; drivers unique per person + pre-2018 results from F1DB; GP model as a fitted conditional logit; live ingest from OpenF1 + Jolpica; versioned KV read cache (superseded: KV Free's write cap); R2 snapshot store behind the edge cache; sprint model reuses the GP weights; forecast before qualifying |

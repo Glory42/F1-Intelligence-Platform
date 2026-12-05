@@ -17,6 +17,12 @@ def sample_finishing_orders(win_probs: np.ndarray, n: int, rng: np.random.Genera
 
 GP_POINTS = (25, 18, 15, 12, 10, 8, 6, 4, 2, 1)
 SPRINT_POINTS = (8, 7, 6, 5, 4, 3, 2, 1)
+# Only 2021 paid the top three; 2022 on pays the top eight. docs/championship-points.json pins both.
+SPRINT_POINTS_2021 = (3, 2, 1)
+
+
+def sprint_points(year: int) -> tuple[int, ...]:
+    return SPRINT_POINTS_2021 if year <= 2021 else SPRINT_POINTS
 
 
 @dataclass(frozen=True)
@@ -143,7 +149,7 @@ def build_remaining_races(
             continue
         if race["event_format"] in SPRINT_FORMATS and race["status"] in _SPRINT_PENDING:
             sprint = sprint_predictions.get(race["id"])
-            remaining.append(RemainingRace(_vector(sprint, driver_ids) if sprint else form, SPRINT_POINTS))
+            remaining.append(RemainingRace(_vector(sprint, driver_ids) if sprint else form, sprint_points(year)))
         gp = gp_predictions.get(race["id"])
         remaining.append(RemainingRace(
             _vector(gp, driver_ids) if gp else form, GP_POINTS, fastest_lap_point=fastest_lap))

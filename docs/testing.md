@@ -113,7 +113,8 @@ pure `*.helpers.ts` (`circuits/` track outline, track profile, circuit era/stats
 classification, qualifying gap; `history/` helpers; `predictions/` accuracy, prediction
 history, intel standings; `race-events/openf1.mappers`; `quality`). `feature-manifest.test.ts` checks the
 manifest's labels against `docs/feature-weights.json` and every version's feature list against
-`docs/models.json`, the same file pytest's `test_model_catalog.py` checks. Fixtures are plain objects typed as
+`docs/models.json`, the same file pytest's `test_model_catalog.py` checks; `championshipMath.test.ts`
+checks the points tables against `docs/championship-points.json`, which `test_title_odds.py` also reads. Fixtures are plain objects typed as
 `typeof <table>.$inferSelect`; see `mappers.test.ts` for the pattern. `identity.test.ts` reads its
 cases from `docs/identity-cases.json`, the same file `data-engine/tests/test_f1db.py` checks
 `normalize_person_name` against, so the two languages can't drift on the F1DB join key. The GP/sprint reads in
