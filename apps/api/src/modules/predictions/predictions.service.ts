@@ -8,9 +8,7 @@ import type { AccuracyBreakdowns, PredictionHistoryItem, IntelStandingRow, Model
 import { resolveSeason } from '../../common/standings';
 import { GP, SPRINT, isDone, type AnySessionKind } from '../../common/session-kind';
 import { CURRENT_MODEL_VERSIONS } from '../../common/feature-manifest';
-import { aggregateAccuracyBySeason } from './accuracy.helpers';
 import { buildAccuracyBreakdowns, buildBreakdownRaces, type GridRow } from './accuracy-breakdowns.helpers';
-import { CalibrationService } from './calibration.service';
 import {
   buildHistoryItems,
   buildProbPosMaps,
@@ -21,8 +19,6 @@ import {
   type HistoryWinnerRow,
 } from './prediction-history.helpers';
 import { aggregateSeasonScores, buildIntelStandingRows } from './intel-standings.helpers';
-
-const calibration = new CalibrationService();
 
 export class PredictionsService {
   // The Scorecard: GP and sprint predictions side by side. `year` omitted spans every season
@@ -148,11 +144,9 @@ export class PredictionsService {
   }
 
   async findAccuracyBySeason(db: Db): Promise<SeasonAccuracy[]> {
-    const stored = await this.findPrecomputedAccuracy(db);
-    // Before the ETL has filled the table (a fresh deploy), score the raw rows the old way.
-    if (stored.length > 0) return stored;
-    const [allHistory, gpCalibration] = await Promise.all([this.findHistory(db), calibration.findGpCalibration(db)]);
-    return aggregateAccuracyBySeason(allHistory, gpCalibration);
+    // The ETL is the only scorer: compute_prediction_accuracy writes this payload after each race.
+    // A fresh deploy before that job returns no seasons rather than rescoring the raw tables.
+    return this.findPrecomputedAccuracy(db);
   }
 
   async findIntelStandings(db: Db, year: number): Promise<IntelStandingRow[]> {
