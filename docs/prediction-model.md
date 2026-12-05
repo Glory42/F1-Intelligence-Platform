@@ -329,26 +329,27 @@ Storage: about 156 races × 22 drivers ≈ 3.4k `driver_prediction_features` row
 
 `compute_title_odds` (data-engine) turns race-by-race win probabilities into championship odds:
 
-1. **Remaining sessions**: every GP not yet `completed`, plus the sprint on sprint weekends whose
-   status is `scheduled`/`sprint_qualifying_done` (`build_remaining_races`).
+1. **Remaining sessions**: every pending GP (completed and cancelled excluded), plus the sprint on
+   sprint weekends whose status is `scheduled`/`sprint_qualifying_done` (`build_remaining_races`).
 2. **Win probabilities per session**: the session's own stored prediction when it exists
    (features exist once qualifying is in); otherwise each driver's mean predicted GP win probability
    over the last 5 predicted races (`form_win_probs`), floored at 0.001 so no driver is impossible.
 3. **Finishing orders**: Plackett–Luce draws via the Gumbel-max trick: sort `log(p) + Gumbel noise`.
    The winner follows `p`; lower places follow the same softmax ranking, so each session keeps its own
    model's temperature (T = 1 for the GP, 0.3 for the sprint).
-4. **Points**: GP 25-18-15-12-10-8-6-4-2-1; sprint 8-7-…-1. A 2019–2024 GP also pays the
-   fastest-lap point, drawn from the top-ten finishers weighted by win probability (the real point
-   requires a top-ten finish). Current points are `total_points + sprint_total_points`.
+4. **Points**: GP 25-18-15-12-10-8-6-4-2-1; sprint 3-2-1 in 2021, 8-7-…-1 from 2022. A 2019–2024 GP
+   also pays the fastest-lap point, drawn from the top-ten finishers weighted by win probability (the
+   real point requires a top-ten finish). Current points are `total_points + sprint_total_points`.
+   `docs/championship-points.json` is the shared copy both languages test against.
 5. **Aggregate**: 10,000 seasons, seeded by `(year, after_round)` so reruns are identical. A points
    tie is settled on countback (most wins, then seconds, thirds, …) from each season's simulated
    finish counts; only an exact tie on every result splits the title. Team odds sum each team's
    drivers within the same simulated seasons, and count back the same way, so driver and constructor
    odds are consistent.
 
-The web standings additionally show pure mathematical contention (`titleContention` in
-`apps/web/src/lib/f1/championshipMath.ts`): a driver is eliminated once their points plus every point
-still available (26 per GP 2019–2024, 25 otherwise; 8 per sprint, 3 in 2021) fall short of the leader.
+The web standings additionally show pure mathematical contention (`buildTitleRace` in
+`apps/web/src/features/standings/titleRace.ts`): a driver is eliminated once their points plus every
+point still available from the same remaining-weekend list fall short of the leader.
 
 
 ## Backtest (walk-forward, leakage-free)
