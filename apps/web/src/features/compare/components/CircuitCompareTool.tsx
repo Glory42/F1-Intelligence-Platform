@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { ArrowLeftRight, Share2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { getCountryFlag } from '@/lib/f1/countryFlags';
 import { openShareDialog } from '@/components/data/shareDialog';
 import { SITE_NAME } from '@/lib/site';
 import { SearchSelect } from '@/components/ui/search-select';
+import { useCompareController, type CompareLocationAdapter } from '../useCompareController';
 import { ComparisonRow } from './ComparisonRow';
 import type { Circuit, CircuitDetailResponse } from '@/types';
 
@@ -28,52 +29,50 @@ function TextRow({ label, a, b }: { label: string; a: string; b: string }) {
   );
 }
 
+function circuitLocationAdapter(circuits: Circuit[]): CompareLocationAdapter {
+  const byKey = new Map(circuits.map((circuit) => [circuit.circuitKey, circuit.id]));
+  const byId = new Map(circuits.map((circuit) => [circuit.id, circuit.circuitKey]));
+  return {
+    getSearchParams: () => {
+      const params = new URLSearchParams(window.location.search);
+      const out = new URLSearchParams();
+      const a = byKey.get(params.get('a') ?? '');
+      const b = byKey.get(params.get('b') ?? '');
+      if (a) out.set('a', String(a));
+      if (b) out.set('b', String(b));
+      return out;
+    },
+    getPathname: () => window.location.pathname,
+    replaceUrl: (url) => {
+      const parsed = new URL(url, window.location.origin);
+      const out = new URLSearchParams();
+      const a = byId.get(Number(parsed.searchParams.get('a')));
+      const b = byId.get(Number(parsed.searchParams.get('b')));
+      if (a) out.set('a', a);
+      if (b) out.set('b', b);
+      window.history.replaceState({}, '', out.toString() ? `${parsed.pathname}?${out}` : parsed.pathname);
+    },
+  };
+}
+
 export function CircuitCompareTool({ circuits }: Props) {
-  const byId = useMemo(() => new Map(circuits.map((circuit) => [circuit.id, circuit])), [circuits]);
-  const [aId, setAId] = useState(circuits[0]?.id ?? 0);
-  const [bId, setBId] = useState(circuits[1]?.id ?? circuits[0]?.id ?? 0);
-  const [hydrated, setHydrated] = useState(false);
-  const [details, setDetails] = useState<Record<string, CircuitDetailResponse | null>>({});
+  const adapter = useMemo(() => circuitLocationAdapter(circuits), [circuits]);
+  const {
+    aId, bId, itemA: circuitA, itemB: circuitB, comparison,
+    actions: { setAId, setBId },
+  } = useCompareController<Circuit, CircuitDetailResponse, never>({
+    years: [new Date().getFullYear()],
+    defaultYear: new Date().getFullYear(),
+    initialItems: circuits,
+    allItems: circuits,
+    entityLabel: 'circuits',
+    fetchItemsForYear: () => Promise.resolve(circuits),
+    fetchDetail: (id) => api.getCircuitDetails(circuits.find((circuit) => circuit.id === id)!.circuitKey),
+    fetchCareer: () => Promise.resolve([]),
+  }, adapter);
 
-  const circuitA = byId.get(aId);
-  const circuitB = byId.get(bId);
-
-  // The URL is read after mount: the island is server-rendered too, where window does not exist.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const byKey = new Map(circuits.map((circuit) => [circuit.circuitKey, circuit]));
-    const a = byKey.get(params.get('a') ?? '');
-    const b = byKey.get(params.get('b') ?? '');
-    if (a) setAId(a.id);
-    if (b) setBId(b.id);
-    setHydrated(true);
-  }, [circuits]);
-
-  useEffect(() => {
-    if (!hydrated || !circuitA || !circuitB) return;
-    const url = `${window.location.pathname}?a=${circuitA.circuitKey}&b=${circuitB.circuitKey}`;
-    window.history.replaceState({}, '', url);
-  }, [hydrated, circuitA, circuitB]);
-
-  useEffect(() => {
-    const keys = [circuitA?.circuitKey, circuitB?.circuitKey]
-      .filter((key): key is string => key !== undefined && !(key in details));
-    if (keys.length === 0) return;
-    let cancelled = false;
-    Promise.all(keys.map((key) => api.getCircuitDetails(key)))
-      .then((loaded) => {
-        if (cancelled) return;
-        setDetails((previous) => {
-          const next = { ...previous };
-          keys.forEach((key, index) => { next[key] = loaded[index]; });
-          return next;
-        });
-      })
-      .catch(() => {
-        // Winner history is optional: the static stats still compare.
-      });
-    return () => { cancelled = true; };
-  }, [circuitA, circuitB, details]);
+  const detailA = comparison?.mode === 'season' ? comparison.a : null;
+  const detailB = comparison?.mode === 'season' ? comparison.b : null;
 
   const swap = () => {
     setAId(bId);
@@ -98,8 +97,6 @@ export function CircuitCompareTool({ circuits }: Props) {
     { label: 'Safety car chance', a: number(circuitA.scProbability) * 100, b: number(circuitB.scProbability) * 100, format: (v: number) => `${Math.round(v)}%` },
   ] : [];
 
-  const detailA = circuitA ? details[circuitA.circuitKey] : null;
-  const detailB = circuitB ? details[circuitB.circuitKey] : null;
   const latestWinner = (detail: CircuitDetailResponse | null | undefined) => {
     const latest = detail?.history[0];
     return latest?.winner ? `${latest.winner.fullName} (${latest.year})` : '-';
