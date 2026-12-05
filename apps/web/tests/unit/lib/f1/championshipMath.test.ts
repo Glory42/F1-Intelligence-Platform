@@ -39,6 +39,7 @@ describe('remainingSessions', () => {
   it('counts unfinished grands prix and the sprints not yet run on sprint weekends', () => {
     const races = [
       { status: 'completed', hasSprint: true },
+      { status: 'cancelled', hasSprint: true },
       { status: 'sprint_done', hasSprint: true },
       { status: 'sprint_qualifying_done', hasSprint: true },
       { status: 'scheduled', hasSprint: false },

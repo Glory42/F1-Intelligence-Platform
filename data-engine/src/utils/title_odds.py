@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from src.session_kind import SPRINT_FORMATS
+from src.session_kind import SPRINT_FORMATS, is_pending
 
 
 def sample_finishing_orders(win_probs: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
@@ -139,7 +139,7 @@ def build_remaining_races(
 
     remaining: list[RemainingRace] = []
     for race in ordered:
-        if race["status"] == "completed":
+        if not is_pending(race["status"]):
             continue
         if race["event_format"] in SPRINT_FORMATS and race["status"] in _SPRINT_PENDING:
             sprint = sprint_predictions.get(race["id"])

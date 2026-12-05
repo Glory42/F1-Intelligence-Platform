@@ -10,6 +10,7 @@ import LastRaceBlock from '@/features/hub/components/LastRaceBlock.astro';
 import ChampionshipBlock from '@/features/hub/components/ChampionshipBlock.astro';
 import { loadNextRaceForecast } from '@/features/hub/loadNextRaceForecast';
 import { isSeasonComplete } from '@/features/hub/seasonWrap';
+import { remainingRaces } from '@/lib/raceStatus';
 
 const today = new Date();
 let home: HomeResponse | null = null;
@@ -18,7 +19,7 @@ try { home = await api.getHome(); } catch {}
 const weekendForecast = await loadNextRaceForecast(home?.nextRace ?? null, today);
 const year = home?.year ?? today.getUTCFullYear();
 const races = home?.races ?? [];
-const roundsLeft = races.filter((r) => r.status !== 'completed').length;
+const roundsLeft = remainingRaces(races).length;
 const lastRace = home?.lastRace ?? null;
 const seasonComplete = isSeasonComplete(races, lastRace);
 ---

@@ -168,9 +168,7 @@ second unrelated feature needs it.
   shows totals, chassis/engine by season, its lineage (both directions) and the current team link.
   Records, milestones, chases and lineage timelines link into these pages instead of only core rows;
   a driver's Career tab and a team's History tab link out to the full all-time page.
-- **Cancelled races**: `races.status = 'cancelled'` is skipped by the worker/title odds and shown
-  as a `CANCELLED` badge in the calendar plus a destructive status banner on the race page; no
-  results table is rendered.
+- **Cancelled races**: `races.status = 'cancelled'` is resolved, not pending: the worker/title odds skip it, and the home page, calendar, title contention and circuit forecast never treat it as the next round. It is shown as a `CANCELLED` badge in the calendar plus a destructive status banner on the race page; no results table is rendered.
 - **Season picker**: `YearSelect` in `PageHeader`'s `aside` slot, `?year=` in the URL. The menu opens
   with Enter/Space/ArrowDown onto its first year, arrows/Home/End move between years, Escape closes and
   returns focus to the button, and moving focus away closes it. Without it, pages use

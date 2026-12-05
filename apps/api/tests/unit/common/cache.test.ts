@@ -35,6 +35,10 @@ describe('cacheControlForStatus', () => {
     expect(cacheControlForStatus('completed', SATURDAY)).toBe(CACHE_COMPLETED);
   });
 
+  test('a cancelled race is resolved too, so its page can be cached long', () => {
+    expect(cacheControlForStatus('cancelled', SATURDAY)).toBe(CACHE_COMPLETED);
+  });
+
   test('every other status follows the active cache', () => {
     for (const status of ['scheduled', 'qualifying_done', 'sprint_done', 'sprint_qualifying_done']) {
       expect(cacheControlForStatus(status, SATURDAY)).toBe(CACHE_ACTIVE);

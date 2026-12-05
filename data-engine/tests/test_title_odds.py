@@ -118,6 +118,7 @@ class TestBuildRemainingRaces:
             {"id": 1, "round_number": 1, "status": "completed", "event_format": "conventional"},
             {"id": 2, "round_number": 2, "status": "qualifying_done", "event_format": "conventional"},
             {"id": 3, "round_number": 3, "status": "scheduled", "event_format": "sprint_qualifying"},
+            {"id": 4, "round_number": 4, "status": "cancelled", "event_format": "conventional"},
         ]
         gp_predictions = {1: {7: 0.6, 8: 0.4}, 2: {7: 0.2, 8: 0.8}}
 

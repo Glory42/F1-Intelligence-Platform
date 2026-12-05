@@ -10,6 +10,7 @@ import {
   calendarEntries, calendarQuery, calendarSummary, parseCalendarFilter, parseCalendarSort, type CalendarFilter,
 } from '@/features/races/calendar';
 import { seasonYearFrom } from '@/lib/activeSeason';
+import { isCompleted, isResolved, remainingRaces } from '@/lib/raceStatus';
 import { errorDetail, errorTitle, missingPageStatus } from '@/lib/renderHealth';
 
 const filter = parseCalendarFilter(Astro.url.searchParams.get('filter'));
@@ -27,9 +28,10 @@ try {
 }
 Astro.response.status = missingPageStatus(!error);
 
-const completed = races.filter((r) => r.status === 'completed');
-const upcoming = races.filter((r) => r.status !== 'completed');
-const completedRows = calendarEntries(completed, filter, sort);
+const completed = races.filter((r) => isCompleted(r.status));
+const resolved = races.filter((r) => isResolved(r.status));
+const upcoming = remainingRaces(races);
+const completedRows = calendarEntries(resolved, filter, sort);
 const upcomingCards = calendarEntries(upcoming, filter, sort);
 const statsLabel = calendarSummary(
   filter,
@@ -101,7 +103,7 @@ const yearExtraParams = calendarQuery(year, filter, sort).replace(`?year=${year}
         {completedRows.length > 0 && (
           <div>
             <div class="flex items-center gap-3 mb-4">
-              <span class="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.25em] uppercase" style="color: rgb(168,85,247)">./completed</span>
+              <span class="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.25em] uppercase" style="color: rgb(168,85,247)">./results</span>
               <div class="h-px flex-1 bg-white/[0.05]" />
             </div>
             <div class="border border-white/[0.06]">

@@ -7,6 +7,7 @@ import { getCountryFlag } from '@/lib/f1/countryFlags';
 import { getCircuitCoordinates } from '@/features/circuits/circuitCoordinates';
 import CircuitOverview from '@/features/circuits/components/CircuitOverview.astro';
 import { isRaceWeekCircuit } from '@/features/circuits/circuitView';
+import { remainingRaces } from '@/lib/raceStatus';
 import CircuitTelemetryProfile from '@/features/circuits/components/CircuitTelemetryProfile.astro';
 import EmptyState from '@/components/page/EmptyState.astro';
 import CircuitWinnersTable from '@/features/circuits/components/CircuitWinnersTable.astro';
@@ -49,7 +50,7 @@ const forecast: ForecastDay[] | null = showForecast && lat !== 0 && lng !== 0
   ? await getWeatherForecast(lat, lng).catch(() => null)
   : null;
 const upcomingRace = circuit && racesResult.status === 'fulfilled'
-  ? racesResult.value.find((r) => r.circuit.circuitKey === circuit.circuitKey && r.status !== 'completed')
+  ? remainingRaces(racesResult.value).find((r) => r.circuit.circuitKey === circuit.circuitKey)
   : undefined;
 const forecastLabels = sessionLabelsForRace(upcomingRace);
 ---

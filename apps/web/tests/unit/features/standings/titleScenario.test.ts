@@ -14,6 +14,7 @@ describe('remainingWeekends', () => {
       { roundNumber: 21, name: 'Qatar Grand Prix', status: 'scheduled' as const, hasSprint: true },
       { roundNumber: 19, name: 'Mexico City Grand Prix', status: 'completed' as const, hasSprint: false },
       { roundNumber: 20, name: 'São Paulo Grand Prix', status: 'sprint_done' as const, hasSprint: true },
+      { roundNumber: 18, name: 'Cancelled Grand Prix', status: 'cancelled' as const, hasSprint: false },
     ];
 
     expect(remainingWeekends(races)).toEqual([

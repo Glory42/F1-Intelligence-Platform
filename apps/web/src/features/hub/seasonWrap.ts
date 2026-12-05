@@ -1,7 +1,8 @@
 import type { Race, SeasonSummary } from '@/types';
+import { allRoundsResolved } from '@/lib/raceStatus';
 
 export function isSeasonComplete(rounds: Race[], lastRace: Race | null): boolean {
-  return lastRace !== null && rounds.length > 0 && rounds.every((race) => race.status === 'completed');
+  return lastRace !== null && allRoundsResolved(rounds);
 }
 
 export function nextSeasonOf(seasons: SeasonSummary[], year: number): SeasonSummary | null {

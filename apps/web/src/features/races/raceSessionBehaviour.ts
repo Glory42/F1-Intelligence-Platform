@@ -1,4 +1,5 @@
 import type { SessionConditions } from './raceView';
+import { SPRINT_DONE_STATUSES } from '@/lib/raceStatus';
 import type { Driver, LapSummary, LongRunRow, QualifyingResult, Race, RaceResult, RaceSession } from '@/types';
 
 export type RacePageKind = 'gp' | 'sprint';
@@ -63,8 +64,6 @@ function gpStatus(race: Race): StatusBadge {
       return { icon: 'timer', label, toneClass: MUTED_TONE };
   }
 }
-
-const SPRINT_DONE_STATUSES: ReadonlySet<Race['status']> = new Set(['sprint_done', 'qualifying_done', 'completed']);
 
 export const SESSION_BEHAVIOUR: Record<RacePageKind, SessionBehaviour> = {
   gp: {

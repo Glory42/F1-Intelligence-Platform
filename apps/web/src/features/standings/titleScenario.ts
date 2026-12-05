@@ -1,4 +1,5 @@
 import { pointsSystem } from '@/lib/f1/championshipMath';
+import { isPending, SPRINT_STILL_TO_RUN } from '@/lib/raceStatus';
 import type { Race } from '@/types';
 
 export type Entrant = 'driver' | 'team';
@@ -31,11 +32,9 @@ export interface ScenarioPick {
   sprint: number | null;
 }
 
-const SPRINT_STILL_TO_RUN = new Set<Race['status']>(['scheduled', 'sprint_qualifying_done']);
-
 export function remainingWeekends(races: Array<Pick<Race, 'roundNumber' | 'name' | 'status' | 'hasSprint'>>): Weekend[] {
   return races
-    .filter((r) => r.status !== 'completed')
+    .filter((r) => isPending(r.status))
     .sort((a, b) => a.roundNumber - b.roundNumber)
     .map((r) => ({ round: r.roundNumber, name: r.name, grandPrix: true, sprint: r.hasSprint && SPRINT_STILL_TO_RUN.has(r.status) }));
 }

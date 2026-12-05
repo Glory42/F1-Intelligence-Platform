@@ -1,7 +1,8 @@
 import pytest
 
 from src.session_kind import (
-    BY_CODE, BY_NAME, RACE, SPRINT, ResultsIngest, Source, is_sprint_weekend, results_ingest_for, source_for,
+    BY_CODE, BY_NAME, RACE, SPRINT, ResultsIngest, Source, is_completed, is_pending, is_sprint_weekend,
+    results_ingest_for, source_for,
 )
 
 
@@ -13,6 +14,15 @@ class TestSprintWeekend:
     @pytest.mark.parametrize("event_format", ["conventional", None])
     def test_anything_else_is_not(self, event_format):
         assert not is_sprint_weekend(event_format)
+
+
+class TestRaceStatus:
+    def test_a_cancelled_race_is_resolved_not_pending(self):
+        assert is_completed("completed")
+        assert not is_pending("completed")
+        assert not is_pending("cancelled")
+        assert is_pending("scheduled")
+        assert is_pending("qualifying_done")
 
 
 class TestRaceSessions:
