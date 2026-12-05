@@ -157,7 +157,7 @@ second unrelated feature needs it.
 - **Compare layout**: `CompareLayout.tsx` separates choosing from comparing: one top bar where each side is
   the entity card itself (photo, number/team, nationality) and opens the search list, plus season/career
   and swap/share; the head-to-head stats sit below. `Swap` swaps the URL pair; `Share` opens the same
-  global share dialog. Circuits use a bespoke `CircuitCompareTool` with the same card-selector, cards
+  global share dialog. Circuits use `CircuitCompareTool` with the same card-selector, cards
   and stats shape, no season/career toggle. `SearchSelect` is the shared picker: the entity card is a
   button with `aria-haspopup`/`aria-controls`, and the search field inside is a combobox
   (`aria-expanded`, `aria-activedescendant`) with arrow/Home/End/Enter/Escape handling; the selected

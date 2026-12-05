@@ -594,7 +594,7 @@ apps/web/
 │   │   ├── compare/
 │   │   │   ├── components/
 │   │   │   │   ├── DriverCompareTool.tsx  # Driver head-to-head comparison: entity-specific config over shared compare pieces
-│   │   │   │   ├── CircuitCompareTool.tsx # Circuit pair from ?a=/?b= (client fetch of both details): top picker, stats, winners, swap/share
+│   │   │   │   ├── CircuitCompareTool.tsx # Circuit pair via useCompareController + a key/id location adapter (?a=monza&b=spa): stats, winners, swap/share
 │   │   │   │   ├── TeamCompareTool.tsx    # Team head-to-head comparison: entity-specific config over shared compare pieces
 │   │   │   │   ├── CompareLayout.tsx      # Top bar with entity-card selectors, year/mode, swap/share + centered stats
 │   │   │   │   ├── ComparisonRow.tsx      # Generic stat comparison bar; shared by Driver/TeamCompareTool
