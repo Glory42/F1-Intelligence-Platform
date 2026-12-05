@@ -37,3 +37,30 @@ def test_is_fixable_matches_having_a_repair_path():
     assert is_fixable("lap_times", "lap_time_present") is True
     assert is_fixable("fp2_long_run_times", "driver_coverage") is False
     assert is_fixable("weird", "x") is False
+
+def test_audit_context_fills_the_issue_row_and_the_canonical_sprint_flag():
+    from src.utils.quality_utils import AuditContext
+    from tests.support.fake_db import FakeConnection
+
+    ctx = AuditContext(FakeConnection([]), {
+        "id": 7, "round_number": 3, "year": 2024, "event_format": "sprint_shootout",
+    })
+
+    ctx.add("qualifying_results", "row_count", "high", "missing rows")
+
+    assert ctx.issues == [{
+        "race_id": 7, "round_number": 3, "year": 2024,
+        "table_name": "qualifying_results", "check_name": "row_count",
+        "severity": "high", "detail": "missing rows", "fixable": True, "is_sprint": True,
+    }]
+
+
+def test_audit_context_scalar_reads_the_first_column():
+    from src.utils.quality_utils import AuditContext
+    from tests.support.fake_db import FakeConnection
+
+    ctx = AuditContext(FakeConnection([{"n": 2}]), {
+        "id": 7, "round_number": 3, "year": 2024, "event_format": "conventional",
+    })
+
+    assert ctx.scalar("SELECT count(*) AS n") == 2

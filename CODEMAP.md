@@ -915,6 +915,7 @@ data-engine/
 │   │   ├── compute_sprint_features.py  # sprint-v3 Prediction spec: weighted-v4's committed weights on sprint_features, stored like a GP
 │   │   ├── import_f1db.py              # Import an extracted F1DB release → history_* tables (weekly GitHub Action or local; skips imported versions)
 │   │   ├── data_quality_audit.py        # Per-table completeness/coverage audit → data_quality_runs/issues
+│   │   ├── data_quality_checks.py       # extended per-race checks, appended through the audit's AuditContext
 │   │   └── data_quality_repair.py       # Re-ingests data for fixable audit issues via weekend_pipeline.repair_plan()
 │   ├── models/
 │   │   ├── gp_v4.json             # weighted-v4's fitted weights (written by scripts/fit_model_v4.py, committed, ADR 0010)
@@ -963,7 +964,7 @@ data-engine/
 │       │                          # run_openf1_job(...): shared resolve/guard/upsert logic for the OpenF1-sourced jobs
 │       │                          # (race control, overtakes, team radio, stints, pit stops); each supplies only a
 │       │                          # table, the session part, an openf1_session record reader and a session_records row mapper
-│       ├── quality_utils.py       # health_from_issues() + is_fixable() (derived from weekend_pipeline.repair_steps)
+│       ├── quality_utils.py       # AuditContext (issue row shape, queries, canonical Sprint predicate) + health_from_issues() + is_fixable() (derived from weekend_pipeline.repair_steps)
 │       └── schedule_window.py     # race_weekend_window(): pure race-weekend window from the FastF1 calendar, no DB
 ├── scripts/                       # One-off/operational scripts: not imported by src/
 │   ├── run_backfill.py            # Historical backfill runner: legacy Ergast jobs < 2018, OpenF1 jobs 2023+, skips 2018–2022
@@ -1001,7 +1002,8 @@ data-engine/
 │   │   └── openf1_fixtures.py      # Loads tests/fixtures/openf1/*.json (recorded Monza 2024/2025, Bahrain 2026 responses)
 │   ├── fixtures/{f1db,openf1,jolpica}/  # Recorded JSON fixtures
 │   ├── test_math_utils.py          # normalize_minmax, bayesian_win_rate, clamp
-│   ├── test_quality_utils.py       # health_from_issues + is_fixable
+│   ├── test_quality_utils.py       # AuditContext issue row + canonical Sprint predicate, health_from_issues + is_fixable
+│   ├── test_data_quality_checks.py # extended checks: stale status, dates, points/positions, laps, stints, sprint predicate
 │   ├── test_weekend_pipeline.py    # plan() per status/format + readiness, chains, due_statuses, repair_plan: pure
 │   ├── test_enrichment_coverage.py # missing(), compound normalisation across sources, coverage query via fake_db
 │   ├── test_session_kind.py        # sprint formats, race sessions by name/code, source_for, results_ingest_for (2018–2022 refused)

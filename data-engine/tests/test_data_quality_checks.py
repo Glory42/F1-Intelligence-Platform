@@ -57,6 +57,7 @@ def test_a_stale_status_is_flagged_and_repairable():
 
     stale = [i for i in issues if i["check_name"] == "stale_status"]
     assert stale and stale[0]["fixable"] is False
+    assert conn.cursors[0].executed[0][0].count("FROM races") == 1
 
 
 def test_missing_session_dates_are_reported_for_a_sprint_weekend():
@@ -64,6 +65,16 @@ def test_missing_session_dates_are_reported_for_a_sprint_weekend():
 
     issues = extended_issues(conn, _race(
         status="scheduled", event_format="sprint", race_date_utc=None,
+        qualifying_date=None, sprint_date=None, sprint_qualifying_date=None,
+    ))
+
+    dates = [i for i in issues if i["check_name"] == "session_dates"]
+    assert len(dates) == 3  # race_date_utc, sprint_date, sprint_qualifying_date
+
+
+def test_sprint_shootout_uses_the_same_sprint_predicate():
+    issues = extended_issues(FakeConnection([]), _race(
+        status="scheduled", event_format="sprint_shootout", race_date_utc=None,
         qualifying_date=None, sprint_date=None, sprint_qualifying_date=None,
     ))
 
