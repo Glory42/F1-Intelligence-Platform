@@ -1,7 +1,7 @@
 import { api } from '@/lib/api';
-import { resolveCareerYear, type YearLink } from '@/lib/careerYear';
-import { resolveTab, seasonTabHref } from '@/lib/pageTabs';
+import type { YearLink } from '@/lib/careerYear';
 import { unwrapSettled } from '@/lib/utils';
+import { loadCareerPageData } from '@/features/career/loadCareerPageData';
 import type { HeadToHeadRow } from '@/components/data/headToHead';
 import type {
   Driver, DriverStanding, PitCrewRanking, TeamDetailResponse, TeamHistory, TeamPitStop, TeamYearStats,
@@ -35,55 +35,60 @@ export interface TeamPageData {
   teamHistory: TeamHistory | null;
 }
 
+interface TeamTabData {
+  detail: TeamDetailResponse;
+  headToHead: TeammateHeadToHead | null;
+  pitCrewRankings: PitCrewRanking[];
+  teamPitStops: TeamPitStop[];
+  teamHistory: TeamHistory | null;
+}
+
 const NONE = Promise.resolve(null);
 
-const NO_TEAM = {
-  detail: null, headToHead: null, pitCrewRankings: [], teamPitStops: [], hasPitCrewData: false, teamHistory: null,
-} satisfies Partial<TeamPageData>;
-
 export async function loadTeamPageData(url: URL, teamId: number, now: Date = new Date()): Promise<TeamPageData> {
-  const tab = resolveTab(url, TEAM_TABS);
-  const requested = url.searchParams.get('year');
-  const yearLinksOf = (career: TeamYearStats[]): YearLink[] =>
-    career.map((y) => ({ year: y.year, href: seasonTabHref(url, TEAM_TABS, tab, y.year, `/teams/${y.teamId}`) }));
-  const failed = (error: string, year: number, career: TeamYearStats[]): TeamPageData =>
-    ({ ...NO_TEAM, tab, year, error, career, yearLinks: yearLinksOf(career) });
-  const fallbackYear = Number(requested ?? now.getFullYear());
+  const frame = await loadCareerPageData<TeamYearStats, TeamTabData>({
+    tabs: TEAM_TABS,
+    id: teamId,
+    url,
+    now,
+    fetchCareer: api.getTeamCareer,
+    seasonId: (career, year) => career.find((entry) => entry.year === year)?.teamId ?? teamId,
+    pathFor: (career, year) => `/teams/${career.find((entry) => entry.year === year)?.teamId ?? teamId}`,
+    missingMessage: 'Team has no career records',
+    fetchTab: async ({ tab, year, seasonId }) => {
+      const [detailResult, standingsResult, rankingsResult, stopsResult, historyResult] = await Promise.allSettled([
+        api.getTeamById(teamId, year),
+        tab === 'season' ? api.getDriverStandings(year) : NONE,
+        tab === 'pit-crew' ? api.getPitCrewRankings(year) : NONE,
+        tab === 'pit-crew' ? api.getTeamPitStops(seasonId, year) : NONE,
+        tab === 'history' ? api.getTeamHistory(teamId) : NONE,
+      ]);
+      if (detailResult.status === 'rejected') throw detailResult.reason;
+      const detail = detailResult.value;
+      return {
+        detail,
+        headToHead: teammateHeadToHead(detail, unwrapSettled(standingsResult, null) ?? []),
+        pitCrewRankings: unwrapSettled(rankingsResult, null) ?? [],
+        teamPitStops: unwrapSettled(stopsResult, null) ?? [],
+        teamHistory: unwrapSettled(historyResult, null),
+      };
+    },
+  });
 
-  let career: TeamYearStats[];
-  try {
-    career = await api.getTeamCareer(teamId);
-  } catch (e) {
-    return failed(errorMessage(e), fallbackYear, []);
-  }
-  const year = resolveCareerYear(career.map((y) => y.year), requested ? Number(requested) : null, now.getFullYear());
-  if (year == null) return failed('Team has no career records', fallbackYear, career);
-
-  // Team ids are season-scoped, so per-season endpoints take the id that team had that year.
-  const seasonTeamId = career.find((y) => y.year === year)?.teamId ?? teamId;
-  const [detailResult, standingsResult, rankingsResult, stopsResult, historyResult] = await Promise.allSettled([
-    api.getTeamById(teamId, year),
-    tab === 'season' ? api.getDriverStandings(year) : NONE,
-    tab === 'pit-crew' ? api.getPitCrewRankings(year) : NONE,
-    tab === 'pit-crew' ? api.getTeamPitStops(seasonTeamId, year) : NONE,
-    tab === 'history' ? api.getTeamHistory(teamId) : NONE,
-  ]);
-  if (detailResult.status === 'rejected') return failed(errorMessage(detailResult.reason), year, career);
-
-  const detail = detailResult.value;
-  const pitCrewRankings = unwrapSettled(rankingsResult, null) ?? [];
+  const detail = frame.detail?.detail ?? null;
+  const pitCrewRankings = frame.detail?.pitCrewRankings ?? [];
   return {
-    tab,
-    year,
-    yearLinks: yearLinksOf(career),
-    error: null,
-    career,
+    tab: frame.tab as TeamTab,
+    year: frame.year,
+    yearLinks: frame.yearLinks,
+    error: frame.error,
+    career: frame.career,
     detail,
-    headToHead: teammateHeadToHead(detail, unwrapSettled(standingsResult, null) ?? []),
+    headToHead: frame.detail?.headToHead ?? null,
     pitCrewRankings,
-    teamPitStops: unwrapSettled(stopsResult, null) ?? [],
-    hasPitCrewData: pitCrewRankings.some((r) => r.team.id === detail.team.id),
-    teamHistory: unwrapSettled(historyResult, null),
+    teamPitStops: frame.detail?.teamPitStops ?? [],
+    hasPitCrewData: detail ? pitCrewRankings.some((ranking) => ranking.team.id === detail.team.id) : false,
+    teamHistory: frame.detail?.teamHistory ?? null,
   };
 }
 
@@ -107,8 +112,4 @@ function teammateHeadToHead(detail: TeamDetailResponse, standings: DriverStandin
       { label: 'Races', v1: d1.stats.racesEntered, v2: d2.stats.racesEntered },
     ],
   };
-}
-
-function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : 'Failed to load team';
 }

@@ -6,19 +6,13 @@ import StatTiles from '@/components/data/StatTiles.astro';
 import EmptyState from '@/components/page/EmptyState.astro';
 import F1dbCredit from '@/features/history/components/F1dbCredit.astro';
 import { f1dbCountryFlag, f1dbCountryName } from '@/features/history/f1dbCountries';
-import { api } from '@/lib/api';
+import { loadHistoryDriverProfile } from '@/features/history/loadHistoryProfile';
 import { describe } from '@/lib/seo';
 import { missingPageStatus } from '@/lib/renderHealth';
 import type { HistoryDriverProfile } from '@/types';
 
 const { f1dbId } = Astro.params;
-
-let profile: HistoryDriverProfile | null = null;
-try {
-  profile = f1dbId ? await api.getHistoryDriverProfile(f1dbId) : null;
-} catch {
-  profile = null;
-}
+const profile = await loadHistoryDriverProfile(f1dbId);
 Astro.response.status = missingPageStatus(profile !== null);
 
 const firsts = profile ? [
