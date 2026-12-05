@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { describe } from '@/lib/seo';
-import { api } from '@/lib/api';
-import type { PredictionHistoryItem, IntelStandingRow, SeasonSummary, SprintPredictionResponse, PredictionResponse, ModelInfo, SeasonAccuracy, AccuracyBreakdowns, PreQualiForecast } from '@/types';
 import PageHeader from '@/components/page/PageHeader.astro';
 import PageTabs from '@/components/page/PageTabs.astro';
 import EmptyState from '@/components/page/EmptyState.astro';
@@ -11,64 +9,19 @@ import { GP_ACCENT, SPRINT_ACCENT } from '@/features/predictions/types';
 import UpcomingPredictionPanel from '@/features/predictions/components/UpcomingPredictionPanel.astro';
 import ModelRatingsTable from '@/features/predictions/components/ModelRatingsTable.astro';
 import Scorecard from '@/features/predictions/components/Scorecard.astro';
-import { resolveTab, seasonTabHref } from '@/lib/pageTabs';
-import { unwrapSettled } from '@/lib/utils';
-import { seasonYearFrom } from '@/lib/activeSeason';
+import { loadPredictionHubData, PREDICTION_TABS } from '@/features/predictions/loadPredictionHubData';
+import { seasonTabHref } from '@/lib/pageTabs';
 
-const TABS = [
-  { id: 'upcoming', label: 'Upcoming' },
-  { id: 'scorecard', label: 'Scorecard' },
-] as const;
-
-const tab = resolveTab(Astro.url, TABS);
-
-let seasons: SeasonSummary[] = [];
-try { seasons = await api.getSeasons(); } catch {}
-const year = seasonYearFrom(Astro.url, seasons);
-
-let upcoming: PredictionResponse | null = null;
-let upcomingSprint: SprintPredictionResponse | null = null;
-let preQuali: PreQualiForecast | null = null;
-let standings: IntelStandingRow[] = [];
-let modelInfo: ModelInfo | null = null;
-let history: PredictionHistoryItem[] = [];
-let seasonAccuracy: SeasonAccuracy[] = [];
-let breakdowns: AccuracyBreakdowns | null = null;
-
-if (tab === 'upcoming') {
-  const [upcomingResult, standingsResult, modelInfoResult, preQualiResult] = await Promise.allSettled([
-    api.getUpcomingPrediction(),
-    api.getIntelStandings(year),
-    api.getModelInfo(),
-    api.getUpcomingPreQuali(),
-  ]);
-  upcoming = unwrapSettled(upcomingResult, null);
-  // Until qualifying, the next GP shows the forecast made from the lineup of the race before it.
-  preQuali = upcoming ? null : unwrapSettled(preQualiResult, null);
-  standings = unwrapSettled(standingsResult, []);
-  modelInfo = unwrapSettled(modelInfoResult, null);
-
-  if (upcoming?.race.hasSprint) {
-    // Never substitute another weekend's sprint when this one has no prediction yet.
-    try { upcomingSprint = await api.getSprintByRaceId(upcoming.race.id); } catch {}
-  } else {
-    try { upcomingSprint = await api.getSprintUpcoming(); } catch {}
-  }
-} else {
-  const [historyResult, accuracyResult, breakdownsResult] = await Promise.allSettled([
-    api.getPredictionHistory(year),
-    api.getPredictionAccuracy(),
-    api.getPredictionBreakdowns(year),
-  ]);
-  history = unwrapSettled(historyResult, []);
-  seasonAccuracy = unwrapSettled(accuracyResult, []);
-  breakdowns = unwrapSettled(breakdownsResult, null);
-}
-
-const gpVersion = upcoming?.modelVersion ?? modelInfo?.gpVersion ?? 'weighted-v4';
+const {
+  tab, year, seasons, panels, standings, modelInfo, history, seasonAccuracy, breakdowns,
+} = await loadPredictionHubData(Astro.url);
+const sprintPanel = panels.find((p) => p.kind === 'sprint') ?? null;
+const gpPanel = panels.find((p) => p.kind === 'gp') ?? null;
+const preQualiPanel = panels.find((p) => p.kind === 'pre-quali') ?? null;
+const gpVersion = gpPanel?.modelVersion ?? modelInfo?.gpVersion ?? 'weighted-v4';
 ---
 
-<BaseLayout title={tab === 'scorecard' ? `${year} Prediction Scorecard` : 'Predictions'} description={tab === 'scorecard' ? describe(`${year} prediction scorecard: the model’s race-by-race accuracy against pole and equal-chance baselines.`) : describe(upcoming ? `Win probabilities for the ${upcoming.race.name}: the weighted model’s grid, podium and confidence.` : 'Formula 1 race predictions: win and podium probabilities from the weighted model.')}>
+<BaseLayout title={tab === 'scorecard' ? `${year} Prediction Scorecard` : 'Predictions'} description={tab === 'scorecard' ? describe(`${year} prediction scorecard: the model’s race-by-race accuracy against pole and equal-chance baselines.`) : describe(gpPanel ? `Win probabilities for the ${gpPanel.race.name}: the weighted model’s grid, podium and confidence.` : 'Formula 1 race predictions: win and podium probabilities from the weighted model.')}>
   <div class="space-y-6">
     <PageHeader
       kicker="./predictions"
@@ -76,59 +29,53 @@ const gpVersion = upcoming?.modelVersion ?? modelInfo?.gpVersion ?? 'weighted-v4
       subtitle={tab === 'scorecard' ? 'how the model did, race by race' : `model ${gpVersion}`}
     >
       {tab === 'scorecard' && (
-        <YearSelect slot="aside" years={seasons} currentYear={year} hrefFor={(y: number) => seasonTabHref(Astro.url, TABS, tab, y)} />
+        <YearSelect slot="aside" years={seasons} currentYear={year} hrefFor={(y: number) => seasonTabHref(Astro.url, PREDICTION_TABS, tab, y)} />
       )}
     </PageHeader>
 
-    <PageTabs tabs={TABS} active={tab} label="Predictions views" />
+    <PageTabs tabs={PREDICTION_TABS} active={tab} label="Predictions views" />
 
     {tab === 'upcoming' ? (
       <div class="space-y-10">
-        {upcoming || upcomingSprint || preQuali ? (
-          <div class={`grid gap-4 ${(upcoming ?? preQuali) && upcomingSprint ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
-            {upcomingSprint && (
+        {gpPanel || sprintPanel || preQualiPanel ? (
+          <div class={`grid gap-4 ${(gpPanel ?? preQualiPanel) && sprintPanel ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
+            {sprintPanel && (
               <UpcomingPredictionPanel
-                winnerName={upcomingSprint.predictedWinner.fullName}
-                teamName={upcomingSprint.predictedWinner.team.name}
-                drivers={upcomingSprint.drivers}
-                modelVersion={upcomingSprint.modelVersion}
+                drivers={sprintPanel.drivers}
+                modelVersion={sprintPanel.modelVersion}
                 accent={SPRINT_ACCENT}
-                kicker={`./sprint · ${upcomingSprint.race.name}`}
+                kicker={`./sprint · ${sprintPanel.race.name}`}
                 showZap
-                detailHref={`/races/${upcomingSprint.race.id}/sprint`}
+                detailHref={`/races/${sprintPanel.race.id}/sprint`}
                 detailLabel="detail →"
                 winnerLabel="predicted sprint winner"
                 confidenceLabel="sprint confidence"
                 topBorder
               />
             )}
-            {upcoming && (
+            {gpPanel && (
               <UpcomingPredictionPanel
-                winnerName={upcoming.predictedWinner.fullName}
-                teamName={upcoming.predictedWinner.team.name}
-                drivers={upcoming.drivers}
-                modelVersion={upcoming.modelVersion}
+                drivers={gpPanel.drivers}
+                modelVersion={gpPanel.modelVersion}
                 accent={GP_ACCENT}
-                kicker={`${upcoming.race.hasSprint ? '⬟ grand prix · ' : './next race · '}${upcoming.race.name}`}
-                detailHref={`/prediction/${upcoming.race.id}`}
+                kicker={`${gpPanel.race.hasSprint ? '⬟ grand prix · ' : './next race · '}${gpPanel.race.name}`}
+                detailHref={`/prediction/${gpPanel.race.id}`}
                 detailLabel="full prediction →"
                 winnerLabel="predicted winner"
                 confidenceLabel="model confidence"
               />
             )}
-            {preQuali && (
+            {preQualiPanel && (
               <UpcomingPredictionPanel
-                winnerName={preQuali.drivers[0].driver.fullName}
-                teamName={preQuali.drivers[0].driver.team.name}
-                drivers={preQuali.drivers}
-                modelVersion={preQuali.modelVersion}
+                drivers={preQualiPanel.drivers}
+                modelVersion={preQualiPanel.modelVersion}
                 accent={GP_ACCENT}
-                kicker={`./before qualifying · ${preQuali.race.name}`}
-                detailHref={`/races/${preQuali.race.id}`}
+                kicker={`./before qualifying · ${preQualiPanel.race.name}`}
+                detailHref={`/races/${preQualiPanel.race.id}`}
                 detailLabel="race →"
                 winnerLabel="favourite before qualifying"
                 confidenceLabel="confidence before qualifying"
-                note={preQuali.modelVersion === 'pre-season-v1' ? 'Preseason: no races yet this season, so this forecast is wider than a mid-season one.' : undefined}
+                note={preQualiPanel.modelVersion === 'pre-season-v1' ? 'Preseason: no races yet this season, so this forecast is wider than a mid-season one.' : undefined}
               />
             )}
           </div>

@@ -6,8 +6,9 @@ import type { HomeFact } from '../types';
 import { nextSession, weekendSessions } from '@/features/hub/nextSession';
 import { countdownText, parseCountdownDate } from '@/lib/countdown';
 import { getTeamColor } from '@/lib/f1/teamColors';
+import { currentForecast } from '@/features/predictions/currentForecast';
 import type { LabelledForecastDay } from '@/features/circuits/weather';
-import type { Driver, PreQualiForecast, PredictionResponse, Race } from '@/types';
+import type { PreQualiForecast, PredictionResponse, Race } from '@/types';
 
 interface Props {
   race: Race | null;
@@ -23,14 +24,9 @@ const raceSeasonYear = race ? Number(race.raceDate.slice(0, 4)) : null;
 const session = race ? nextSession(race, today) : null;
 const schedule = race ? weekendSessions(race, today) : [];
 const countdownInitial = session ? countdownText(parseCountdownDate(session.date), today) : '';
-type Favourite = { driver: Driver; winProbability: string; podiumProbability: string | null };
-const predicted: Favourite[] | null = prediction && race && prediction.race.id === race.id ? prediction.drivers : null;
-// Before qualifying, the forecast over the previous race's lineup stands in for the prediction.
-const forecast: Favourite[] | null = !predicted && preQuali && race && preQuali.race.id === race.id
-  ? preQuali.drivers.map((d) => ({ ...d, podiumProbability: null }))
-  : null;
-const beforeQualifying = forecast !== null;
-const favourites = [...(predicted ?? forecast ?? [])]
+const current = currentForecast(race, prediction, preQuali);
+const beforeQualifying = current?.beforeQualifying ?? false;
+const favourites = [...(current?.drivers ?? [])]
   .sort((a, b) => Number(b.winProbability) - Number(a.winProbability)).slice(0, 3);
 const leaderProbability = Number(favourites[0]?.winProbability ?? 1);
 
@@ -113,7 +109,7 @@ const facts = race
 
       <div>
         <p class="mb-2 text-[12px] text-muted-foreground">
-          Model favourites{beforeQualifying && ' · before qualifying'}{preQuali?.modelVersion === 'pre-season-v1' && ' · preseason, wider uncertainty'}
+          Model favourites{beforeQualifying && ' · before qualifying'}{beforeQualifying && current?.modelVersion === 'pre-season-v1' && ' · preseason, wider uncertainty'}
         </p>
         {favourites.length > 0 ? (
           <ol class="space-y-1.5">

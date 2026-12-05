@@ -359,7 +359,7 @@ apps/web/
 │   │   └── config.ts              # Astro Content Layer: docs collection via glob('../../docs'), excluding adr/ + plans/
 │   ├── pages/                     # File-based routes
 │   │   ├── index.astro            # Home: season progress strip + next race, last race (Recap), championship blocks
-│   │   ├── prediction.astro       # Tabs: Upcoming (GP + sprint panels, model ratings) · Scorecard (history, calibration, Brier, breakdowns)
+│   │   ├── prediction.astro       # Tabs: Upcoming (GP + sprint panels, model ratings) · Scorecard (history, calibration, Brier, breakdowns); loads via loadPredictionHubData
 │   │   ├── prediction/[id].astro  # Historical GP prediction: contribution breakdown, radar compare, what-if lab
 │   │   ├── 404.astro              # Interactive race-control hero, search, popular pages, noindex (status 404)
 │   │   ├── 500.astro              # Interactive race-control hero, retry, report, popular pages, noindex (status 500)
@@ -456,6 +456,8 @@ apps/web/
 │   │   │   ├── buildPredictionPageData.ts  # buildPredictionPageData(kind, raceId): the fetch/winner-pick/
 │   │   │   │                          #   view-model assembly both prediction/[id].astro and prediction/sprint/[id].astro
 │   │   │   │                          #   call; returns facts + a slim PREDICTION_BEHAVIOUR axis (fetchers, weights, meta, date field)
+│   │   │   ├── loadPredictionHubData.ts # one fetch/assembly for /prediction: tabs, season, panels (sprint → GP → pre-quali), standings, history, accuracy
+│   │   │   ├── currentForecast.ts      # currentForecast(): Prediction vs pre-quali for one Race; forecastDrivers(): the page's ForecastDriver rows
 │   │   │   ├── predictionCopy.ts       # PREDICTION_COPY[kind]: all GP-vs-sprint wording (titles, kicker, labels, headings, blurbs); the views own it
 │   │   │   ├── calibration.ts          # combineCalibration(): sums the API's per-season bins into one all-seasons chart
 │   │   │   └── components/
@@ -695,7 +697,7 @@ apps/web/
 │   │   │   └── f1/                           # predictionMath (all exports), predictionTerms, championshipMath, teamColors, teamLogos, tyres
 │   │   ├── features/races/ · features/telemetry/  # calendar, raceCalendarFeed, raceView + raceEventTabs, gridPenalties, weatherSpells, raceEventDisplay, tyreDegradation, pitBattles · telemetryCompare, trackMap
 │   │   ├── features/predictions/
-│   │   │   └── buildPredictionPageData.test.ts / predictionCopy.test.ts / calibration.test.ts / drift.test.ts  # GP + sprint page data, copy table, all-season bins, drift tolerance
+│   │   │   └── buildPredictionPageData.test.ts / loadPredictionHubData.test.ts / currentForecast.test.ts / predictionCopy.test.ts / calibration.test.ts / drift.test.ts  # page data, hub loaders, forecast choice, copy table, all-season bins, drift tolerance
 │   │   ├── features/{drivers,teams,races,history}/load*PageData.test.ts  # page-data loaders, `node` env, MSW-stubbed API
 │   │   ├── features/history/
 │   │   │   └── historyView.test.ts / f1dbCountries.test.ts  # pure, `node` env: bars, holders, rates, chases, month-day, lineage, flags
