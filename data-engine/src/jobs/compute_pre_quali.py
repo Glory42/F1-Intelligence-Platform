@@ -4,29 +4,22 @@ lineup of the race just run, fitted separately (src/models/gp_v4_prequali.json; 
 no earlier race, so it uses the new season's entry list with prior-season form and is tagged pre-season-v1.
 The post-qualifying Prediction replaces it on the page; it stays stored so the page can show how each driver's
 chance moved."""
+from dataclasses import replace
 from typing import Any, Optional
 
 from src.db.client import get_conn
-from src.jobs.compute_features import model_rows
 from src.utils.gp_features_v4 import QUALI_TIME_COLS, pre_quali_features, preseason_features
 from src.utils.gp_model_v4 import (
-    PRE_QUALI_MODEL_VERSION, PRE_SEASON_MODEL_VERSION, DriverPrediction, history_start, load_pre_quali, predict,
+    PRE_QUALI_MODEL_VERSION, PRE_SEASON_MODEL_VERSION, load_pre_quali,
 )
-from src.utils.race_history import load_history
-from src.utils.upsert import upsert
+from src.utils.prediction_run import PredictionJob, PredictionWrite, prediction_for
 
-TABLE = "pre_quali_predictions"
-
-
-def write_forecast(conn: Any, race_id: int, predictions: list[DriverPrediction], version: str) -> None:
-    rows = [{**row, "model_version": version} for row in model_rows(race_id, predictions)]
-    upsert(conn, TABLE, rows, ["race_id", "driver_id"], commit=False)
-    with conn.cursor() as cur:
-        cur.execute(
-            f"DELETE FROM {TABLE} WHERE race_id = %s AND NOT (driver_id = ANY(%s))",
-            (race_id, [r["driver_id"] for r in rows]),
-        )
-    conn.commit()
+PRE_QUALI_WRITE = PredictionWrite(
+    version=PRE_QUALI_MODEL_VERSION,
+    features_table="pre_quali_predictions",
+    predictions_table=None,
+    version_per_driver=True,
+)
 
 
 def _next_race(conn: Any, race_id: int) -> Optional[dict[str, Any]]:
@@ -65,25 +58,23 @@ def run(race_id: int) -> None:
         if target is None:
             print("  [SKIP] the season's last race: nothing left to forecast")
             return
-        if committed.is_in_sample(target["race_date"]):
-            print(f"  [SKIP] race {target['id']} is inside the committed fit (trained to {committed.trained_to}): "
-                  f"run scripts/backfill_all_predictions.py --from {target['year']} to rebuild it out-of-sample")
-            return
         opener = target.get("round_number") == 1
         if opener:
             lineup = _season_drivers(conn, target["year"])
             if not lineup:
                 print(f"  [SKIP] no {target['year']} entry list yet for the season opener")
                 return
+
             def field_of(h: Any, rid: int) -> dict[int, dict[str, float]]:
                 return preseason_features(h, rid, lineup)
 
             version = PRE_SEASON_MODEL_VERSION
         else:
             field_of, version = pre_quali_features, PRE_QUALI_MODEL_VERSION
-        history = load_history(conn, since=history_start(target["year"]), until=target["race_date"])
-        predictions = predict(history, target["id"], committed.model, field_of)
-        write_forecast(conn, target["id"], predictions, version)
+        job = PredictionJob(replace(PRE_QUALI_WRITE, version=version), committed, field_of)
+        predictions = prediction_for(conn, target["id"], target, job)
+        if predictions is None:
+            return
         top = predictions[0]
         print(f"  race {target['id']}: {len(predictions)} drivers ({version}); favourite "
               f"driver_id={top.driver_id} (p={top.probability:.3f})")

@@ -4,9 +4,11 @@ import numpy as np
 import pytest
 
 from src.jobs import compute_features
+from src.utils import prediction_run
 from src.utils.conditional_logit import LogitModel
 from src.utils.gp_features_v4 import GP_V4_FEATURES, gp_features
 from src.utils.gp_model_v4 import CommittedFit, predict
+from src.utils.prediction_run import prediction_rows
 from tests.support.fake_db import FakeConnection
 from tests.support.race_history import sample_history
 
@@ -24,7 +26,7 @@ def _committed(trained_to: date = date(2026, 3, 20)) -> CommittedFit:
 
 class TestPredictionRows:
     def test_store_each_features_value_and_contribution_with_the_probability_and_rank(self):
-        rows = compute_features.prediction_rows(3, predict(sample_history(), 3, _model()))
+        rows = prediction_rows(3, predict(sample_history(), 3, _model()))
 
         assert [r["predicted_position"] for r in rows] == [1, 2, 3, 4]
         row = next(r for r in rows if r["driver_id"] == 3)
@@ -36,7 +38,7 @@ class TestPredictionRows:
     def test_the_stored_probability_is_what_the_backtest_scores(self):
         model, history = _model(), sample_history()
 
-        rows = compute_features.prediction_rows(3, predict(history, 3, model))
+        rows = prediction_rows(3, predict(history, 3, model))
 
         expected = model.probabilities(gp_features(history, 3))
         assert {r["driver_id"]: r["win_probability"] for r in rows} == pytest.approx(expected, abs=1e-5)
@@ -44,8 +46,8 @@ class TestPredictionRows:
     def test_stores_each_driver_s_podium_chance_seeded_by_race_so_a_rerun_writes_the_same(self):
         predictions = predict(sample_history(), 3, _model())
 
-        rows = compute_features.prediction_rows(3, predictions)
-        again = compute_features.prediction_rows(3, predictions)
+        rows = prediction_rows(3, predictions)
+        again = prediction_rows(3, predictions)
 
         podium = [r["podium_probability"] for r in rows]
         assert podium == [r["podium_probability"] for r in again]
@@ -58,7 +60,7 @@ class _Writes:
     def __init__(self, monkeypatch):
         self.upserts: list[tuple] = []
         monkeypatch.setattr(
-            compute_features, "upsert",
+            prediction_run, "upsert",
             lambda conn, table, rows, conflict, commit=True: self.upserts.append((table, rows, conflict, commit)),
         )
 
@@ -69,7 +71,7 @@ def _run(monkeypatch, committed: CommittedFit, race=None):
     monkeypatch.setattr(compute_features, "get_conn", lambda: conn)
     monkeypatch.setattr(compute_features, "load_committed", lambda: committed)
     monkeypatch.setattr(
-        compute_features, "load_history",
+        prediction_run, "load_history",
         lambda c, since, until: windows.append((since, until)) or sample_history(),
     )
     writes = _Writes(monkeypatch)
