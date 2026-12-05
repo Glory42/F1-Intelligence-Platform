@@ -47,6 +47,7 @@
     /* SVG chart chrome */
     --chart-grid:   0 0% 100% / 0.06;
     --chart-axis:   0 0% 100% / 0.35;
+    --chart-bar:    0 0% 100% / 0.08;
   }
 
   .dark {
@@ -104,6 +105,7 @@
     --text-secondary: 0 0% 35%;
     --chart-grid: 0 0% 0% / 0.08;
     --chart-axis: 0 0% 0% / 0.35;
+    --chart-bar: 0 0% 0% / 0.14;
     color-scheme: light;
   }
 }
