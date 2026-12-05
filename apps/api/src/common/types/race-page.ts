@@ -4,7 +4,6 @@ import type { RaceControlMessage, RaceOvertake, TeamRadioClip } from './race-eve
 import type {
   LapSummary, LongRunRow, QualifyingResult, Race, RaceResult, RaceSession,
 } from './races';
-import type { SprintResult } from './sprint';
 import type { StrategyInsightsResponse, StrategyResponse } from './strategy';
 
 export type RacePagePredictionRow = {
@@ -27,25 +26,16 @@ export type RacePageEvents = {
   insights: StrategyInsightsResponse | null;
 };
 
-type RacePageBase = {
+// One page shape for both sessions: `qualifying` is the GP sheet or the sprint's SQ grid, already
+// normalised. Sprint `results` may still carry grid-only rows for a web build from before this shape.
+export type RacePageResponse = {
+  session: RaceSession;
   race: Race;
+  results: RaceResult[];
+  qualifying: QualifyingResult[];
   laps: LapSummary[];
   prediction: RacePagePrediction | null;
+  longRuns: LongRunRow[];
   events: RacePageEvents;
   circuitHistory: CircuitHistoryItem[];
 };
-
-export type RacePageResponse =
-  | (RacePageBase & {
-      session: 'race';
-      results: RaceResult[];
-      qualifying: QualifyingResult[];
-      longRuns: LongRunRow[];
-    })
-  | (RacePageBase & {
-      session: 'sprint';
-      // Raw sprint rows (grid-only rows included): the page derives its SQ grid from them.
-      results: SprintResult[];
-      qualifying: [];
-      longRuns: [];
-    });

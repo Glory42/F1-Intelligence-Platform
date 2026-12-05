@@ -1,5 +1,5 @@
 import type {
-  CircuitHistoryItem, Driver, DriverPrediction, LapSummary, QualifyingResult, RaceResult, SprintResult,
+  CircuitHistoryItem, Driver, DriverPrediction, LapSummary, RaceResult,
 } from '@/types';
 import { formatMs } from '@/lib/utils';
 
@@ -50,23 +50,4 @@ export function circuitYearItems(history: CircuitHistoryItem[], session: 'race' 
 
 export function driverMapOf(results: Array<Pick<RaceResult, 'driverId' | 'driver'>>): Map<number, Driver> {
   return new Map(results.map((r) => [r.driverId, r.driver]));
-}
-
-// Sprint qualifying times live on the sprint result row; reshaped so QualifyingGrid can render them.
-export function sprintQualifyingGrid(results: SprintResult[]): QualifyingResult[] {
-  return [...results]
-    .sort((a, b) => a.gridPosition - b.gridPosition)
-    .map((r) => ({
-      id: r.id,
-      driverId: r.driverId,
-      gridPosition: r.gridPosition,
-      q1TimeMs: r.sq1TimeMs ?? null,
-      q2TimeMs: r.sq2TimeMs ?? null,
-      q3TimeMs: r.sq3TimeMs ?? null,
-      sector1Ms: r.sqSector1Ms ?? null,
-      sector2Ms: r.sqSector2Ms ?? null,
-      sector3Ms: r.sqSector3Ms ?? null,
-      speedSt: r.sqSpeedSt ?? null,
-      driver: r.driver,
-    }));
 }

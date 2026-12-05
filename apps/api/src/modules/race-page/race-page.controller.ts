@@ -1,8 +1,8 @@
 import { RACE_SESSION } from '../../common/session';
 import { raceRoute } from '../../common/route';
-import { RacePageService } from './race-page.service';
+import { SessionPageService } from './session-page.service';
 
-const service = new RacePageService();
+const service = new SessionPageService();
 
 export const RacePageController = {
   getPage: raceRoute({
