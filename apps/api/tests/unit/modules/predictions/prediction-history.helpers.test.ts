@@ -41,7 +41,10 @@ function race(id: number, raceDate: string, status: RaceStatus): typeof races.$i
 }
 
 function predRow(raceId: number, raceDate: string, status: RaceStatus, d: typeof drivers.$inferSelect): HistoryPredictionRow {
-  return { race: race(raceId, raceDate, status), circuit, driver: d, team, computedAt: new Date(`${raceDate}T12:00:00Z`) };
+  return {
+    race: race(raceId, raceDate, status), circuit, driver: d, team,
+    computedAt: new Date(`${raceDate}T12:00:00Z`), modelVersion: 'weighted-v4',
+  };
 }
 
 const GP_DONE = (s: string) => s === 'completed';
@@ -83,6 +86,7 @@ describe('buildHistoryItems', () => {
     expect(item.winProbability).toBe('0.55');
     expect(item.actualWinner?.code).toBe('VER');
     expect(item.isSprint).toBe(false);
+    expect(item.modelVersion).toBe('weighted-v4');
   });
 
   test('records the actual winner predicted position when the prediction missed', () => {

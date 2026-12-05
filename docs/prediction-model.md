@@ -287,6 +287,14 @@ race's worth of rows, tagged with the new model version).
 For races without qualifying data, `compute_features` cannot run: those races have no predictions.
 
 
+## Model versions
+
+Every version's feature list lives in `docs/models.json`, mirrored by `gp_model_v4.MODEL_SPECS` and the
+API's `MODEL_FEATURE_SPECS`; pytest's `test_model_catalog.py` and the API's `feature-manifest.test.ts`
+pin both to the fixture. A Prediction's `modelVersion` selects its feature list and page label, so the
+API and the site never infer the era from the race year. `weighted-legacy-v1` stores six features; the
+page hides its weights and What-If Lab because that fit is per Season and not committed.
+
 ## 2010–2017 (`weighted-legacy-v1`)
 
 The GP data for 2010–2017 has qualifying times and race results but no lap times, so `team_race_pace`

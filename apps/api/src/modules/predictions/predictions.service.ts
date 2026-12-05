@@ -7,6 +7,7 @@ import {
 import type { AccuracyBreakdowns, PredictionHistoryItem, IntelStandingRow, ModelInfo, SeasonAccuracy } from '../../common/types';
 import { resolveSeason } from '../../common/standings';
 import { GP, SPRINT, isDone, type AnySessionKind } from '../../common/session-kind';
+import { CURRENT_MODEL_VERSIONS } from '../../common/feature-manifest';
 import { aggregateAccuracyBySeason } from './accuracy.helpers';
 import { buildAccuracyBreakdowns, buildBreakdownRaces, type GridRow } from './accuracy-breakdowns.helpers';
 import { CalibrationService } from './calibration.service';
@@ -66,6 +67,7 @@ export class PredictionsService {
         driver: drivers,
         team: teams,
         computedAt: table.computedAt,
+        modelVersion: table.modelVersion,
       })
       .from(table)
       .innerJoin(races, eq(table.raceId, races.id))
@@ -213,8 +215,8 @@ export class PredictionsService {
         .limit(1),
     ]);
     return {
-      gpVersion: gp[0]?.version ?? 'weighted-v4',
-      sprintVersion: sprint[0]?.version ?? 'sprint-v3',
+      gpVersion: gp[0]?.version ?? CURRENT_MODEL_VERSIONS.gp,
+      sprintVersion: sprint[0]?.version ?? CURRENT_MODEL_VERSIONS.sprint,
     };
   }
 }

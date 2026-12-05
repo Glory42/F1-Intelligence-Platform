@@ -16,6 +16,7 @@ function item(overrides: Partial<PredictionHistoryItem>): PredictionHistoryItem 
     actualWinnerPredictedPosition: null,
     computedAt: '2025-06-01T00:00:00.000Z',
     isSprint: false,
+    modelVersion: 'weighted-v4',
     ...overrides,
   };
 }

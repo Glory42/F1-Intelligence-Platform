@@ -154,7 +154,7 @@ export const predictionHistory: PredictionHistoryItem[] = [
     raceId: 1, raceName: 'Italian Grand Prix', raceDate: '2025-09-07', roundNumber: 16, circuit,
     predictedWinner: driver, actualWinner: driver, winProbability: '0.62000',
     correct: true, computedAt: '2025-09-07T12:00:00.000Z', isSprint: false,
-    actualWinnerPredictedPosition: 1,
+    actualWinnerPredictedPosition: 1, modelVersion: 'weighted-v4',
   },
 ];
 

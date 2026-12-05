@@ -39,7 +39,10 @@ function race(id: number, status: (typeof races.$inferSelect)['status']): typeof
 }
 
 function row(raceId: number): HistoryPredictionRow {
-  return { race: race(raceId, 'completed'), circuit, driver, team, computedAt: new Date('2025-03-01T12:00:00Z') };
+  return {
+    race: race(raceId, 'completed'), circuit, driver, team,
+    computedAt: new Date('2025-03-01T12:00:00Z'), modelVersion: 'weighted-v4',
+  };
 }
 
 function scored(circuitKey: string, teamKey: string, gridPosition: number | null, correct: boolean, brier: number): BreakdownRace {

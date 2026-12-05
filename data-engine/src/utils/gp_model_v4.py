@@ -11,7 +11,7 @@ from typing import Any, Callable, Optional, Sequence
 import numpy as np
 
 from src.utils.conditional_logit import LogitModel, fit_conditional_logit
-from src.utils.gp_features_v4 import GP_V4_FEATURES, PRE_QUALI_FEATURES, gp_features
+from src.utils.gp_features_v4 import GP_V4_FEATURES, LEGACY_FEATURES, PRE_QUALI_FEATURES, gp_features
 from src.utils.race_history import RaceHistory
 
 GP_V4_MODEL_VERSION = "weighted-v4"
@@ -22,12 +22,32 @@ PRE_QUALI_MODEL_PATH = MODEL_PATH.with_name("gp_v4_prequali.json")
 PRE_SEASON_MODEL_VERSION = "pre-season-v1"
 # 2010–2017 predictions: no lap data, so a smaller feature set and an earlier training start.
 LEGACY_MODEL_VERSION = "weighted-legacy-v1"
+SPRINT_MODEL_VERSION = "sprint-v3"
 LEGACY_TRAIN_FROM_YEAR = 2006
 # The 2010+ points table: older eras score finishes differently, so form features start here.
 TRAIN_FROM_YEAR = 2010
 DEFAULT_L2 = 1.0
 # Form looks back up to 40 races and the circuit safety-car rate further: three seasons covers both.
 HISTORY_SEASONS = 3
+
+
+@dataclass(frozen=True)
+class ModelSpec:
+    """One model version's feature list. docs/models.json is the shared copy the tests pin."""
+
+    features: tuple[str, ...]
+    legacy: bool = False
+
+
+# The only table that names a version's features: the fit, the loader, the backfill and the API's
+# mirror all read it, so a version can't be scored with a feature list the other side doesn't know.
+MODEL_SPECS: dict[str, ModelSpec] = {
+    GP_V4_MODEL_VERSION: ModelSpec(GP_V4_FEATURES),
+    LEGACY_MODEL_VERSION: ModelSpec(LEGACY_FEATURES, legacy=True),
+    SPRINT_MODEL_VERSION: ModelSpec(GP_V4_FEATURES),
+    PRE_QUALI_MODEL_VERSION: ModelSpec(PRE_QUALI_FEATURES),
+    PRE_SEASON_MODEL_VERSION: ModelSpec(PRE_QUALI_FEATURES),
+}
 
 Field = dict[int, dict[str, float]]  # driver_id → named feature values
 
@@ -160,10 +180,14 @@ def save_model(
 
 
 def load_committed(
-    path: Path = MODEL_PATH, version: str = GP_V4_MODEL_VERSION, expected: tuple[str, ...] = GP_V4_FEATURES,
+    path: Path = MODEL_PATH, version: str = GP_V4_MODEL_VERSION, expected: Optional[tuple[str, ...]] = None,
 ) -> CommittedFit:
     """Refuses a file fitted for a different feature list or model version, so a feature added to the
     code without a refit fails loudly instead of being scored with a missing or misplaced weight."""
+    spec = MODEL_SPECS.get(version)
+    if spec is None:
+        raise ValueError(f"No model spec for {version}")
+    expected = expected or spec.features
     payload = json.loads(path.read_text())
     if payload.get("model_version") != version:
         raise ValueError(f"{path.name} holds {payload.get('model_version')}, the code is {version}")
@@ -180,4 +204,4 @@ def load_committed(
 
 
 def load_pre_quali() -> CommittedFit:
-    return load_committed(PRE_QUALI_MODEL_PATH, PRE_QUALI_MODEL_VERSION, PRE_QUALI_FEATURES)
+    return load_committed(PRE_QUALI_MODEL_PATH, PRE_QUALI_MODEL_VERSION)

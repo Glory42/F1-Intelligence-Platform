@@ -26,7 +26,9 @@ export type GpFeatureKey =
   | 'gridProcessional'
   | 'teamRacePace';
 
-export type GpFeatures = Record<GpFeatureKey, FeatureTerm>;
+// A version stores the features in its spec, so a legacy Prediction carries six keys, not seven.
+// Consumers iterate the keys they get rather than assume the modern set.
+export type GpFeatures = Record<string, FeatureTerm>;
 
 // How a Prediction's page presents one feature. importance: the feature's share of the model in %, of the
 // fitted |weight per SD| (both models share weighted-v4's weights).
@@ -37,7 +39,7 @@ export type FeatureInfo<TKey extends string = string> = {
   importance: number;
 };
 
-// GP and sprint predictions share one shape and one feature set; they differ in which grid they score.
+// GP and sprint predictions share one envelope; each model version names its own feature set.
 export type DriverPredictionOf<TFeatures> = {
   driver: Driver;
   winProbability: string;
@@ -56,8 +58,8 @@ export type PredictionOf<TFeatures> = {
   predictedWinner: Driver;
   computedAt: string;
   modelVersion: string;
-  // The model's features in display order.
-  featureInfo: FeatureInfo<Extract<keyof TFeatures, string>>[];
+  // The model's features in display order, as this version stores them.
+  featureInfo: FeatureInfo[];
   drivers: DriverPredictionOf<TFeatures>[];
 };
 
@@ -78,6 +80,8 @@ export type PredictionHistoryItem = {
   actualWinnerPredictedPosition: number | null;
   computedAt: string;
   isSprint: boolean;
+  // Which model scored it: the Scorecard labels the reduced legacy era from this, not the year.
+  modelVersion: string;
 };
 
 export type AccuracyBucket = {

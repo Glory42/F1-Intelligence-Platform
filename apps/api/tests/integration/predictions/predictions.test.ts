@@ -11,11 +11,13 @@ import { createQualifyingResult } from '../../support/factories/qualifying.facto
 import { createPreQualiPrediction } from '../../support/factories/preQualiPrediction.factory';
 import { createRacePrediction } from '../../support/factories/prediction.factory';
 import { createDriverPredictionFeatures } from '../../support/factories/driverPredictionFeatures.factory';
+import { storedGpFeatures } from '../../support/factories/driverPredictionFeatures.factory';
 
 describe('predictions (integration)', () => {
   const db = getTestDb();
   let upcomingRaceId: number;
   let completedRaceId: number;
+  let legacyRaceId: number;
 
   beforeAll(async () => {
     await truncateAll(db);
@@ -59,6 +61,21 @@ describe('predictions (integration)', () => {
 
     upcomingRaceId = upcoming.id;
     completedRaceId = completed.id;
+
+    // 2010–2017: no lap times, so the row carries six features and the API must not ask for the seventh.
+    // A separate Season keeps it out of 2099's upcoming/history assertions.
+    const legacySeason = await createSeason(db, { year: 2098 });
+    const legacyTeam = await createTeam(db, legacySeason.id);
+    const legacyDriver = await createDriver(db, legacySeason.id, legacyTeam.id, { code: 'LEG' });
+    const legacy = await createRace(db, legacySeason.id, circuit.id, {
+      roundNumber: 1, name: 'Legacy GP', raceDate: '2017-05-01', status: 'qualifying_done',
+    });
+    const { team_race_pace: _dropped, ...legacyFeatures } = storedGpFeatures();
+    await createRacePrediction(db, legacy.id, legacyDriver.id, { modelVersion: 'weighted-legacy-v1' });
+    await createDriverPredictionFeatures(db, legacy.id, legacyDriver.id, {
+      features: legacyFeatures, winProbability: '0.50000', predictedPosition: 1,
+    });
+    legacyRaceId = legacy.id;
   });
 
   afterAll(async () => {
@@ -109,6 +126,25 @@ describe('predictions (integration)', () => {
     const { data, error } = (await res.json()) as { data: null; error: { code: string } };
     expect(data).toBeNull();
     expect(error.code).toBe('NOT_FOUND');
+  });
+
+  it('serves a legacy 2010–2017 prediction with its six features', async () => {
+    const res = await apiRequest(`/api/predictions/race/${legacyRaceId}`);
+    expect(res.status).toBe(200);
+    const { data } = (await res.json()) as {
+      data: {
+        modelVersion: string;
+        featureInfo: Array<{ key: string; importance: number }>;
+        drivers: Array<{ features: Record<string, unknown> }>;
+      };
+    };
+
+    expect(data.modelVersion).toBe('weighted-legacy-v1');
+    expect(data.featureInfo.map((f) => f.key)).toEqual([
+      'grid', 'qualiPace', 'teamQualiPace', 'driverPoints', 'teammateEdge', 'gridProcessional',
+    ]);
+    expect(data.featureInfo.reduce((sum, f) => sum + f.importance, 0)).toBe(0);
+    expect(Object.keys(data.drivers[0].features)).toEqual(data.featureInfo.map((f) => f.key));
   });
 
   it('returns season history newest-first, scoring the completed round and leaving the pending one open', async () => {

@@ -476,9 +476,10 @@ Returns the prediction for the next `qualifying_done` race with `race_date >= to
 
 A 2010–2017 race returns `modelVersion: "weighted-legacy-v1"` and six features (no `teamRacePace`,
 because the era has no lap times); the API shape is otherwise identical, and the page labels it lower
-confidence.
+confidence. `featureInfo` carries those six with `importance: 0`; the page hides the model-weights grid
+and What-If Lab for that version.
 
-`features` is `GpFeatures`: each of weighted-v4's 7 features with its `value` (in the feature's own
+`features` is `GpFeatures`: each feature the model version stores with its `value` (in the feature's own
 units) and `contribution` (its term in the driver's log-odds score). A plain softmax (T = 1) of the
 summed contributions over the field gives `winProbability`. Sprint predictions use the same shape
 (`SprintFeatures`): `value` is the 0–1 Feature Score and `contribution` is weight × score / 0.3, so the
@@ -540,7 +541,7 @@ drivers who weren't in the forecast's lineup), so the page can show how qualifyi
 
 Returns all predictions for the year: both grand prix and sprint races merged and sorted by date descending. Includes actual results alongside predicted results for accuracy tracking.
 
-Each item includes `isSprint: boolean` and the race's `circuit`. The web links sprint items to `/prediction/sprint/:id` and main race items to `/prediction/:id`.
+Each item includes `isSprint: boolean` and the race's `circuit`. The web links sprint items to `/prediction/sprint/:id` and main race items to `/prediction/:id`. `modelVersion` says which model scored it: the Scorecard labels the reduced legacy era from that, not from the year.
 
 `actualWinnerPredictedPosition` is the grid slot the model had put the actual winner in: non-null
 only once the race is decided; used by the frontend to show "model had them P4" on a missed call.
@@ -559,7 +560,8 @@ only once the race is decided; used by the frontend to show "model had them P4" 
       "correct": true,
       "winProbability": "0.31200",
       "actualWinnerPredictedPosition": 1,
-      "computedAt": "2026-05-23T20:00:00.000Z"
+      "computedAt": "2026-05-23T20:00:00.000Z",
+      "modelVersion": "weighted-v4"
     },
     {
       "raceId": 205,
@@ -572,7 +574,8 @@ only once the race is decided; used by the frontend to show "model had them P4" 
       "correct": false,
       "winProbability": "0.29000",
       "actualWinnerPredictedPosition": 3,
-      "computedAt": "2026-03-14T18:00:00.000Z"
+      "computedAt": "2026-03-14T18:00:00.000Z",
+      "modelVersion": "sprint-v3"
     }
   ]
 }

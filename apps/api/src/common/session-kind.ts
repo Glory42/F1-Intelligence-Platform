@@ -3,8 +3,8 @@ import {
   raceResults, races,
   raceStatusEnum, sprintLapTimes, sprintPredictions, sprintResults,
 } from '../db/schema';
-import type { FeatureInfo, GpFeatures, RaceSession } from './types';
-import { featureInfo, GP_FEATURE_MANIFEST, mapGpFeatures } from './feature-manifest';
+import type { GpFeatures, RaceSession } from './types';
+import { mapGpFeatures } from './feature-manifest';
 
 export type RaceStatus = (typeof raceStatusEnum.enumValues)[number];
 type FeatureTable = typeof driverPredictionFeatures | typeof driverSprintFeatures;
@@ -31,18 +31,16 @@ export interface AnySessionKind {
 // Each kind reads its own feature table into the one {value, contribution} shape both are served in.
 export interface SessionKind<TFeatures extends FeatureTable, TScores> extends AnySessionKind {
   features: TFeatures;
-  mapFeatures: (row: TFeatures['$inferSelect']) => TScores;
+  mapFeatures: (row: TFeatures['$inferSelect'], modelVersion: string) => TScores;
   podiumProbability: (row: TFeatures['$inferSelect']) => string | null;
-  featureInfo: FeatureInfo<Extract<keyof TScores, string>>[];
 }
 
 export const GP: SessionKind<typeof driverPredictionFeatures, GpFeatures> = {
   session: 'race',
   predictions: racePredictions,
   features: driverPredictionFeatures,
-  mapFeatures: (row) => mapGpFeatures(row.features),
+  mapFeatures: (row, modelVersion) => mapGpFeatures(modelVersion, row.features),
   podiumProbability: (row) => row.podiumProbability,
-  featureInfo: featureInfo(GP_FEATURE_MANIFEST),
   results: raceResults,
   laps: lapTimes,
   grid: qualifyingResults,
@@ -56,13 +54,12 @@ export const SPRINT: SessionKind<typeof driverSprintFeatures, GpFeatures> = {
   session: 'sprint',
   predictions: sprintPredictions,
   features: driverSprintFeatures,
-  mapFeatures: (row) => {
+  mapFeatures: (row, modelVersion) => {
     if (!row.features) throw new Error(`Sprint row for race ${row.raceId} predates sprint-v3: run the prediction backfill`);
-    return mapGpFeatures(row.features);
+    return mapGpFeatures(modelVersion, row.features);
   },
   // The sprint model has no finishing-order forecast.
   podiumProbability: () => null,
-  featureInfo: featureInfo(GP_FEATURE_MANIFEST),
   results: sprintResults,
   laps: sprintLapTimes,
   grid: sprintResults,

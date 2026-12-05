@@ -13,6 +13,7 @@ export interface HistoryPredictionRow {
   driver: DriverRow;
   team: TeamRow;
   computedAt: Date;
+  modelVersion: string;
 }
 
 export interface HistoryWinnerRow {
@@ -79,6 +80,7 @@ export function buildHistoryItems(
         : null,
       computedAt: r.computedAt.toISOString(),
       isSprint: ctx.isSprint,
+      modelVersion: r.modelVersion,
     };
   });
 }
