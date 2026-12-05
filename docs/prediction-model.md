@@ -109,6 +109,9 @@ sprint weekend:
   scheduled → sprint_qualifying_done → sprint_done → qualifying_done → completed
                        │                   │               │
               compute_sprint_features  ingest_sprint  compute_features
+
+A cancelled event leaves the flow for `cancelled` at any point: it is resolved, not pending, so no
+session chain runs and title odds and the web's remaining-round counts skip it.
 ```
 
 Main race predictions are computed at `qualifying_done`. Sprint predictions are computed at `sprint_qualifying_done` (after SQ session).

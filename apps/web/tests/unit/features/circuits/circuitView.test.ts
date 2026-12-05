@@ -6,16 +6,24 @@ const race = (circuitKey: string, raceDate: string, status: Race['status']) =>
   ({ raceDate, status, circuit: { circuitKey } }) as Race;
 
 describe('isRaceWeekCircuit', () => {
-  const season = [race('monza', '2025-09-07', 'completed'), race('baku', '2025-09-21', 'scheduled'), race('cota', '2025-10-19', 'scheduled')];
+  const season = [
+    race('monza', '2025-09-07', 'completed'),
+    race('spa', '2025-09-14', 'cancelled'),
+    race('baku', '2025-09-21', 'scheduled'),
+    race('cota', '2025-10-19', 'scheduled'),
+  ];
 
-  test('picks the circuit of the next race still to run', () => {
+  test('picks the circuit of the next race still to run, ignoring a cancelled round', () => {
     expect(isRaceWeekCircuit(season, 'baku')).toBe(true);
     expect(isRaceWeekCircuit(season, 'cota')).toBe(false);
+    expect(isRaceWeekCircuit(season, 'spa')).toBe(false);
   });
 
-  test("falls back to the season's last race once every race is done", () => {
+  test("falls back to the season's last completed race once every race is done", () => {
     const done = season.map((r) => ({ ...r, status: 'completed' as const }));
+    const withCancelledFinale = [...done, race('yas', '2025-12-07', 'cancelled')];
     expect(isRaceWeekCircuit(done, 'cota')).toBe(true);
+    expect(isRaceWeekCircuit(withCancelledFinale, 'cota')).toBe(true);
     expect(isRaceWeekCircuit([], 'cota')).toBe(false);
   });
 });

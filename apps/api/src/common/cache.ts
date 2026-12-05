@@ -1,6 +1,8 @@
 // A completed race's results/predictions never change (idempotent ETL): safe to cache long
 // and immutable. Anything still in progress changes only when the ETL runs: 10 minutes late is
 // harmless, while a shorter TTL kept Neon awake all day (it sleeps after 5 quiet minutes).
+import { isResolved } from './race-status';
+
 export const CACHE_COMPLETED = 'public, max-age=86400, immutable';
 export const CACHE_ACTIVE = 'public, max-age=600';
 // A missing record is stable for a request burst; caching it briefly stops id enumeration waking Neon.
@@ -23,7 +25,7 @@ export function cacheControlForActive(now: Date = new Date()): string {
 }
 
 export function cacheControlForStatus(status: string, now: Date = new Date()): string {
-  return status === 'completed' ? CACHE_COMPLETED : cacheControlForActive(now);
+  return isResolved(status) ? CACHE_COMPLETED : cacheControlForActive(now);
 }
 
 export function cacheControlForYear(year: number, now: Date = new Date()): string {

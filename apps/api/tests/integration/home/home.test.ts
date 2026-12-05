@@ -29,6 +29,7 @@ describe('home dashboard (integration)', () => {
   const db = getTestDb();
   let lastId: number;
   let nextId: number;
+  let cancelledId: number;
 
   beforeAll(async () => {
     await truncateAll(db);
@@ -44,6 +45,12 @@ describe('home dashboard (integration)', () => {
     lastId = last.id;
     await createRaceResult(db, last.id, pia.id, { finishPosition: 1 });
     await createRaceResult(db, last.id, lec.id, { finishPosition: 2 });
+
+    // A cancelled round is resolved: the dashboard must not offer it as the next Race.
+    const cancelled = await createRace(db, season.id, circuit.id, {
+      roundNumber: 0, name: 'Cancelled Grand Prix', raceDate: '2094-02-01', status: 'cancelled',
+    });
+    cancelledId = cancelled.id;
 
     const next = await createRace(db, season.id, circuit.id, {
       roundNumber: 2, name: 'Next Grand Prix', raceDate: '2094-04-01', status: 'scheduled',
@@ -69,7 +76,7 @@ describe('home dashboard (integration)', () => {
     expect(res.headers.get('Cache-Control')).toContain('public, max-age=');
     expect(data.year).toBe(2094);
     expect(data.seasons.map((s) => s.year)).toEqual([2094, 2093]);
-    expect(data.races.map((r) => r.id)).toEqual([lastId, nextId]);
+    expect(data.races.map((r) => r.id)).toEqual([cancelledId, lastId, nextId]);
   });
 
   it('marks the last completed and next scheduled race', async () => {

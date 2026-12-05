@@ -14,6 +14,19 @@ def is_sprint_weekend(event_format: Optional[str]) -> bool:
     return event_format in SPRINT_FORMATS
 
 
+def is_completed(status: Optional[str]) -> bool:
+    return status == "completed"
+
+
+def is_cancelled(status: Optional[str]) -> bool:
+    return status == "cancelled"
+
+
+def is_pending(status: Optional[str]) -> bool:
+    """A Race that can still produce a session. A cancelled Race is resolved, not pending."""
+    return not is_completed(status) and not is_cancelled(status)
+
+
 @dataclass(frozen=True)
 class RaceSession:
     """A session that runs a race: the GP or the sprint."""

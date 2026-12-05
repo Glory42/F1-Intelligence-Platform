@@ -1,4 +1,5 @@
 import type { CircuitDetailResponse, Race, TrackCategory } from '@/types';
+import { isCompleted, remainingRaces } from '@/lib/raceStatus';
 
 export const TRACK_CATEGORY_LABELS: Record<TrackCategory, string> = {
   street: 'Street',
@@ -10,8 +11,9 @@ export const TRACK_CATEGORY_LABELS: Record<TrackCategory, string> = {
 // The forecast only matters for the circuit that hosts the next race (or the season's last one once it's over).
 export function isRaceWeekCircuit(races: Race[], circuitKey: string): boolean {
   const byDate = (a: Race, b: Race) => new Date(a.raceDate).getTime() - new Date(b.raceDate).getTime();
-  const upcoming = races.filter((r) => r.status !== 'completed').sort(byDate);
-  const target = upcoming[0] ?? [...races].sort(byDate).at(-1);
+  const upcoming = remainingRaces(races).sort(byDate);
+  const lastRun = [...races].filter((r) => isCompleted(r.status)).sort(byDate).at(-1);
+  const target = upcoming[0] ?? lastRun ?? [...races].sort(byDate).at(-1);
   return target?.circuit.circuitKey === circuitKey;
 }
 

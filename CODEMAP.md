@@ -61,6 +61,8 @@ apps/api/
 │   │   ├── standings.ts           # resolveSeason(), buildStandings(), buildCareerStats(), championshipPoints(), sortByChampionshipStanding(): shared standings/career-stats pipeline for drivers, teams, predictions; drivers/teams pass a StatsAdapter
 │   │   ├── session-kind.ts        # GP / SPRINT descriptors: prediction, feature, lap and result tables, date column, upcoming/done, preQuali (GP only)
 │   │   │                          #   statuses typed against the race status enum, grid sheet, mapFeatures(); isDone()
+│   │   ├── race-status.ts         # isCompleted/isCancelled/isResolved/isPending + remainingRaces(), BEFORE_QUALIFYING:
+│   │   │                          #   cancelled is resolved, not pending; the single Race Status vocabulary
 │   │   ├── session-reads.ts       # findPrediction(), findUpcomingPrediction(), findLapSummaries(): one read per kind, GP and sprint alike
 │   │   ├── active-season.ts       # activeSeasonYear(): the newest season with a completed race (the dashboard's default year; mirrors apps/web lib/activeSeason.ts)
 │   │   ├── route.ts               # raceRoute / seasonRoute / driverRoute / teamRoute: id/year/session validation, the 404,
@@ -649,6 +651,8 @@ apps/web/
 │   │   ├── backgroundWork.ts      # deferToBackground(): browser-safe hook for work that outlives a response; renderHealth routes it to the render's ctx.waitUntil
 │   │   ├── pageCache.ts           # servePageCached(): rendered HTML (and the XML/calendar feeds) kept in the edge Cache API for pageHold.ts's hold (10 min in a write window, else until the next one or 00:00 UTC), keyed by path + sorted page params + build id; 200/404 kept, degraded renders never (Workers Free: 10 ms CPU)
 │   │   ├── pageQuery.ts           # PAGE_QUERY_PARAMS (every ?param a page reads) + strayQueryRedirect(): unknown params 301 away
+│   │   ├── raceStatus.ts          # isCompleted/isCancelled/isResolved/isPending + remainingRaces(), allRoundsResolved(),
+│   │   │                          #   SPRINT_STILL_TO_RUN/SPRINT_DONE_STATUSES: the web's single Race Status vocabulary
 │   │   ├── securityHeaders.ts     # securityHeaders(apiOrigin) + withSecurityHeaders(): HSTS, nosniff, frame/CSP (script sources report-only)
 │   │   ├── utils.ts               # cn() (clsx + tailwind-merge), unwrapSettled(), formatMs/Probability/Date/StopSeconds/AgeFromDays
 │   │   └── f1/                    # F1 reference data + maths used across features
@@ -764,6 +768,7 @@ apps/web/
 | `lib/f1/teamLogos.ts` | Maps `team_key` to a static logo path under `/teams/`. Returns `null` for historical teams with no logo file. Used on teams index, teams detail, and drivers standings pages. |
 | `features/history/f1dbCountries.ts` | `f1dbCountryFlag()` / `f1dbCountryName()`: F1DB kebab-case country ids → flag emoji (via ISO 3166 codes) and display name; used by the history leaderboards, record tiles and chases. |
 | `lib/f1/championshipMath.ts` | Title contention (who is mathematically out given remaining GPs + sprints and the era's points) and title-odds formatting. |
+| `lib/raceStatus.ts` | The web's Race Status vocabulary: completed/cancelled are resolved, never pending; remaining-round counts and season completion read it. |
 | `components/data/chartScale.ts` / `labelLayout.ts` | Scale + tick + label-spreading primitives behind the plain-SVG `LineChart` and `StintChart` (no chart library). |
 | `lib/activeSeason.ts` | `activeSeasonYear(seasons, now)`: current year when it has a completed race, else the latest completed season. Keeps the home/standings/calendar pages on last season during the off-season. |
 | `lib/pageTabs.ts` | `resolveTab(url, tabs)` picks the open `?tab=` (first tab when absent/unknown); `tabHref()` builds a tab link that keeps `year` etc. and drops `tab` for the default. Pages fetch only the open tab's data. |

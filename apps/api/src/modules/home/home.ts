@@ -4,6 +4,7 @@ import type { Bindings, HomeResponse, Race } from '../../common/types';
 import { createDb, type Db } from '../../config/database';
 import { cacheControlForActive } from '../../common/cache';
 import { GP } from '../../common/session-kind';
+import { isCompleted, remainingRaces } from '../../common/race-status';
 import { findUpcomingPrediction } from '../../common/session-reads';
 import { activeSeasonYear } from '../../common/active-season';
 import { findAllSeasons } from '../seasons/seasons.service';
@@ -24,11 +25,11 @@ const preQuali = new PreQualiService();
 const recaps = new RecapService();
 
 function lastCompleted(list: Race[]): Race | null {
-  return list.filter((r) => r.status === 'completed').sort((a, b) => b.roundNumber - a.roundNumber)[0] ?? null;
+  return list.filter((r) => isCompleted(r.status)).sort((a, b) => b.roundNumber - a.roundNumber)[0] ?? null;
 }
 
 function nextScheduled(list: Race[]): Race | null {
-  return list.filter((r) => r.status !== 'completed').sort((a, b) => a.roundNumber - b.roundNumber)[0] ?? null;
+  return remainingRaces(list).sort((a, b) => a.roundNumber - b.roundNumber)[0] ?? null;
 }
 
 // The dashboard's one read: the page's nine calls answered from a single Neon round trip each.

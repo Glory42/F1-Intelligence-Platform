@@ -1,3 +1,5 @@
+import { isPending, SPRINT_STILL_TO_RUN } from '@/lib/raceStatus';
+
 export interface StandingPoints {
   id: number;
   points: number;
@@ -53,12 +55,10 @@ export function titleContention(standings: StandingPoints[], remaining: Remainin
   );
 }
 
-const SPRINT_STILL_TO_RUN = new Set(['scheduled', 'sprint_qualifying_done']);
-
 export function remainingSessions(races: Array<{ status: string; hasSprint: boolean }>): { grandsPrix: number; sprints: number } {
   return {
-    grandsPrix: races.filter((r) => r.status !== 'completed').length,
-    sprints: races.filter((r) => r.hasSprint && SPRINT_STILL_TO_RUN.has(r.status)).length,
+    grandsPrix: races.filter((r) => isPending(r.status)).length,
+    sprints: races.filter((r) => isPending(r.status) && r.hasSprint && SPRINT_STILL_TO_RUN.has(r.status)).length,
   };
 }
 

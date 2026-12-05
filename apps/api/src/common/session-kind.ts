@@ -1,12 +1,11 @@
 import {
   driverPredictionFeatures, driverSprintFeatures, lapTimes, preQualiPredictions, qualifyingResults, racePredictions,
-  raceResults, races,
-  raceStatusEnum, sprintLapTimes, sprintPredictions, sprintResults,
+  raceResults, races, sprintLapTimes, sprintPredictions, sprintResults,
 } from '../db/schema';
 import type { GpFeatures, RaceSession } from './types';
+import type { RaceStatus } from './race-status';
 import { mapGpFeatures } from './feature-manifest';
 
-export type RaceStatus = (typeof raceStatusEnum.enumValues)[number];
 type FeatureTable = typeof driverPredictionFeatures | typeof driverSprintFeatures;
 
 // A sprint weekend runs two predicted sessions on one race row; everything that differs between

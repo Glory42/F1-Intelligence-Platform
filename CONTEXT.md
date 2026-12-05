@@ -27,7 +27,7 @@ One calendar year of competition (`seasons.year`); F1 seasons never span two cal
 _Avoid_: Treating "Season" as a distinct span from "Year", they're interchangeable in this domain.
 
 **Race Status**:
-The weekend's pipeline progress state (`scheduled` → `sprint_qualifying_done` → `sprint_done` → `qualifying_done` → `completed`), stored on `races.status`. Drives which ETL job runs next.
+The weekend's pipeline progress state (`scheduled` → `sprint_qualifying_done` → `sprint_done` → `qualifying_done` → `completed`), stored on `races.status`. `cancelled` is terminal: a cancelled Race is resolved, never pending, and no session chain runs. Drives which ETL job runs next.
 _Avoid_: Confusing with Classification, they're unrelated concepts that happen to share the column name "status" on different tables.
 
 **Classification**:
