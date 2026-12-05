@@ -4,13 +4,11 @@ import ConfidenceBadge from '@/features/predictions/components/ConfidenceBadge.a
 import type { PredictionAccent } from '../types';
 
 interface DriverRow {
-  driver: { code: string };
+  driver: { code: string; fullName: string; team: { name: string } };
   winProbability: string;
 }
 
 interface Props {
-  winnerName: string;
-  teamName: string;
   drivers: DriverRow[];
   modelVersion: string;
   accent: PredictionAccent;
@@ -25,12 +23,13 @@ interface Props {
 }
 
 const {
-  winnerName, teamName, drivers, modelVersion, accent,
+  drivers, modelVersion, accent,
   kicker, showZap = false, detailHref, detailLabel,
   winnerLabel, confidenceLabel, topBorder = false, note,
 } = Astro.props;
 
-const p1 = Number(drivers[0]?.winProbability);
+const winner = drivers[0];
+const p1 = Number(winner?.winProbability);
 const p2 = drivers[1] ? Number(drivers[1].winProbability) : null;
 const confidence = Math.round(p1 * 100);
 ---
@@ -49,8 +48,8 @@ const confidence = Math.round(p1 * 100);
     <div class="sm:col-span-2 space-y-4">
       <div>
         <div class="text-[11px] text-muted-foreground mb-1">{winnerLabel}</div>
-        <div class="text-2xl font-bold">{winnerName}</div>
-        <div class="font-mono text-[9px] text-muted-foreground">{teamName} · {confidence}% win probability</div>
+        <div class="text-2xl font-bold">{winner?.driver.fullName ?? '–'}</div>
+        <div class="font-mono text-[9px] text-muted-foreground">{winner?.driver.team.name ?? '–'} · {confidence}% win probability</div>
       </div>
       <div class="space-y-2">
         {drivers.slice(0, 5).map((d, i) => {
