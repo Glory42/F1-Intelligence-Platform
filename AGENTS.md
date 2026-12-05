@@ -355,7 +355,7 @@ backtest numbers: `docs/prediction-model.md`.
 Rules that must not bend:
 - `utils/gp_model_v4.py` is the only path to a GP Prediction (`training_races` → `fit(before=)` → `predict`),
   shared by `compute_features`, the backfill, the fit script and the backtest. `compute_features` writes
-  features, probabilities and the predicted winner in one transaction.
+  features, probabilities and the predicted winner in one transaction through `utils/prediction_run.py`.
 - Fitted weights live in `data-engine/src/models/gp_v4.json`, written by `scripts/fit_model_v4.py` from the
   local backtest snapshot and committed. Refit only after `scripts/backtest.py` validates the change;
   `scripts/backtest_sprint.py` picks the sprint model.

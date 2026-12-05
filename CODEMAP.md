@@ -909,10 +909,10 @@ data-engine/
 │   │   ├── compute_title_odds.py       # Monte Carlo title odds after the latest completed round → title_odds_drivers/teams (seeded, idempotent);
 │   │   │                              #   run(year, after_round) replays an earlier round (later races still to run)
 │   │   ├── registry.py                 # The one job list: Job(name, needs, run); main.py and weekend_pipeline.JOBS read it
-│   │   ├── compute_features.py         # weighted-v4 Prediction: committed fit → features JSONB, probabilities, winner in one transaction
-│   │   ├── compute_pre_quali.py        # pre-quali-v1 / pre-season-v1: after a race, the next race's forecast before qualifying → pre_quali_predictions
+│   │   ├── compute_features.py         # weighted-v4 Prediction spec: committed fit → prediction_run (features JSONB, probabilities, winner)
+│   │   ├── compute_pre_quali.py        # pre-quali-v1 / pre-season-v1 spec: after a race, the next race's forecast before qualifying → pre_quali_predictions
 │   │   ├── compute_prediction_accuracy.py # Scores every season's accuracy + GP calibration → prediction_accuracy (one row per season)
-│   │   ├── compute_sprint_features.py  # sprint-v3 Prediction: weighted-v4's committed weights on sprint_features, stored like a GP, winner in one transaction
+│   │   ├── compute_sprint_features.py  # sprint-v3 Prediction spec: weighted-v4's committed weights on sprint_features, stored like a GP
 │   │   ├── import_f1db.py              # Import an extracted F1DB release → history_* tables (weekly GitHub Action or local; skips imported versions)
 │   │   ├── data_quality_audit.py        # Per-table completeness/coverage audit → data_quality_runs/issues
 │   │   └── data_quality_repair.py       # Re-ingests data for fixable audit issues via weekend_pipeline.repair_plan()
@@ -950,6 +950,8 @@ data-engine/
 │       ├── gp_model_v4.py         # the GP model: training_races() → fit(before=) → predict(); MODEL_SPECS (versions → features,
 │       │                          #   mirrored in docs/models.json); load_committed()/save_model() for src/models/gp_v4.json,
 │       │                          #   load_pre_quali() for gp_v4_prequali.json
+│       ├── prediction_run.py      # the one write path: PredictionWrite spec, model_rows/prediction_rows, write_prediction(),
+│       │                          #   prediction_for(): committed-fit guard → history window → predict → store, shared by every live job
 │       ├── race_history.py        # RaceHistory + load_history(conn, since, until): the in-memory slice the v4 features read (incl. sprint_grid)
 │       ├── identity.py            # person_key(), is_same_person(), constructor_key(): mirrors apps/api common/identity.ts
 │       ├── season_aggregates.py   # Driver/team season aggregates for compute_season_stats, optionally as of a race date
@@ -1103,6 +1105,7 @@ data-engine/
 | `jolpica_client.py` | `fetch_classification(year, round, sprint=False)`: Jolpica `Results`/`SprintResults`, empty until published |
 | `math_utils.py` | `normalize_minmax(values)`: min-max to [0,1]; `bayesian_win_rate(wins, races)`: Laplace smoothed; `clamp(value)` |
 | `conditional_logit.py` / `gp_model_v4.py` | `fit_conditional_logit()` (damped Newton, L2 on standardized features) → `LogitModel` (`probabilities()`, `contributions()`); `training_races()` → `fit(before=)` → `predict()`, the only path to a GP Prediction (live job, backfill, fit script, backtest); `load_committed()`/`save_model()` for `src/models/gp_v4.json` (`load_pre_quali()` for `gp_v4_prequali.json`), `importance_percentages()` (ADR 0010) |
+| `prediction_run.py` | The one stored-Prediction path: `PredictionWrite` names the version/tables, `write_prediction()` writes rows + winner in one transaction, `prediction_for()` applies the committed-fit guard, history window and predict; the three live jobs are specs. |
 | `gp_features_v4.py` / `race_history.py` | `gp_features(history, race_id)`: grid, quali_pace, team_quali_pace, driver_points, teammate_edge, grid_processional, team_race_pace (plus backtest-only candidates) from an in-memory `RaceHistory` (`load_history(conn, since, until)`); `sprint_features(history, race_id)`: the same from the sprint grid sheet (`RaceHistory.sprint_grid`); `pre_quali_features(history, race_id)`: `PRE_QUALI_FEATURES` over `previous_lineup()`; `LEGACY_FEATURES`: the reduced 2010–2017 set |
 | `season_aggregates.py` | Driver/team season aggregates for `compute_season_stats`; `before=` limits them to races before a date |
 | `backtest.py` | Scoring for `scripts/backtest.py`: `race_metrics()`, `summarize()`, `paired_difference()`, `calibration_table()`, `GridWinRates` (P(win \| grid slot) from earlier races) |

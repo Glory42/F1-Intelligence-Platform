@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from src.jobs import compute_pre_quali
+from src.utils import prediction_run
 from src.utils.conditional_logit import LogitModel
 from src.utils.gp_features_v4 import PRE_QUALI_FEATURES, pre_quali_features, preseason_features
 from src.utils.gp_model_v4 import PRE_SEASON_MODEL_VERSION, CommittedFit
@@ -24,8 +25,8 @@ def _run(monkeypatch, next_race=NEXT_RACE, trained_to=date(2026, 3, 20)):
     upserts: list[tuple] = []
     monkeypatch.setattr(compute_pre_quali, "get_conn", lambda: conn)
     monkeypatch.setattr(compute_pre_quali, "load_pre_quali", lambda: CommittedFit(_model(), 1.0, trained_to))
-    monkeypatch.setattr(compute_pre_quali, "load_history", lambda c, since, until: sample_history())
-    monkeypatch.setattr(compute_pre_quali, "upsert",
+    monkeypatch.setattr(prediction_run, "load_history", lambda c, since, until: sample_history())
+    monkeypatch.setattr(prediction_run, "upsert",
                         lambda conn, table, rows, conflict, commit=True: upserts.append((table, rows, conflict, commit)))
     compute_pre_quali.run(2)
     return conn, upserts
@@ -76,8 +77,8 @@ class TestRun:
         monkeypatch.setattr(compute_pre_quali, "get_conn", lambda: conn)
         monkeypatch.setattr(compute_pre_quali, "load_pre_quali",
                             lambda: CommittedFit(_model(), 1.0, date(2026, 10, 11)))
-        monkeypatch.setattr(compute_pre_quali, "load_history", lambda c, since, until: history)
-        monkeypatch.setattr(compute_pre_quali, "upsert",
+        monkeypatch.setattr(prediction_run, "load_history", lambda c, since, until: history)
+        monkeypatch.setattr(prediction_run, "upsert",
                             lambda conn, table, rows, conflict, commit=True: upserts.append((table, rows, conflict, commit)))
 
         compute_pre_quali.run(3)

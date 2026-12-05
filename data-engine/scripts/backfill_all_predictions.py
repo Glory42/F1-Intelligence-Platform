@@ -10,20 +10,24 @@ import argparse
 import datetime
 import sys
 import time
+from dataclasses import replace
 from typing import Any, Callable
 
 sys.path.insert(0, ".")
 
 from src.db.client import get_conn
-from src.jobs import compute_features, compute_pre_quali, compute_sprint_features
+from src.jobs.compute_features import GP_WRITE
+from src.jobs.compute_pre_quali import PRE_QUALI_WRITE
+from src.jobs.compute_sprint_features import SPRINT_WRITE
 from src.utils.conditional_logit import LogitModel
 from src.utils.gp_features_v4 import (
     LEGACY_FEATURES, PRE_QUALI_FEATURES, pre_quali_features, previous_lineup, sprint_features,
 )
 from src.utils.gp_model_v4 import (
-    GP_V4_MODEL_VERSION, LEGACY_MODEL_VERSION, LEGACY_TRAIN_FROM_YEAR, fit, history_start, load_committed, predict,
-    training_races,
+    GP_V4_MODEL_VERSION, LEGACY_MODEL_VERSION, LEGACY_TRAIN_FROM_YEAR, PRE_QUALI_MODEL_VERSION,
+    fit, history_start, load_committed, predict, training_races,
 )
+from src.utils.prediction_run import write_prediction
 from src.utils.race_history import RaceHistory, load_history
 from src.utils.storage_guard import read_storage_tier
 
@@ -33,18 +37,19 @@ Target = tuple[str, int, Writer]
 
 
 def _write_gp(history: RaceHistory, version: str) -> Writer:
-    return lambda conn, race_id, m: compute_features.write_prediction(
-        conn, race_id, predict(history, race_id, m["gp"]), version)
+    write = replace(GP_WRITE, version=version)
+    return lambda conn, race_id, m: write_prediction(conn, race_id, predict(history, race_id, m["gp"]), write)
 
 
 def _write_sprint(history: RaceHistory) -> Writer:
-    return lambda conn, race_id, m: compute_sprint_features.write_prediction(
-        conn, race_id, predict(history, race_id, m["gp"], sprint_features))
+    return lambda conn, race_id, m: write_prediction(
+        conn, race_id, predict(history, race_id, m["gp"], sprint_features), SPRINT_WRITE)
 
 
 def _write_pre_quali(history: RaceHistory) -> Writer:
-    return lambda conn, race_id, m: compute_pre_quali.write_forecast(
-        conn, race_id, predict(history, race_id, m["pre-quali"], pre_quali_features))
+    write = replace(PRE_QUALI_WRITE, version=PRE_QUALI_MODEL_VERSION)
+    return lambda conn, race_id, m: write_prediction(
+        conn, race_id, predict(history, race_id, m["pre-quali"], pre_quali_features), write)
 
 
 def _has_lineup(history: RaceHistory, race_id: int) -> bool:

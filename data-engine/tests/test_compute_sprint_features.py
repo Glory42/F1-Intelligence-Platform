@@ -3,7 +3,8 @@ from datetime import date
 import numpy as np
 import pytest
 
-from src.jobs import compute_features, compute_sprint_features
+from src.jobs import compute_sprint_features
+from src.utils import prediction_run
 from src.utils.conditional_logit import LogitModel
 from src.utils.gp_features_v4 import GP_V4_FEATURES, sprint_features
 from src.utils.gp_model_v4 import CommittedFit
@@ -29,9 +30,9 @@ def _run(monkeypatch, committed: CommittedFit, race=None):
     upserts: list[tuple] = []
     monkeypatch.setattr(compute_sprint_features, "get_conn", lambda: conn)
     monkeypatch.setattr(compute_sprint_features, "load_committed", lambda: committed)
-    monkeypatch.setattr(compute_sprint_features, "load_history",
+    monkeypatch.setattr(prediction_run, "load_history",
                         lambda c, since, until: sample_history(sprint_grid=SPRINT_GRID))
-    monkeypatch.setattr(compute_features, "upsert",
+    monkeypatch.setattr(prediction_run, "upsert",
                         lambda conn, table, rows, conflict, commit=True: upserts.append((table, rows, conflict, commit)))
     compute_sprint_features.run(3)
     return conn, upserts

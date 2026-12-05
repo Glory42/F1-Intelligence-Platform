@@ -127,6 +127,8 @@ feature's value and contribution (`features` JSONB). `raw_weighted_score` is the
 `utils/gp_model_v4.py` is the only path to a GP Prediction (`training_races` → `fit(before=)` → `predict`):
 the live job, the backfill, the fit script and the backtest all use it. `compute_features` uses the committed
 fit and skips races inside it (`trained_on.to_date`), leaving their out-of-sample rows from the backfill.
+`utils/prediction_run.py` is the one stored-Prediction path: the live GP, sprint and pre-quali jobs pass a
+`PredictionWrite` spec, and `write_prediction` writes the feature rows and winner in one transaction.
 
 | Feature | Importance |
 |---------|-----------|
