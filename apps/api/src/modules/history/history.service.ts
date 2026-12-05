@@ -2,13 +2,11 @@ import { and, asc, desc, eq, gte, inArray, isNotNull, sql, type SQL } from 'driz
 import type { PgColumn } from 'drizzle-orm/pg-core';
 import type { Db } from '../../config/database';
 import {
-  drivers, historyConstructorLineage, historyConstructorSeasons, historyConstructors, historyDrivers, seasons, teams,
+  historyConstructorLineage, historyConstructors, historyDrivers,
 } from '../../db/schema';
 import type {
-  ConstructorLineage, DriverHistory, HistoryMilestones, HistoryRecords, MilestoneEntry,
-  RecordEntry, TeamHistory,
+  ConstructorLineage, HistoryMilestones, HistoryRecords, MilestoneEntry, RecordEntry,
 } from '../../common/types';
-import { f1dbConstructorId, f1dbPersonKey } from '../../common/identity';
 import { buildChases, groupLineages, loadCoreLinks, type CoreLink } from './history.helpers';
 
 const LEADERS = 10;
@@ -139,45 +137,6 @@ export class HistoryService {
         .leftJoin(historyConstructors, eq(historyConstructors.f1dbId, historyConstructorLineage.constructorF1dbId)),
     ]);
     return groupLineages(rows, links.teams);
-  }
-
-  async findDriverHistory(db: Db, coreDriverId: number): Promise<DriverHistory | null> {
-    const [core] = await db.select({ firstName: drivers.firstName, lastName: drivers.lastName })
-      .from(drivers).where(eq(drivers.id, coreDriverId)).limit(1);
-    if (!core) return null;
-    const [row] = await db.select().from(historyDrivers)
-      .where(eq(historyDrivers.matchKey, f1dbPersonKey(`${core.firstName} ${core.lastName}`))).limit(1);
-    if (!row) return null;
-    return {
-      f1dbId: row.f1dbId, name: row.name, dateOfBirth: row.dateOfBirth, nationality: row.nationality,
-      championships: row.championships, raceStarts: row.raceStarts, raceWins: row.raceWins, podiums: row.podiums,
-      polePositions: row.polePositions, fastestLaps: row.fastestLaps, careerPoints: Number(row.careerPoints),
-      sprintWins: row.sprintWins, grandSlams: row.grandSlams,
-      firstRaceDate: row.firstRaceDate, firstRaceName: row.firstRaceName, firstWinDate: row.firstWinDate,
-      firstWinName: row.firstWinName, firstPodiumDate: row.firstPodiumDate, firstPodiumName: row.firstPodiumName,
-      firstPoleDate: row.firstPoleDate, firstPoleName: row.firstPoleName,
-    };
-  }
-
-  async findTeamHistory(db: Db, coreTeamId: number): Promise<TeamHistory | null> {
-    const [team] = await db.select({ teamKey: teams.teamKey }).from(teams).where(eq(teams.id, coreTeamId)).limit(1);
-    if (!team) return null;
-    const f1dbId = f1dbConstructorId(team.teamKey);
-    const [[constructor], seasons] = await Promise.all([
-      db.select().from(historyConstructors).where(eq(historyConstructors.f1dbId, f1dbId)).limit(1),
-      db.select({ year: historyConstructorSeasons.year, chassis: historyConstructorSeasons.chassis, engine: historyConstructorSeasons.engine })
-        .from(historyConstructorSeasons).where(eq(historyConstructorSeasons.constructorF1dbId, f1dbId))
-        .orderBy(desc(historyConstructorSeasons.year)),
-    ]);
-    if (!constructor) return null;
-    return {
-      constructor: {
-        f1dbId: constructor.f1dbId, name: constructor.name, championships: constructor.championships,
-        raceStarts: constructor.raceStarts, raceWins: constructor.raceWins, podiums: constructor.podiums,
-        polePositions: constructor.polePositions,
-      },
-      seasons,
-    };
   }
 
 }

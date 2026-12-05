@@ -4,10 +4,12 @@ import { readsQuery } from '../../common/query-params';
 import { parseId } from '../../common/route';
 import { createDb } from '../../config/database';
 import { HistoryService } from './history.service';
+import { HistoryCareerService } from './history-career.service';
 import { OnThisDayService } from './on-this-day.service';
 import { CACHE_NOT_FOUND, cacheIfData } from '../../common/cache';
 
 const service = new HistoryService();
+const career = new HistoryCareerService();
 const onThisDay = new OnThisDayService();
 // F1DB updates after each race; a day-long cache is plenty for all-time history.
 const CACHE_HISTORY = 'public, max-age=86400';
@@ -51,7 +53,7 @@ export const HistoryController = {
   getDriverHistory: readsQuery([], async (c: Context<{ Bindings: Bindings }>) => {
     const id = parseId(c.req.param('id'));
     if (id == null) return c.json({ data: null, error: { code: 'INVALID_ID', message: 'id must be a number' } }, 400);
-    const data = await service.findDriverHistory(createDb(c.env.DATABASE_URL), id);
+    const data = await career.findDriverByCoreId(createDb(c.env.DATABASE_URL), id);
     if (!data) {
       c.header('Cache-Control', CACHE_NOT_FOUND);
       return c.json({ data: null, error: { code: 'NOT_FOUND', message: `No history for driver ${id}` } }, 404);
@@ -63,7 +65,7 @@ export const HistoryController = {
   getTeamHistory: readsQuery([], async (c: Context<{ Bindings: Bindings }>) => {
     const id = parseId(c.req.param('id'));
     if (id == null) return c.json({ data: null, error: { code: 'INVALID_ID', message: 'id must be a number' } }, 400);
-    const data = await service.findTeamHistory(createDb(c.env.DATABASE_URL), id);
+    const data = await career.findTeamByCoreId(createDb(c.env.DATABASE_URL), id);
     if (!data) {
       c.header('Cache-Control', CACHE_NOT_FOUND);
       return c.json({ data: null, error: { code: 'NOT_FOUND', message: `No history for team ${id}` } }, 404);

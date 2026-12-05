@@ -181,8 +181,8 @@ apps/api/
 │       │   ├── sprint.controller.ts
 │       │   └── sprint.module.ts   # GET /upcoming, /race/:raceId, /race/:raceId/detail
 │       ├── history/               # F1DB all-time history (mounted at /api/history; driver/team history routes live on those modules)
-│       │   ├── history.service.ts     # findRecords/Milestones/Lineages + findDriverHistory/findTeamHistory
-│       │   ├── history-profile.service.ts # All-time driver profile (totals, firsts, core seasons) for /history/drivers/:f1dbId
+│       │   ├── history.service.ts     # findRecords/Milestones/Lineages: the all-time record screens
+│       │   ├── history-career.service.ts # one career read: driver/constructor stats + profile (core link, seasons, lineage) for both history routes
 │       │   ├── on-this-day.service.ts # findOnThisDay(): completed races on a month-day (or the nearest one that has any)
 │       │   ├── history.helpers.ts     # Pure: buildCoreLinks() (F1DB → core page ids, active flag), nearestMonthDay() (wraps New Year), buildChases() (best active driver per record), groupLineages()
 │       │   ├── history.controller.ts  # Also serves /api/drivers/:id/history + /api/teams/:id/history; validates date=MM-DD
