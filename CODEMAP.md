@@ -165,11 +165,8 @@ apps/api/
 │       │   ├── teams.controller.ts
 │       │   └── teams.module.ts    # GET /standings, /pit-stops, /, /:id/career, /:id/pit-stops, /:id/history (HistoryController), /:id
 │       ├── predictions/
-│       │   ├── predictions.service.ts # Upcoming (date-guarded), by race, history (incl. sprint), accuracy-by-season, accuracy breakdowns, standings, model-info
-│       │   ├── accuracy.helpers.ts    # aggregateAccuracyBySeason(): per-season gp/sprint/overall accuracy buckets + GP calibration
+│       │   ├── predictions.service.ts # Upcoming (date-guarded), by race, history (incl. sprint), precomputed accuracy-by-season, accuracy breakdowns, standings, model-info
 │       │   ├── accuracy-breakdowns.helpers.ts # buildAccuracyBreakdowns(): circuit / pick-team / pick-grid-slot hit rate + Brier, tiny samples suppressed
-│       │   ├── calibration.service.ts # findGpCalibration(): every decided GP's field probabilities, winner and pole (3 flat reads)
-│       │   ├── calibration.helpers.ts # calibrationBySeason(): whole-field Brier/log loss vs pole + equal-chances baselines, 10-point bins
 │       │   ├── prediction-history.helpers.ts # buildHistoryItems(), buildWinnerMap(), buildProbPosMaps(), mergeHistoryByDateDesc()
 │       │   ├── intel-standings.helpers.ts # aggregateSeasonScores() (per-person average raw score + win probability) + buildIntelStandingRows() (rank + min-max normalise + sprint totals) for findIntelStandings()
 │       │   ├── title-odds.service.ts  # findTitleOdds(): latest round's driver/team title odds + per-round history for charting; GP finish counts for countback
@@ -939,7 +936,7 @@ data-engine/
 │       ├── telemetry.py           # build_lap_telemetry(): resample either adapter's car/position samples onto a 10 m distance grid; telemetry_samples(): JSONB shape
 │       ├── fastf1_session.py      # the FastF1 adapter (local 2018–2022 backfills + legacy jobs): same session_records as OpenF1, lap_records(), get_session()
 │       ├── title_odds.py          # Plackett-Luce finishing-order sampling + season simulation → title odds (ADR 0007)
-│       ├── prediction_accuracy.py # accuracy_by_season() + calibration_by_season(): the API's formulas in Python, pinned by docs/accuracy-cases.json
+│       ├── prediction_accuracy.py # accuracy_by_season() + calibration_by_season(): the ETL's scorer, pinned by docs/accuracy-cases.json
 │       ├── finishing_order.py     # place_probabilities() (Plackett–Luce + Henery discount), podium_probabilities() (PODIUM_DISCOUNT 0.8), podium_updates() for the backfill
 │       ├── storage_guard.py       # storage_tier()/read_storage_tier(): Neon Free 1 GB tiers gating optional writes + backfills
 │       ├── logging_utils.py       # log_job_failure(), log_job_ok(), peak_rss_mb(): structured JSON job logs + optional deduped webhook alert
@@ -1055,7 +1052,7 @@ data-engine/
 │   ├── test_f1db_backfill.py       # plan_season: stand-ins sharing a number, NAN codes, merges, wrong-driver deletes
 │   ├── test_compute_pre_quali.py   # pre-quali-v1/pre-season-v1: next race over the lineup just raced or the new entry list, one transaction, finale and in-sample skips
 │   ├── test_compute_prediction_accuracy.py # per-season payloads, undecided sessions unscored, sprint bucket
-│   ├── test_prediction_accuracy.py # shared cases with the API: docs/accuracy-cases.json
+│   ├── test_prediction_accuracy.py # the ETL scorer against docs/accuracy-cases.json
 │   └── test_compute_sprint_features.py # sprint-v3: GP weights on the sprint grid, stored like a GP, one transaction, in-sample skip
 ├── docker-compose.backtest.yml    # Local Postgres (:5434) holding the Neon snapshot scripts/backtest.py replays
 ├── render.yaml                    # Render web service f1-data-engine: `python -m src.server` (worker loop + dashboard), PYTHON_VERSION 3.12.8,

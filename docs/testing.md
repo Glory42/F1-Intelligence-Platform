@@ -110,7 +110,7 @@ pandas/psycopg2-heavy modules are typed.
 `bun test`, no DB, no network. Mirrors `src/` by domain: the shared `src/common/` layer (`mappers`,
 `standings`, `cache`, `identity`, `feature-manifest`) and each module's
 pure `*.helpers.ts` (`circuits/` track outline, track profile, circuit era/stats; `drivers/`
-classification, qualifying gap; `history/` helpers; `predictions/` accuracy, prediction
+classification, qualifying gap; `history/` helpers; `predictions/` accuracy breakdowns, prediction
 history, intel standings; `race-events/openf1.mappers`; `quality`). `feature-manifest.test.ts` checks the
 manifest's labels against `docs/feature-weights.json` and every version's feature list against
 `docs/models.json`, the same file pytest's `test_model_catalog.py` checks; `championshipMath.test.ts`

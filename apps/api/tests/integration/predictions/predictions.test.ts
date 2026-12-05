@@ -176,39 +176,6 @@ describe('predictions (integration)', () => {
     expect(Number(ace.winProbability)).toBeCloseTo(0.575);
   });
 
-  it('reports per-season accuracy buckets', async () => {
-    const res = await apiRequest('/api/predictions/accuracy');
-    expect(res.status).toBe(200);
-    const { data } = (await res.json()) as {
-      data: Array<{ year: number; gp: { races: number; correct: number } }>;
-    };
-    const season = data.find((d) => d.year === 2099)!;
-    expect(season.gp.races).toBe(1);
-    expect(season.gp.correct).toBe(1);
-  });
-
-  it('scores the whole field of every completed GP against the baselines', async () => {
-    const res = await apiRequest('/api/predictions/accuracy');
-    const { data } = (await res.json()) as {
-      data: Array<{
-        year: number;
-        calibration: {
-          races: number; poleWinRate: number; bins: Array<{ from: number; predictions: number; wins: number }>;
-          model: { brier: number; logLoss: number }; pole: { brier: number }; uniform: { brier: number };
-        } | null;
-      }>;
-    };
-    const { calibration } = data.find((d) => d.year === 2099)!;
-
-    // Only the completed round counts: AAA at 0.60 won, BBB at 0.15 on pole didn't.
-    expect(calibration!.races).toBe(1);
-    expect(calibration!.model.brier).toBeCloseTo(0.4 ** 2 + 0.15 ** 2, 4);
-    expect(calibration!.model.logLoss).toBeCloseTo(-Math.log(0.6), 4);
-    expect(calibration!.poleWinRate).toBe(0);
-    expect(calibration!.uniform.brier).toBeCloseTo(0.5, 4);
-    expect(calibration!.bins.map((b) => [b.from, b.predictions, b.wins])).toEqual([[0.1, 1, 0], [0.6, 1, 1]]);
-  });
-
   it('serves the next race still before qualifying with its forecast, favourite first', async () => {
     const res = await apiRequest('/api/predictions/pre-quali/upcoming');
     const { data } = (await res.json()) as {

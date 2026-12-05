@@ -419,7 +419,7 @@ The site's Scorecard (`/prediction?tab=scorecard`) shows the same check (`GET /a
 → `calibration`): a whole-field calibration chart over every season, and each season's Brier and log loss
 next to two forecasts with no model, "the pole-sitter at the historical pole win rate" and "equal
 chances". The ETL precomputes it (`compute_prediction_accuracy` → `prediction_accuracy`); the API only
-scores the raw tables when that table is empty, and `docs/accuracy-cases.json` pins both implementations.
+reads that payload, and `docs/accuracy-cases.json` pins the Python scorer.
 
 ### Calibration drift monitor
 
