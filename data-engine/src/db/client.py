@@ -14,6 +14,12 @@ DB_APPLICATION_NAME = os.getenv("DB_APPLICATION_NAME", "f1-data-engine")
 _pool: psycopg2.pool.SimpleConnectionPool | None = None
 
 
+def direct_database_url(url: str) -> str:
+    """Neon's PgBouncer rejects the statement_timeout startup option, and this pool keeps
+    its own sessions: use the direct host instead of the pooler."""
+    return url.replace("-pooler.", ".") if "neon.tech" in url else url
+
+
 def connection_options() -> dict[str, Any]:
     """Connection kwargs shared by the pool: identify the client and bound every query."""
     options: dict[str, Any] = {
@@ -29,7 +35,11 @@ def _get_pool() -> psycopg2.pool.SimpleConnectionPool:
     global _pool
     if _pool is None:
         _pool = psycopg2.pool.SimpleConnectionPool(
-            1, 5, DATABASE_URL, cursor_factory=psycopg2.extras.RealDictCursor, **connection_options()
+            1,
+            5,
+            direct_database_url(DATABASE_URL),
+            cursor_factory=psycopg2.extras.RealDictCursor,
+            **connection_options(),
         )
     return _pool
 

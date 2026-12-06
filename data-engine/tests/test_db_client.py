@@ -41,3 +41,22 @@ def test_a_long_backfill_can_opt_out_of_the_statement_timeout(monkeypatch):
 def test_connection_options_are_always_bounded_by_default():
     assert client.DB_CONNECT_TIMEOUT_S >= 1
     assert client.DB_STATEMENT_TIMEOUT_MS > 0
+
+
+def test_pool_connects_to_the_direct_neon_host(monkeypatch):
+    monkeypatch.setattr(
+        client,
+        "DATABASE_URL",
+        "postgresql://u:p@ep-test-pooler.c-3.eu-central-1.aws.neon.tech/neondb",
+    )
+
+    with patch.object(client.psycopg2.pool, "SimpleConnectionPool") as pool:
+        client._get_pool()
+
+    assert pool.call_args.args[2] == "postgresql://u:p@ep-test.c-3.eu-central-1.aws.neon.tech/neondb"
+
+
+def test_a_non_neon_url_is_used_as_is():
+    assert client.direct_database_url("postgresql://f1:f1@localhost:5435/f1_dev") == (
+        "postgresql://f1:f1@localhost:5435/f1_dev"
+    )

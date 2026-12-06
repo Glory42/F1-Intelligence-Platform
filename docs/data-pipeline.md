@@ -17,7 +17,9 @@ Ergast, still free) and the 2018–2022 backfills, which work from an existing c
 `data-engine/src/db/client.py` builds every pooled connection with `connect_timeout` (default 15 s),
 `application_name=f1-data-engine` and `statement_timeout` (default 30 s). A stalled Neon connection or
 query raises instead of holding a worker cycle open, so the job exits 1 and the runner records a
-structured failure.
+structured failure. Neon's PgBouncer rejects `statement_timeout` as a startup option, so the engine
+connects to Neon's direct host (it pools its own connections): a pooled `DATABASE_URL` is rewritten
+to remove `-pooler.`, and either connection string works.
 
 | Variable | Default | Use |
 |---|---|---|
