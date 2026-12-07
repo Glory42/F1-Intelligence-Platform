@@ -93,7 +93,9 @@ const CIRCUITS_2025 = [
 ];
 
 async function seed() {
-  const db = createDb(process.env.DATABASE_URL!);
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) throw new Error('DATABASE_URL is not set.');
+  const db = createDb(databaseUrl);
 
   console.log('Seeding seasons...');
   await db.insert(seasons).values([

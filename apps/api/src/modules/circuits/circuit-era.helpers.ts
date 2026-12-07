@@ -94,18 +94,19 @@ export function buildDominanceByEra(
   teamWinsByEra: EraMap<Map<string, TeamWinEntry>>,
   driverWinsByEra: EraMap<Map<string, DriverWinEntry>>
 ): CircuitDetailResponse['dominance'] {
-  const dominanceByEra = {} as CircuitDetailResponse['dominance'];
+  const eraBlock = (era: Era): CircuitDetailResponse['dominance'][Era] => ({
+    constructors: Array.from(teamWinsByEra[era].values())
+      .sort((a, b) => b.wins - a.wins)
+      .map((entry) => ({ team: toTeam(entry.team), wins: entry.wins })),
+    drivers: Array.from(driverWinsByEra[era].values())
+      .sort((a, b) => b.wins - a.wins)
+      .map((entry) => ({ driver: toDriver(entry.driver, entry.team), wins: entry.wins })),
+  });
 
-  for (const era of ERAS) {
-    dominanceByEra[era] = {
-      constructors: Array.from(teamWinsByEra[era].values())
-        .sort((a, b) => b.wins - a.wins)
-        .map((entry) => ({ team: toTeam(entry.team), wins: entry.wins })),
-      drivers: Array.from(driverWinsByEra[era].values())
-        .sort((a, b) => b.wins - a.wins)
-        .map((entry) => ({ driver: toDriver(entry.driver, entry.team), wins: entry.wins })),
-    };
-  }
-
-  return dominanceByEra;
+  return {
+    all: eraBlock('all'),
+    modern: eraBlock('modern'),
+    legacy: eraBlock('legacy'),
+    nineties: eraBlock('nineties'),
+  };
 }

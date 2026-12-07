@@ -47,12 +47,12 @@ const jsonLdBlocks = jsonLd === undefined
     <!-- One cached copy serves every visitor: the theme is applied here, before first paint. -->
     <script is:inline>
       (function () {
-        var light = document.cookie.split('; ').includes('theme=light');
+        const light = document.cookie.split('; ').includes('theme=light');
         document.documentElement.dataset.theme = light ? 'light' : 'dark';
         if (!window.themeSwapHooked) {
           window.themeSwapHooked = true;
           document.addEventListener('astro:before-swap', function (event) {
-            var next = document.cookie.split('; ').includes('theme=light');
+            const next = document.cookie.split('; ').includes('theme=light');
             event.newDocument.documentElement.dataset.theme = next ? 'light' : 'dark';
           });
         }

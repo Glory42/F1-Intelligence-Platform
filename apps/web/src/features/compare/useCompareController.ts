@@ -87,13 +87,13 @@ export function useCompareController<T extends { id: number }, TDetail, TYearSta
   }, []);
 
   useEffect(() => {
-    const newUrl = `${adapterRef.current.getPathname()}?${new URLSearchParams({
+    const params: Record<string, string> = {
       year: state.year.toString(),
       a: state.aId.toString(),
       b: state.bId.toString(),
-      ...(state.isCareer ? { career: 'true' } : {}),
-    }).toString()}`;
-    adapterRef.current.replaceUrl(newUrl);
+    };
+    if (state.isCareer) params.career = 'true';
+    adapterRef.current.replaceUrl(`${adapterRef.current.getPathname()}?${new URLSearchParams(params).toString()}`);
   }, [state.year, state.aId, state.bId, state.isCareer]);
 
   const { itemsFetch, detailFetch } = state;

@@ -82,17 +82,25 @@ const payload = JSON.stringify(whatIf).replace(/</g, '\\u003c');
       const totalEl = lab.querySelector<HTMLElement>('[data-role="total"]');
       const resetBtn = lab.querySelector<HTMLElement>('[data-role="reset"]');
       const modelOrder = drivers.map((d) => d.id);
+      if (!resultsEl) return;
+      const results = resultsEl;
+
+      const sliderKey = (slider: HTMLInputElement): string => {
+        const key = slider.dataset.key;
+        if (!key) throw new Error('What-if slider is missing data-key');
+        return key;
+      };
 
       function render() {
         const weights: Record<string, number> = {};
-        for (const s of sliders) weights[s.dataset.key!] = Number(s.value);
+        for (const s of sliders) weights[sliderKey(s)] = Number(s.value);
         const totalWeight = Object.values(weights).reduce((a, b) => a + b, 0);
         if (totalEl) totalEl.textContent = String(totalWeight);
 
         const probs = whatIfProbabilities(drivers.map((d) => d.terms), modelWeights, weights);
         const scored = drivers.map((d, i) => ({ d, prob: probs[i] })).sort((a, b) => b.prob - a.prob);
 
-        resultsEl!.innerHTML = scored.map((s, newRank) => {
+        results.innerHTML = scored.map((s, newRank) => {
           const delta = modelOrder.indexOf(s.d.id) - newRank;
           const pct = Math.round(s.prob * 100);
           const move = delta === 0
@@ -119,7 +127,7 @@ const payload = JSON.stringify(whatIf).replace(/</g, '\\u003c');
       }
       resetBtn?.addEventListener('click', () => {
         for (const s of sliders) {
-          s.value = String(modelWeights[s.dataset.key!] ?? 0);
+          s.value = String(modelWeights[sliderKey(s)] ?? 0);
           const val = lab.querySelector<HTMLElement>('.whatif-val[data-key="' + s.dataset.key + '"]');
           if (val) val.textContent = s.value;
         }

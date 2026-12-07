@@ -5,10 +5,12 @@ import * as schema from '../db/schema';
 const dbCache = new Map<string, NeonHttpDatabase<typeof schema>>();
 
 export function createDb(url: string) {
-  if (!dbCache.has(url)) {
-    dbCache.set(url, drizzle(neon(url), { schema }));
-  }
-  return dbCache.get(url)!;
+  const cached = dbCache.get(url);
+  if (cached) return cached;
+
+  const db = drizzle(neon(url), { schema });
+  dbCache.set(url, db);
+  return db;
 }
 
 export type Db = ReturnType<typeof createDb>;

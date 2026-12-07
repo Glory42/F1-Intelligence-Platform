@@ -65,21 +65,27 @@ const { clips, driverMap } = Astro.props;
     return `${m}:${String(s).padStart(2, '0')}`;
   }
 
+  function required<T extends Element>(root: ParentNode, selector: string): T {
+    const element = root.querySelector<T>(selector);
+    if (!element) throw new Error(`Missing required element: ${selector}`);
+    return element;
+  }
+
   function initRadioPlayers() {
     const clips = document.querySelectorAll<HTMLElement>('.radio-clip');
     if (clips.length === 0) return;
 
-    const audios = Array.from(clips, (clip) => clip.querySelector<HTMLAudioElement>('.radio-audio')!);
+    const audios = Array.from(clips, (clip) => required<HTMLAudioElement>(clip, '.radio-audio'));
 
-    clips.forEach((clip, i) => {
-      const audio = audios[i];
-      const btn = clip.querySelector<HTMLButtonElement>('.radio-play-btn')!;
-      const iconPlay = clip.querySelector<HTMLElement>('.radio-icon-play')!;
-      const iconPause = clip.querySelector<HTMLElement>('.radio-icon-pause')!;
-      const seek = clip.querySelector<HTMLInputElement>('.radio-seek')!;
-      const fill = clip.querySelector<HTMLElement>('.radio-progress-fill')!;
-      const timeLabel = clip.querySelector<HTMLElement>('.radio-time')!;
-      const errorLabel = clip.querySelector<HTMLElement>('.radio-error')!;
+    clips.forEach((clip) => {
+      const audio = required<HTMLAudioElement>(clip, '.radio-audio');
+      const btn = required<HTMLButtonElement>(clip, '.radio-play-btn');
+      const iconPlay = required<HTMLElement>(clip, '.radio-icon-play');
+      const iconPause = required<HTMLElement>(clip, '.radio-icon-pause');
+      const seek = required<HTMLInputElement>(clip, '.radio-seek');
+      const fill = required<HTMLElement>(clip, '.radio-progress-fill');
+      const timeLabel = required<HTMLElement>(clip, '.radio-time');
+      const errorLabel = required<HTMLElement>(clip, '.radio-error');
 
       const fail = () => {
         btn.disabled = true;

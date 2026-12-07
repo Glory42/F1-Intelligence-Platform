@@ -33,8 +33,6 @@ describe('route focus', () => {
   });
 
   it('focuses the heading and announces the title after a client navigation', () => {
-    const heading = document.querySelector('h1')!;
-
     document.dispatchEvent(new Event('astro:before-swap'));
     renderPage('Drivers | F1', '2026 Drivers');
     pageLoad();

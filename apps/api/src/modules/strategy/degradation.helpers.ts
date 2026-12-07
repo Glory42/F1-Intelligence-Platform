@@ -31,11 +31,15 @@ const DRY_COMPOUNDS = ['HYPERSOFT', 'ULTRASOFT', 'SUPERSOFT', 'SOFT', 'MEDIUM', 
 
 type CleanLap = { age: number; ms: number };
 type Stint = { teamId: number; compound: string; laps: CleanLap[] };
+type CompleteLap = DegradationLap & { lapTimeMs: number; tyreLife: number; compound: string };
+
+const isCompleteLap = (lap: DegradationLap): lap is CompleteLap =>
+  lap.lapTimeMs != null && lap.tyreLife != null && lap.compound != null;
 
 function cleanStints(laps: DegradationLap[], totalLaps: number): Stint[] {
-  const byStint = new Map<string, { teamId: number; compound: string; laps: DegradationLap[] }>();
+  const byStint = new Map<string, { teamId: number; compound: string; laps: CompleteLap[] }>();
   for (const lap of laps) {
-    if (lap.lapTimeMs == null || lap.tyreLife == null || lap.compound == null) continue;
+    if (!isCompleteLap(lap)) continue;
     if (!DRY_COMPOUNDS.includes(lap.compound)) continue;
     // Lap number and tyre age rise together on one set, so their difference names the stint
     // (stint_number is missing for most seasons).
@@ -46,10 +50,11 @@ function cleanStints(laps: DegradationLap[], totalLaps: number): Stint[] {
   }
 
   return [...byStint.values()].flatMap(({ teamId, compound, laps: raw }) => {
-    const limit = median(raw.map((l) => l.lapTimeMs!))! * OUTLIER_RATIO;
+    const limit = median(raw.map((l) => l.lapTimeMs));
+    if (limit === null) return [];
     const clean = raw
-      .filter((l) => l.lapTimeMs! <= limit)
-      .map((l) => ({ age: l.tyreLife!, ms: l.lapTimeMs! - FUEL_EFFECT_MS_PER_LAP * (totalLaps - l.lapNumber) }));
+      .filter((l) => l.lapTimeMs <= limit * OUTLIER_RATIO)
+      .map((l) => ({ age: l.tyreLife, ms: l.lapTimeMs - FUEL_EFFECT_MS_PER_LAP * (totalLaps - l.lapNumber) }));
     return clean.length >= MIN_STINT_LAPS ? [{ teamId, compound, laps: clean }] : [];
   });
 }

@@ -184,15 +184,16 @@ export function CircuitsGrid({ initialCircuits }: Props) {
             const overtakePct = circuit.overtakeRate ? Math.round(parseFloat(circuit.overtakeRate) * 100) : null;
             const circuitRegion = getRegion(circuit.country);
             const colors = REGION_COLORS[circuitRegion] || REGION_COLORS['Other'];
+            const cardStyle: React.CSSProperties & { '--hover-color': string } = {
+              borderLeft: `3px solid ${colors.borderRaw}`,
+              '--hover-color': colors.textRaw,
+            };
             return (
               <a
                 key={circuit.id}
                 href={`/circuits/${circuit.circuitKey}`}
                 className="group border border-white/[0.06] bg-black hover:border-white/[0.15] hover:shadow-[0_0_15px_rgba(255,255,255,0.015)] flex flex-col justify-between overflow-hidden transition-all duration-300 transform hover:-translate-y-0.5"
-                style={{
-                  borderLeft: `3px solid ${colors.borderRaw}`,
-                  '--hover-color': colors.textRaw,
-                } as React.CSSProperties}
+                style={cardStyle}
               >
                 {/* Card Header */}
                 <div className="p-5 space-y-3">

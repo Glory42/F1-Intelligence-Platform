@@ -36,11 +36,16 @@ export class RecapService {
     const winner = winnerRows[0] ? toDriver(winnerRows[0].driver, winnerRows[0].team) : null;
     const predictedWinner = predictionRows[0] ? toDriver(predictionRows[0].driver, predictionRows[0].team) : null;
     const battle = battleRows[0];
+    const fastestStop = stopRows[0];
+    const fastestStopMs = fastestStop?.stationaryMs ?? null;
     return {
       winner,
       predictedWinner,
       predictionHit: winner && predictedWinner ? winner.id === predictedWinner.id : null,
-      fastestStop: stopRows[0] ? { driver: toDriver(stopRows[0].driver, stopRows[0].team), stationaryMs: stopRows[0].stationaryMs! } : null,
+      fastestStop:
+        fastestStop && fastestStopMs !== null
+          ? { driver: toDriver(fastestStop.driver, fastestStop.team), stationaryMs: fastestStopMs }
+          : null,
       topBattle: battle
         ? {
           chaser: toDriver(battle.chaser, battle.chaserTeam), leader: toDriver(battle.leader, battle.leaderTeam),

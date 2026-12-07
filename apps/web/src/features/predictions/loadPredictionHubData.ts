@@ -74,7 +74,7 @@ export async function loadPredictionHubData(url: URL): Promise<PredictionHubData
   const year = seasonYearFrom(url, seasons);
 
   let standings: IntelStandingRow[] = [];
-  let modelInfo: ModelInfo | null = null;
+  let modelInfo: ModelInfo | null;
   let history: PredictionHistoryItem[] = [];
   let seasonAccuracy: SeasonAccuracy[] = [];
   let breakdowns: AccuracyBreakdowns | null = null;
