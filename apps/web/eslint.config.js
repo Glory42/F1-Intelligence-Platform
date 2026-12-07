@@ -1,13 +1,17 @@
+import js from '@eslint/js';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import astro from 'eslint-plugin-astro';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import f1 from '../../tools/eslint-plugin-f1/index.js';
 
 // max-lines counts real code: blank lines and comments don't count toward the limit.
 const maxLines = (max) => ['error', { max, skipBlankLines: true, skipComments: true }];
 
-export default [
-  { ignores: ['dist/**', '.astro/**', 'node_modules/**', 'src/env.d.ts', '.wrangler/**', 'coverage/**'] },
+export default defineConfig([
+  globalIgnores(['dist/**', '.astro/**', 'node_modules/**', 'src/env.d.ts', '.wrangler/**', 'coverage/**']),
 
   // .astro parsing (parser + plugin, no opinionated style rules)
   ...astro.configs['flat/base'],
@@ -17,10 +21,49 @@ export default [
   // TS / TSX parsing
   {
     files: ['**/*.{ts,tsx}'],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+    plugins: { f1 },
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: { ecmaFeatures: { jsx: true } },
+      globals: globals.browser,
     },
+    rules: {
+      'f1/no-any-assertion': 'error',
+      'f1/no-chained-type-assertions': 'error',
+      'f1/no-conditional-empty-object-spread': 'error',
+      'f1/no-focused-tests': 'error',
+      'f1/no-module-mocking': [
+        'error',
+        {
+          // Deliberate seams: the loaders are pure functions over lib/api, and
+          // these tests exercise the shape of that boundary without a server.
+          allowFiles: [
+            'tests/unit/features/compare/CircuitCompareTool.test.tsx',
+            'tests/unit/features/history/loadHistoryProfile.test.ts',
+            'tests/unit/features/predictions/buildPredictionPageData.test.ts',
+            'tests/unit/features/predictions/loadPredictionHubData.test.ts',
+          ],
+        },
+      ],
+      'f1/no-skipped-tests': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+      // tsc owns undefined identifiers in TS; no-undef only produces false positives here.
+      'no-undef': 'off',
+      // Client errors are reported, never logged as page-state changes.
+      'no-console': ['error', { allow: ['error'] }],
+    },
+  },
+
+  // A <script> tag runs in the browser; page data is fetched in frontmatter.
+  {
+    files: ['src/**/*.astro'],
+    plugins: { f1 },
+    rules: { 'f1/no-astro-client-fetch': 'error' },
   },
 
   // Accessibility rules for the interactive React islands.
@@ -72,4 +115,14 @@ export default [
     files: ['src/types/**/*.ts', 'tests/**/*.{ts,tsx}', '**/*.config.{js,ts,mjs,cjs}'],
     rules: { 'max-lines': 'off' },
   },
-];
+
+  // Test doubles build only the fields under test and assert the fixture to the
+  // real response type; production code has no such excuse.
+  {
+    files: ['tests/**/*.{ts,tsx}'],
+    rules: {
+      'f1/no-chained-type-assertions': 'off',
+      '@typescript-eslint/no-non-null-assertion': 'off',
+    },
+  },
+]);

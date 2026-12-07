@@ -9,6 +9,9 @@
     "dev:web": "cd apps/web && bun run dev",
     "build": "cd apps/web && bun run build",
     "install:all": "cd apps/api && bun install && cd ../web && bun install && cd ../e2e && bun install && cd ../og && bun install",
+    "typecheck": "cd apps/api && bun run typecheck && cd ../web && bun run typecheck && cd ../e2e && bun run typecheck",
+    "lint": "cd apps/api && bun run lint && cd ../web && bun run lint && cd ../e2e && bun run lint",
+    "lint:types": "cd apps/api && bun run lint:types && cd ../web && bun run lint:types && cd ../e2e && bun run lint:types",
     "test:e2e": "cd apps/e2e && bun run test",
     "prepare": "husky"
   },

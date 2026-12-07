@@ -5,12 +5,18 @@
   "scripts": {
     "test": "playwright test",
     "test:smoke": "playwright test tests/smoke",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:types": "eslint . --config eslint.typecheck.config.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.62.1",
     "@types/bun": "^1.4.0",
-    "typescript": "^5.9.3"
+    "eslint": "^10.9.1",
+    "globals": "^17.0.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.68.0"
   }
 }
