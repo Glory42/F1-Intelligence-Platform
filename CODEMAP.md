@@ -15,12 +15,15 @@ f1-intelligence/
 ├── CONTEXT.md             # Domain glossary: ubiquitous language for the project
 ├── README.md              # Project overview and getting started
 ├── LICENSE                # GPL-3.0
-├── package.json           # Root orchestration (name `f1-intelligence`): dev/build/install:all/test:e2e via plain `cd` scripts (no workspaces), husky
-├── lint-staged.config.mjs # Pre-commit: typecheck + lint apps/api and apps/web on staged changes
+├── package.json           # Root orchestration (name `f1-intelligence`): dev/build/install:all/typecheck/lint/lint:types/test:e2e via plain `cd` scripts (no workspaces), husky
+├── lint-staged.config.mjs # Pre-commit: typecheck + fast lint apps/api and apps/web on staged changes
 ├── .husky/pre-commit      # Runs lint-staged
+├── .husky/pre-push        # Root typecheck + lint + lint:types (type-aware pass) before pushing
+├── tools/eslint-plugin-f1/ # Vendored, dependency-free anti-slop ESLint rules (no-any-assertion, chained assertions,
+│                          #   conditional empty-object spread, focused/skipped tests, module mocks, Astro client fetch)
 ├── docker-compose.test.yml# Local Postgres 16 + Neon HTTP proxy (:4445) for apps/api integration tests
 ├── docker-compose.dev.yml # Local Postgres 17 (:5435) + Neon HTTP proxy (:4446) for day-to-day dev, filled by data-engine/scripts/dev_snapshot.py
-├── .github/workflows/test.yml # CI: pytest (Python 3.12), api (migration diff + dry-run deploy + test/typecheck/lint), web (build/test/typecheck/lint), e2e (typecheck + Playwright); audits report without blocking
+├── .github/workflows/test.yml # CI: pytest (Python 3.12), api (migration diff + dry-run deploy + test/typecheck/lint/lint:types), web (build/test/typecheck/lint/lint:types), e2e (typecheck/lint/lint:types + Playwright); audits report without blocking
 ├── .github/workflows/codeql.yml # CodeQL for javascript-typescript + python on PRs, master and weekly
 ├── .github/workflows/f1db-import.yml # Weekly (Wed 06:00 UTC) + manual F1DB import; skips without a DATABASE_URL secret
 ├── .github/workflows/neon-backup.yml # Weekly pg_dump to the private R2 snapshot bucket; skips without DB/R2 secrets
@@ -29,7 +32,8 @@ f1-intelligence/
 ├── .github/pull_request_template.md # PR summary, areas touched, CI + critical-constraint checklist
 ├── preview/               # README screenshots
 ├── docs/                  # Project documentation (see Docs section below)
-│   ├── adr/               # Numbered architectural decision records, 0000–0012
+│   ├── adr/               # Numbered architectural decision records, 0000–0017
+│   ├── slop-detection.md  # The lint gate, structural/behavioral checks, and what still needs review
 │   └── plans/             # intelligence-platform-roadmap.md (roadmap + free-tier budget rules), architecture-deepening.md
 ├── apps/                  # JS/Bun-only convention: orchestrated by root package.json, no workspaces
 │   ├── api/               # Hono REST API: Cloudflare Workers; also owns Drizzle schema + migrations
@@ -221,8 +225,9 @@ apps/api/
 │   │   │   ├── predictions/       # accuracy, accuracy-breakdowns, calibration (hand-computed scores), prediction-history, intel-standings helpers
 │   │   │   ├── race-events/       # openf1.mappers (race control, overtakes, team radio)
 │   │   │   └── quality/quality.test.ts # castSeverity()
-│   │   └── common/                # mappers, standings, feature-manifest, cache (write windows), edge-cache (stale-if-error), snapshot-store, identity (golden cases from docs/identity-cases.json),
-│   │                              #   query-params (canonical keys; every GET route declares its params; hand-written handlers read only declared ones)
+│   │   ├── common/                # mappers, standings, feature-manifest, cache (write windows), edge-cache (stale-if-error), snapshot-store, identity (golden cases from docs/identity-cases.json),
+│   │   │                          #   query-params (canonical keys; every GET route declares its params; hand-written handlers read only declared ones)
+│   │   └── lint/anti-slop-rules.test.ts # RuleTester cases for every tools/eslint-plugin-f1 rule
 │   ├── integration/                # bun test: real Hono `app.request()` against a LOCAL Postgres (docker-compose.test.yml behind
 │   │   │                           #   a Neon HTTP proxy; `bun run test:db:up`, config in .env.test): never Neon
 │   │   ├── races/races.test.ts     # list/filter/detail/circuit-history joins
@@ -258,6 +263,7 @@ apps/api/
 │   │   ├── sprint/sprint.test.ts   # upcoming/by-id/detail, conventional-race guard
 │   │   ├── session-kind/           # predictions + lap summaries asserted the same way for GP and sprint (pit/null laps excluded)
 │   │   ├── route/route.test.ts     # 400 on bad id/year/session, 404, Cache-Control from the row's own season not ?year=
+│   │   ├── schema/foreign-key-indexes.test.ts # every FK has a leading index or a documented exemption; stale exemptions fail
 │   │   └── teams/career.test.ts    # a team's career follows its constructor across rebrands
 │   └── support/
 │       ├── app/request.ts          # apiRequest(): in-process app.request() with TEST_DATABASE_URL env
@@ -266,7 +272,9 @@ apps/api/
 │       ├── db/test-db.ts           # getTestDb()/truncateAll(): refuses *.neon.tech hosts and TEST_DATABASE_URL === DATABASE_URL
 │       └── factories/              # one insert helper per table (preQualiPrediction.factory for the forecast), FK chain: season → team/circuit → driver → race → results
 │                                   #   (+ prediction/sprint features, sprint lap times, OpenF1 events, stints/pit stops, race story, telemetry, title odds, history)
-├── eslint.config.js               # Flat config: tiered `max-lines` (controller 80 / module 50 / service+helpers 200 / common 150 / default 150; schema+seed+types.ts+tests off), run via `bun run lint`
+├── eslint.config.js               # Flat config: tiered `max-lines` (controller 80 / module 50 / service+helpers 200 / common 150 / default 150; schema+seed+types.ts+tests off),
+│                                  #   anti-slop rules, no-console (allows console.error), no TCP driver imports; run via `bun run lint`
+├── eslint.typecheck.config.js     # Type-aware pass (`bun run lint:types`): floating/misused promises, unnecessary/object-literal assertions
 ├── wrangler.toml                  # CF Workers config (name `f1-prediction-platform-api`): keep_vars = true, custom domain f1-api.gorkemkaryol.dev, workers.dev off, R2 binding SNAPSHOTS (f1-api-snapshots), SNAPSHOT_VERSION (in every cache key)
 │                                  #   plus workers_dev = true, ENVIRONMENT var
 ├── drizzle.config.ts              # schema: src/db/schema, out: drizzle/migrations
@@ -275,7 +283,7 @@ apps/api/
 ├── .env.example                   # DATABASE_URL (local dev: docker-compose.dev.yml proxy + NEON_FETCH_ENDPOINT) + R2 vars
 ├── .env.test                      # Committed: TEST_DATABASE_URL + NEON_FETCH_ENDPOINT for the local docker proxy
 ├── README.md                      # Short API readme: stack, local dev, env vars
-└── package.json                   # dev / deploy / typecheck / lint / test / test:unit / test:integration / test:db:up|down / db:* scripts
+└── package.json                   # dev / deploy / typecheck / lint / lint:types / test / test:unit / test:integration / test:db:up|down / db:* scripts
 ```
 
 ### Module Pattern
@@ -699,6 +707,7 @@ apps/web/
 │   │   │   └── data/                         # chartScale, labelLayout, chartText, shareDialog, exportTable
 │   │   ├── lib/                              # pure, `node` env: pageTabs / activeSeason / sidebarState / legacyRedirects / canonicalHost / pageCache / apiCache / pageQuery / securityHeaders / sitemap / icalendar / localTime (jsdom) / themeTransition (jsdom) / shareImage / utils
 │   │   │   └── f1/                           # predictionMath (all exports), predictionTerms, championshipMath, teamColors, teamLogos, tyres
+│   │   ├── lint/astro-client-fetch.test.ts   # RuleTester case for f1/no-astro-client-fetch (Astro parser)
 │   │   ├── features/races/ · features/telemetry/  # calendar, raceCalendarFeed, raceView + raceEventTabs, gridPenalties, weatherSpells, raceEventDisplay, tyreDegradation, pitBattles · telemetryCompare, trackMap
 │   │   ├── features/predictions/
 │   │   │   └── buildPredictionPageData.test.ts / loadPredictionHubData.test.ts / currentForecast.test.ts / predictionCopy.test.ts / calibration.test.ts / drift.test.ts  # page data, hub loaders, forecast choice, copy table, all-season bins, drift tolerance
@@ -721,7 +730,9 @@ apps/web/
 │       └── msw/                    # fixtures.ts + handlers.ts + server.ts: mocks src/lib/api.ts endpoints;
 │                                   #   routes.ts: apiOk/apiError/recordApiRequests for loader tests
 ├── vitest.config.ts                # jsdom is opt-in per file via `// @vitest-environment jsdom`; default env is `node`
-├── eslint.config.js              # Flat config: tiered `max-lines` (pages 300 / components 250 / lib 200), run via `bun run lint`
+├── eslint.config.js              # Flat config: tiered `max-lines` (pages 300 / components 250 / lib 200), anti-slop rules incl.
+│                                 #   no-astro-client-fetch, no-console (allows console.error), run via `bun run lint`
+├── eslint.typecheck.config.js    # Type-aware pass (`bun run lint:types`): floating/misused promises, unnecessary/object-literal assertions
 ├── wrangler.toml                  # CF Pages config (name `f1-intelligence-web`): PUBLIC_API_URL (the API's custom domain f1-api.gorkemkaryol.dev) + Pages build vars
 ├── astro.config.mjs               # site f1.gorkemkaryol.dev, output: 'server', Cloudflare adapter, React + sitemap (minus /health-quality, /compare, /404, /500; customSitemaps adds sitemap-dynamic.xml)
 ├── tailwind.config.mjs
@@ -804,6 +815,8 @@ apps/e2e/
 ├── fixtures/
 │   ├── data.ts                    # Fixture objects typed against the API's response types (type-checked in CI)
 │   └── server.ts                  # Bun.serve(): serves { data, error: null } + CORS headers for the routes under test
+├── eslint.config.js               # Flat config: anti-slop rules; tests/fixtures exempt from the test-double rules
+├── eslint.typecheck.config.js     # Type-aware pass (`bun run lint:types`): floating/misused promises and assertions
 ├── tests/
 │   ├── visual/
 │   │   └── visual.spec.ts          # Chromium full-page snapshots: home/race/driver/prediction/circuit, desktop + 375 px
@@ -1142,13 +1155,14 @@ data-engine/
 | `frontend.md` | Astro SSR app: stack, server-only data-fetch rule + 3 exceptions, `components/` vs `features/`, routes, styling, file-size budget |
 | `deployment.md` | Env vars for all three platforms, CORS config, first-time setup, local dev |
 | `testing.md` | The five suites (pytest, api unit/integration, web vitest, e2e Playwright): what each covers, how to run, CI jobs |
+| `slop-detection.md` | The anti-slop ladder: lint rules, structural checks, external scanners, behavior tests, test quality, judgment |
 | `identity-cases.json` | Golden "same driver / same team" cases read by the API's `identity.test.ts` and pytest's `test_identity.py` / `test_f1db.py` |
 | `feature-weights.json` | Canonical GP importances + labels (sprint-v3 shares them): checked by `test_weights.py` (against `gp_v4.json`) and the API's `feature-manifest.test.ts` (labels, importances) |
 | `models.json` | Every model version's feature list + legacy flag: read by pytest's `test_model_catalog.py` and the API's `feature-manifest.test.ts` |
 | `championship-points.json` | GP/sprint points by year and the fastest-lap window: pytest's `test_title_odds.py` and the web's `championshipMath.test.ts` pin both languages |
 | `plans/intelligence-platform-roadmap.md` | Intelligence-platform roadmap + free-tier budget rules (Neon, Render, OpenF1) |
 | `plans/architecture-deepening.md` | Plan from the 2026-10-13 architecture review: nine deepening candidates + bugs, in three tracks (data engine, API, web) |
-| `adr/0000`–`0015` | Legacy decisions; apps/ layout; DNF incl. DSQ/DNS; local-Postgres integration tests; OpenF1 pacing/budget; edge-cached responses; race events `session_type`; Plackett-Luce title odds; telemetry as resampled JSONB; drivers unique per person + pre-2018 results from F1DB; GP model as a fitted conditional logit; live ingest from OpenF1 + Jolpica; versioned KV read cache (superseded: KV Free's write cap); R2 snapshot store behind the edge cache; sprint model reuses the GP weights; forecast before qualifying |
+| `adr/0000`–`0017` | Legacy decisions; apps/ layout; DNF incl. DSQ/DNS; local-Postgres integration tests; OpenF1 pacing/budget; edge-cached responses; race events `session_type`; Plackett-Luce title odds; telemetry as resampled JSONB; drivers unique per person + pre-2018 results from F1DB; GP model as a fitted conditional logit; live ingest from OpenF1 + Jolpica; versioned KV read cache (superseded: KV Free's write cap); R2 snapshot store behind the edge cache; sprint model reuses the GP weights; forecast before qualifying; share images rendered in a GitHub Action; anti-slop guardrails are lint rules |
 
 ---
 

@@ -40,19 +40,27 @@ Run both apps with `bun run dev` from the repo root: the API on `:8787`, the sit
 
 A husky pre-commit hook (`lint-staged.config.mjs`) runs `typecheck` + `lint` for whichever of
 `apps/api/` / `apps/web/` has staged files. `lint` enforces each app's tiered ESLint `max-lines`
-budget: extract code rather than raising it.
+budget (extract code rather than raising it) and the fast anti-slop rules in
+`tools/eslint-plugin-f1/`. A pre-push hook runs the root `typecheck`, `lint` and `lint:types`
+commands: the type-aware pass checks floating/misused promises and unnecessary assertions.
+
+```bash
+bun run lint        # API + web + e2e, fast syntax pass
+bun run lint:types  # API + web + e2e, type-aware pass
+bun run typecheck   # tsc for API/e2e, astro check for web
+```
 
 **API**: type-check, lint, tests:
 ```bash
-cd apps/api && bun run typecheck && bun run lint
+cd apps/api && bun run typecheck && bun run lint && bun run lint:types
 cd apps/api && bun run test:unit
 cd apps/api && bun run test:db:up && bun run test:integration
 ```
 
 **Frontend**: build to catch TypeScript errors, then lint and test:
 ```bash
-cd apps/web && bun run build && bun run typecheck && bun run lint && bun run test
-cd apps/e2e && bun run test   # Playwright smoke tests against a fixture API
+cd apps/web && bun run build && bun run typecheck && bun run lint && bun run lint:types && bun run test
+cd apps/e2e && bun run lint && bun run typecheck && bun run test   # Playwright smoke tests
 ```
 
 **Python**: `cd data-engine && ruff check src tests scripts && mypy && pytest`, and run any affected
@@ -65,6 +73,10 @@ jobs locally against the local snapshot (never Neon). See [`docs/testing.md`](do
 - No comments explaining what code does: name things clearly
 - Only comment WHY when it's non-obvious (a hidden constraint, a workaround)
 - No `console.log` in production code
+
+The anti-slop rules and the structural checks behind them are recorded in
+[ADR 0017](docs/adr/0017-anti-slop-guardrails.md). The boundary between "this can be a lint rule" and
+"this needs review" is [`docs/slop-detection.md`](docs/slop-detection.md).
 
 ## Commits
 

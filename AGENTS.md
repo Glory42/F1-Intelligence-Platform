@@ -380,6 +380,9 @@ Rules that must not bend:
 bun run install:all  # bun install in both apps/api and apps/web
 bun run dev           # runs apps/api (wrangler dev) + apps/web (astro dev) concurrently
 bun run build          # apps/web production build
+bun run typecheck      # tsc (api, e2e) + astro check (web)
+bun run lint           # fast anti-slop ESLint pass (api, web, e2e)
+bun run lint:types     # type-aware pass: floating/misused promises, assertions
 ```
 Plain orchestration scripts: no Bun workspaces. `data-engine/` isn't part of `bun run dev` since its
 jobs run once and exit rather than being a long-running dev server; invoke it directly (below).
@@ -432,3 +435,9 @@ Applying the DB schema is covered under [Drizzle ORM](#drizzle-orm-appsapidrizzl
 - No console.log in production code: use structured logging patterns
 - ESLint `max-lines` budgets (CI + pre-commit): web pages 300 / components 250 / lib 200; API controller 80 /
   module 50 / service+helpers 200 / common 150. Over budget: extract, never raise the limit
+- Anti-slop rules (`tools/eslint-plugin-f1/`, ADR 0017): no `as any`, no `as unknown as Foo` without a
+  `// SAFETY: <why>` comment directly above it, no non-null assertions in src, no conditional empty-object
+  spreads, no `.only`/disabled tests, no module mocks outside the allowlists, no `fetch()` in an Astro
+  `<script>`. `lint:types` also blocks floating/misused promises. When a rule needs graph or runtime
+  context instead of syntax, it belongs in [`docs/slop-detection.md`](docs/slop-detection.md)'s ladder, not
+  a new lint rule
