@@ -81,17 +81,24 @@ export class TeammateBattleService {
       .where(inArray(raceResults.driverId, ids));
 
     const outings = new Map<number, Map<number, Outing>>(ids.map((id) => [id, new Map()]));
+    const outingsFor = (driverId: number): Map<number, Outing> => {
+      const existing = outings.get(driverId);
+      if (existing) return existing;
+      const created = new Map<number, Outing>();
+      outings.set(driverId, created);
+      return created;
+    };
     for (const r of rows) {
-      outings.get(r.driverId)!.set(r.raceId, {
+      outingsFor(r.driverId).set(r.raceId, {
         qualiPosition: r.qualiPosition, finishPosition: r.finishPosition, status: r.status, points: Number(r.points ?? 0),
         roundNumber: r.roundNumber, raceName: r.raceName,
         times: { q1TimeMs: r.q1TimeMs, q2TimeMs: r.q2TimeMs, q3TimeMs: r.q3TimeMs },
       });
     }
 
-    const mine = outings.get(self.id)!;
+    const mine = outingsFor(self.id);
     const ranked = teammates
-      .map((t) => ({ teammate: t, battle: score(mine, outings.get(t.driver.id)!) }))
+      .map((t) => ({ teammate: t, battle: score(mine, outingsFor(t.driver.id)) }))
       .sort((x, y) => y.battle.sharedRaces - x.battle.sharedRaces);
     const primary = ranked[0];
     if (!primary) {

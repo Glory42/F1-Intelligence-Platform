@@ -67,7 +67,11 @@ export function CircuitCompareTool({ circuits }: Props) {
     allItems: circuits,
     entityLabel: 'circuits',
     fetchItemsForYear: () => Promise.resolve(circuits),
-    fetchDetail: (id) => api.getCircuitDetails(circuits.find((circuit) => circuit.id === id)!.circuitKey),
+    fetchDetail: async (id) => {
+      const circuit = circuits.find((candidate) => candidate.id === id);
+      if (!circuit) throw new Error(`Unknown circuit ${id}`);
+      return api.getCircuitDetails(circuit.circuitKey);
+    },
     fetchCareer: () => Promise.resolve([]),
   }, adapter);
 

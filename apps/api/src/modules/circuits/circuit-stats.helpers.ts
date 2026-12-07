@@ -107,8 +107,10 @@ export function computeSafetyCarStats(raceRows: RaceRow[]): CircuitDetailRespons
 export function pickFastestLap(lapRows: FastestLapRow[]): CircuitDetailResponse['fastestLap'] {
   if (lapRows.length === 0) return null;
   const row = lapRows[0];
+  const timeMs = row.lap_times.lapTimeMs;
+  if (timeMs === null) return null;
   return {
-    timeMs: row.lap_times.lapTimeMs!,
+    timeMs,
     driver: toDriver(row.drivers, row.teams),
     year: new Date(row.races.raceDate).getFullYear(),
   };

@@ -115,7 +115,9 @@ history, intel standings; `race-events/openf1.mappers`; `quality`). `feature-man
 manifest's labels against `docs/feature-weights.json` and every version's feature list against
 `docs/models.json`, the same file pytest's `test_model_catalog.py` checks; `championshipMath.test.ts`
 checks the points tables against `docs/championship-points.json`, which `test_title_odds.py` also reads. Fixtures are plain objects typed as
-`typeof <table>.$inferSelect`; see `mappers.test.ts` for the pattern. `identity.test.ts` reads its
+`typeof <table>.$inferSelect`; see `mappers.test.ts` for the pattern. `lint/anti-slop-rules.test.ts`
+drives every custom rule through ESLint's `RuleTester`, so a rule change needs a valid and an invalid
+case. `identity.test.ts` reads its
 cases from `docs/identity-cases.json`, the same file `data-engine/tests/test_f1db.py` checks
 `normalize_person_name` against, so the two languages can't drift on the F1DB join key. The GP/sprint reads in
 `common/session-reads.ts` are DB-bound, so they are covered by integration tests instead
@@ -147,6 +149,9 @@ suite never touches Neon.
 - **Round trips**: `integration/query-counts/` wraps the driver's `fetchFunction` and asserts the Neon
   HTTP calls each route makes (drivers/teams 1, standings 2, telemetry 3), so a refactor can't quietly
   add one.
+- **Schema shape**: `integration/schema/foreign-key-indexes.test.ts` reads `pg_constraint` + `pg_index`
+  and fails on a new foreign key with no leading index, unless the column has a documented exemption.
+  It also fails on an exemption whose index has since landed.
 - **Lifecycle**: each test file calls `truncateAll(db)` in `beforeAll` and `afterAll`, seeds its
   own fixtures (typically under a sentinel year like `2097`/`2099`), and asserts on the JSON
   response. `truncateAll` is a single `TRUNCATE … RESTART IDENTITY CASCADE` over every table.
@@ -162,6 +167,8 @@ suite never touches Neon.
 
 Vitest, config in `vitest.config.ts` (include `tests/unit/**/*.test.{ts,tsx}`, `@` alias, setup file).
 
+- **Custom lint rule**: `tests/unit/lint/astro-client-fetch.test.ts` runs `f1/no-astro-client-fetch`
+  through `RuleTester` with the Astro parser, so the browser-fetch guard has a failing fixture too.
 - **Default environment is `node`**: pure logic runs there: `lib/f1/predictionMath.ts` (all exports), `lib/f1/predictionTerms.ts` (served
   contributions as terms, edge over the field, What-If Lab),
   `lib/f1/teamColors` / `lib/f1/teamLogos` / `features/history/f1dbCountries`, `features/compare/compareStats.ts`,
@@ -245,9 +252,9 @@ Four jobs, on every push to `master` and every PR:
 | Job | Steps |
 |---|---|
 | `data-engine` | `pip install -r requirements-dev.txt` → `pytest -v` |
-| `api` | `bun install` → `test:db:up` (docker compose + migrations) → `bun run test` → `bun run typecheck` → `bun run lint` |
-| `web` | `bun install` → `bun run build` → `bun run test` → `bun run typecheck` → `bun run lint` |
-| `e2e` | `bun install` (web + e2e) → `bun run typecheck` (fixtures against the API's types) → `playwright install chromium` → `bun run test` |
+| `api` | `bun install` → `test:db:up` (docker compose + migrations) → `bun run test` → `bun run typecheck` → `bun run lint` → `bun run lint:types` |
+| `web` | `bun install` → `bun run build` → `bun run test` → `bun run typecheck` → `bun run lint` → `bun run lint:types` |
+| `e2e` | `bun install` (web + e2e) → `bun run typecheck` (fixtures against the API's types) → `bun run lint` → `bun run lint:types` → `playwright install chromium` → `bun run test` |
 
 The `api` job runs the integration suite against the same `docker-compose.test.yml` stack: CI never
 spends Neon CU-hours, and no `TEST_DATABASE_URL` secret is needed any more.
@@ -258,7 +265,9 @@ when they change (and on demand). It accepts 403/429 as rate limits rather than 
 
 Locally, a husky `pre-commit` hook runs `lint-staged` (`lint-staged.config.mjs`): staged files under
 `apps/api/` or `apps/web/` trigger that app's `bun run typecheck` and `bun run lint` (including the
-`max-lines` budget). Tests are not part of the hook.
+`max-lines` budget and the fast anti-slop rules). A `pre-push` hook runs the root `typecheck`, `lint`,
+and `lint:types` commands, so the type-aware pass and the e2e package are covered before a push.
+Tests are not part of either hook.
 
 ## Adding a test
 

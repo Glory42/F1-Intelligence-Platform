@@ -13,6 +13,7 @@ async function installDevRefresh(): Promise<void> {
   const refreshRuntime = '/@react-refresh';
   const runtime = await import(/* @vite-ignore */ refreshRuntime) as { default: DevRefreshRuntime };
   runtime.default.injectIntoGlobalHook(window);
+  // SAFETY: @astrojs/react's dev preamble installs these globals on window; they only exist in development.
   const globals = window as unknown as {
     $RefreshReg$: () => void;
     $RefreshSig$: () => (type: unknown) => unknown;

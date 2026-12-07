@@ -7,7 +7,7 @@ const expected = securityHeaders('https://f1-api.gorkemkaryol.dev');
 
 describe('static security headers', () => {
   it('keeps the static header file in step with the middleware policy', () => {
-    const csp = /^  Content-Security-Policy: (.+)$/m.exec(headersFile)?.[1];
+    const csp = /^ {2}Content-Security-Policy: (.+)$/m.exec(headersFile)?.[1];
 
     expect(csp).toBe(expected['Content-Security-Policy']);
   });

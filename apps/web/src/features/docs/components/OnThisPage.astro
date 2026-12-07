@@ -39,12 +39,12 @@ const { sections } = Astro.props;
     if (!nav) return;
 
     const links = new Map(
-      Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-toc-slug]')).map(
-        link => [link.dataset.tocSlug, link]
+      Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-toc-slug]')).flatMap(link =>
+        link.dataset.tocSlug ? [[link.dataset.tocSlug, link] as const] : []
       )
     );
     const headings = Array.from(links.keys())
-      .map(slug => document.getElementById(slug!))
+      .map(slug => document.getElementById(slug))
       .filter((el): el is HTMLElement => el !== null);
     if (headings.length === 0) return;
     links.get(headings[0].id)?.setAttribute('aria-current', 'location');

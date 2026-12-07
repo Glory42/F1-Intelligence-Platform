@@ -54,7 +54,7 @@ export const prerender = true;
         caches.match('/__last-race').then(function (response) {
           return response ? response.text() : '';
         }).then(function (path) {
-          var link = document.querySelector('[data-last-race]');
+          const link = document.querySelector('[data-last-race]');
           if (link && path) {
             link.setAttribute('href', path);
             link.hidden = false;

@@ -8,6 +8,7 @@
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "lint:types": "eslint src --config eslint.typecheck.config.js",
     "test": "bun test --timeout 30000",
     "test:unit": "bun test tests/unit",
     "test:coverage": "bun test tests/unit --coverage --coverage-reporter=lcov --coverage-dir=coverage && bun run scripts/check-coverage.ts",
@@ -23,10 +24,12 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260529.1",
+    "@eslint/js": "^10.0.1",
     "@types/bun": "latest",
     "@types/node": "^25.9.1",
     "drizzle-kit": "^0.31.10",
     "eslint": "^10.9.1",
+    "globals": "^17.0.0",
     "typescript-eslint": "^8.68.0",
     "wrangler": "^4.95.0"
   },

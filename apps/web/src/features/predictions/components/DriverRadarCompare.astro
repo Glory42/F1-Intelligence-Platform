@@ -70,6 +70,7 @@ const payload = JSON.stringify({ options, features, accent }).replace(/</g, '\\u
       const { options, features, accent } = JSON.parse(payloadEl.textContent);
       const barsEl = root.querySelector<HTMLElement>('[data-role="bars"]');
       if (!barsEl) return;
+      const bars = barsEl;
 
       const N = features.length;
       const BLUE = '#60a5fa';
@@ -115,7 +116,7 @@ const payload = JSON.stringify({ options, features, accent }).replace(/</g, '\\u
           svg += `<text x="${labelX}" y="${labelY}" fill="rgba(255,255,255,0.4)" font-family="monospace" font-size="9px" text-anchor="${anchor}" dominant-baseline="${baseline}" letter-spacing="0.05em">${features[i][0]}</text>`;
         }
 
-        const drawPolygon = (d: any, color: string) => {
+        const drawPolygon = (d: (typeof options)[number], color: string) => {
           let points = '';
           for (let i = 0; i < N; i++) {
             const val = Number(d.radar[features[i][1]] ?? 0);
@@ -133,11 +134,11 @@ const payload = JSON.stringify({ options, features, accent }).replace(/</g, '\\u
         drawPolygon(dB, BLUE);
         drawPolygon(dA, accent.hex);
         svg += `</svg>`;
-        barsEl!.innerHTML = svg;
+        bars.innerHTML = svg;
 
         const pA = Math.round(Number(dA.winProbability) * 100);
         const pB = Math.round(Number(dB.winProbability) * 100);
-        barsEl!.innerHTML += `
+        bars.innerHTML += `
           <div style="border-top:1px solid rgba(255,255,255,0.06);padding-top:12px;display:flex;align-items:center;justify-content:space-between">
             <div style="text-align:center">
               <div style="font-family:monospace;font-size:8px;color:rgba(${accent.rgb},0.6);text-transform:uppercase;letter-spacing:0.15em">${escapeHtml(dA.code)}</div>

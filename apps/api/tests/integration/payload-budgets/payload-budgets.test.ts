@@ -7,7 +7,6 @@ import { createCircuit } from '../../support/factories/circuit.factory';
 import { createTeam } from '../../support/factories/team.factory';
 import { createDriver } from '../../support/factories/driver.factory';
 import { createRace } from '../../support/factories/race.factory';
-import { createRaceResult } from '../../support/factories/raceResult.factory';
 import { createWeatherTrace } from '../../support/factories/raceStory.factory';
 import { createLapTelemetry } from '../../support/factories/lapTelemetry.factory';
 import { stintLaps } from '../../support/factories/lapTime.factory';

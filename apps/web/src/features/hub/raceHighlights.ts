@@ -24,9 +24,11 @@ export function raceHighlights<D extends HighlightDriver, R extends FinishRow<D>
   results: R[],
   qualifying: GridRow<D>[],
 ): RaceHighlights<D, R> {
+  const hasFinish = (row: R): row is R & { finishPosition: number } => row.finishPosition != null;
   const podium = results
-    .filter((r) => r.finishPosition != null && r.finishPosition <= 3)
-    .sort((a, b) => a.finishPosition! - b.finishPosition!);
+    .filter(hasFinish)
+    .filter((r) => r.finishPosition <= 3)
+    .sort((a, b) => a.finishPosition - b.finishPosition);
   return {
     podium,
     pole: qualifying.find((q) => q.gridPosition === 1)?.driver ?? null,

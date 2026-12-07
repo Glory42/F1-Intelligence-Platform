@@ -51,7 +51,7 @@ export function driverSchema(driver: Driver | null | undefined, base: URL): Json
     familyName: driver.lastName,
     jobTitle: 'Formula 1 driver',
     url: page,
-    ...(driver.nationality ? { nationality: driver.nationality } : {}),
+    ...(driver.nationality && { nationality: driver.nationality }),
     memberOf: { '@type': 'SportsTeam', name: driver.team.name },
   };
 }

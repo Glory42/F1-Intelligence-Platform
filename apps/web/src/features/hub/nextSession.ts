@@ -19,7 +19,9 @@ export function nextSession(race: WeekendTimes, now: Date): UpcomingSession {
     ['Race', race.raceDateUtc],
   ];
   const upcoming = sessions.find(([, date]) => date != null && new Date(date) > now);
-  return upcoming ? { label: upcoming[0], date: upcoming[1]! } : { label: 'Race', date: race.raceDateUtc ?? race.raceDate };
+  return upcoming && upcoming[1] !== null
+    ? { label: upcoming[0], date: upcoming[1] }
+    : { label: 'Race', date: race.raceDateUtc ?? race.raceDate };
 }
 
 export type SessionState = 'done' | 'next' | 'upcoming';

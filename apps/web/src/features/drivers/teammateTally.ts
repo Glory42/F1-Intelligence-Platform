@@ -19,7 +19,9 @@ export const isClassified = (status: string | null) =>
 const average = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
 
 function tally(outings: Outing[]): DriverTally {
-  const finishes = outings.filter((o) => isClassified(o.status) && o.finishPosition != null).map((o) => o.finishPosition!);
+  const finishes = outings.flatMap((o) =>
+    isClassified(o.status) && o.finishPosition != null ? [o.finishPosition] : [],
+  );
   return {
     podiums: finishes.filter((p) => p <= 3).length,
     retirements: outings.length - finishes.length,

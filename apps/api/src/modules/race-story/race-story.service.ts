@@ -47,7 +47,7 @@ export class RaceStoryService {
     return {
       drivers: traceRows
         .map((r) => ({
-          driver: byId.get(r.driver.id)!,
+          driver: toDriver(r.driver, r.team),
           finishPosition: finish.get(r.driver.id) ?? null,
           positions: r.trace.positions,
           gapsMs: r.trace.gapsMs,
@@ -55,15 +55,12 @@ export class RaceStoryService {
           lapsDown: r.trace.lapsDown,
         }))
         .sort((a, b) => (a.finishPosition ?? 99) - (b.finishPosition ?? 99)),
-      battles: battleRows
-        .filter((b) => byId.has(b.chaserDriverId) && byId.has(b.leaderDriverId))
-        .map((b) => ({
-          chaser: byId.get(b.chaserDriverId)!,
-          leader: byId.get(b.leaderDriverId)!,
-          lapStart: b.lapStart,
-          lapEnd: b.lapEnd,
-          minGapMs: b.minGapMs,
-        })),
+      battles: battleRows.flatMap((b) => {
+        const chaser = byId.get(b.chaserDriverId);
+        const leader = byId.get(b.leaderDriverId);
+        if (!chaser || !leader) return [];
+        return [{ chaser, leader, lapStart: b.lapStart, lapEnd: b.lapEnd, minGapMs: b.minGapMs }];
+      }),
       weather: weatherRows[0]
         ? {
           minuteOffsets: weatherRows[0].minuteOffsets,

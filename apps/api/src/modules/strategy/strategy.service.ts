@@ -71,12 +71,15 @@ export class StrategyService {
       .groupBy(laps.driverId, laps.stintNumber)
       .orderBy(asc(laps.stintNumber));
 
-    return rows.map((r) => ({
-      driverId: r.driverId,
-      stint: {
-        stintNumber: r.stintNumber!, compound: r.compound,
-        lapStart: Number(r.lapStart), lapEnd: Number(r.lapEnd), tyreAgeAtStart: null,
-      },
-    }));
+    return rows.flatMap((r) => {
+      if (r.stintNumber === null) return [];
+      return [{
+        driverId: r.driverId,
+        stint: {
+          stintNumber: r.stintNumber, compound: r.compound,
+          lapStart: Number(r.lapStart), lapEnd: Number(r.lapEnd), tyreAgeAtStart: null,
+        },
+      }];
+    });
   }
 }

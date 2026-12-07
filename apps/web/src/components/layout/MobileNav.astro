@@ -78,13 +78,16 @@ const active = activeDestination(groups, Astro.url.pathname);
     const backdrop = document.getElementById('mobile-sidebar-backdrop');
 
     if (!toggleBtn || !sidebar || !backdrop) return;
+    const toggle = toggleBtn;
+    const panel = sidebar;
+    const shade = backdrop;
 
     const getFocusable = (): HTMLElement[] =>
-      Array.from(sidebar!.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+      Array.from(panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
 
     const background = (): HTMLElement[] =>
       Array.from(document.body.children).filter((el): el is HTMLElement =>
-        el instanceof HTMLElement && el !== sidebar && el !== backdrop && !el.contains(sidebar));
+        el instanceof HTMLElement && el !== panel && el !== shade && !el.contains(panel));
 
     function trapFocus(e: KeyboardEvent) {
       if (e.key === 'Escape') return closeMenu();
@@ -93,7 +96,7 @@ const active = activeDestination(groups, Astro.url.pathname);
       if (focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (!sidebar!.contains(document.activeElement)) {
+      if (!panel.contains(document.activeElement)) {
         e.preventDefault();
         (e.shiftKey ? last : first).focus();
       } else if (e.shiftKey && document.activeElement === first) {
@@ -106,23 +109,23 @@ const active = activeDestination(groups, Astro.url.pathname);
     }
 
     function openMenu() {
-      sidebar!.classList.remove('-translate-x-full', 'invisible');
-      backdrop!.classList.remove('hidden');
-      toggleBtn!.setAttribute('aria-expanded', 'true');
-      setTimeout(() => backdrop!.classList.add('opacity-100'), 10);
+      panel.classList.remove('-translate-x-full', 'invisible');
+      shade.classList.remove('hidden');
+      toggle.setAttribute('aria-expanded', 'true');
+      setTimeout(() => shade.classList.add('opacity-100'), 10);
       background().forEach((el) => el.setAttribute('inert', ''));
       document.addEventListener('keydown', trapFocus);
-      (getFocusable()[0] ?? sidebar!).focus();
+      (getFocusable()[0] ?? panel).focus();
     }
 
     function closeMenu() {
-      sidebar!.classList.add('-translate-x-full', 'invisible');
-      backdrop!.classList.remove('opacity-100');
-      toggleBtn!.setAttribute('aria-expanded', 'false');
+      panel.classList.add('-translate-x-full', 'invisible');
+      shade.classList.remove('opacity-100');
+      toggle.setAttribute('aria-expanded', 'false');
       background().forEach((el) => el.removeAttribute('inert'));
       document.removeEventListener('keydown', trapFocus);
-      setTimeout(() => backdrop!.classList.add('hidden'), 300);
-      toggleBtn!.focus();
+      setTimeout(() => shade.classList.add('hidden'), 300);
+      toggle.focus();
     }
 
     toggleBtn.addEventListener('click', openMenu);

@@ -26,6 +26,7 @@ async function build(): Promise<string> {
 
 export const GET: APIRoute = async () => {
   // Dev reruns this endpoint; render once per process and share one build across concurrent searches.
-  if (!cached) pending ??= build().then((body) => (cached = body));
-  return respond(cached ?? await pending!);
+  if (cached) return respond(cached);
+  pending ??= build().then((body) => (cached = body));
+  return respond(await pending);
 };

@@ -100,7 +100,7 @@ export function useGlobalSearch({ initiallyOpen = false }: GlobalSearchOptions =
   useEffect(() => {
     if (!open || hasFetched) return;
     let cancelled = false;
-    (async () => {
+    void (async () => {
       setLoading(true);
       setError(false);
       const [data, docsResult] = await Promise.allSettled([api.getGlobalSearch(), fetchDocs()]);

@@ -56,7 +56,8 @@ const colorAlpha = variant === 'orange' ? 'rgba(249,115,22' : 'rgba(168,85,247';
 
   btn?.addEventListener('click', (e) => {
     e.stopPropagation();
-    panel.classList.contains('hidden') ? open() : close();
+    if (panel.classList.contains('hidden')) open();
+    else close();
   });
 
   document.addEventListener('click', close);

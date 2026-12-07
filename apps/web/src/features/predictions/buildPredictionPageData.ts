@@ -115,8 +115,9 @@ export async function buildPredictionPageData(kind: PredictionPageKind, raceId: 
   const actualWinner = results?.find((r) => r.finishPosition === 1) ?? null;
   const correct = prediction && actualWinner ? prediction.predictedWinner.id === actualWinner.driver.id : null;
 
-  const winner = prediction
-    ? (prediction.drivers.find((d) => d.driver.id === prediction!.predictedWinner.id) ?? prediction.drivers[0] ?? null)
+  const predictedWinnerId = prediction?.predictedWinner.id;
+  const winner = prediction && predictedWinnerId !== undefined
+    ? (prediction.drivers.find((d) => d.driver.id === predictedWinnerId) ?? prediction.drivers[0] ?? null)
     : null;
   const breakdown = winner && prediction ? edgeBreakdown(winner.terms, prediction.drivers.map((d) => d.terms)) : [];
   const info = prediction?.featureInfo ?? [];

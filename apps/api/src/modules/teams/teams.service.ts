@@ -176,13 +176,17 @@ export class TeamsService {
       .where(and(eq(teams.id, teamId), eq(racePitStops.sessionType, 'race'), isNotNull(racePitStops.stationaryMs)))
       .orderBy(asc(races.roundNumber), asc(racePitStops.lapNumber));
 
-    return rows.map((r) => ({
-      raceId: r.race.id,
-      roundNumber: r.race.roundNumber,
-      raceName: r.race.name,
-      driver: toDriver(r.driver, r.team),
-      lapNumber: r.stop.lapNumber,
-      stationaryMs: r.stop.stationaryMs!,
-    }));
+    return rows.flatMap((r) => {
+      const stationaryMs = r.stop.stationaryMs;
+      if (stationaryMs === null) return [];
+      return [{
+        raceId: r.race.id,
+        roundNumber: r.race.roundNumber,
+        raceName: r.race.name,
+        driver: toDriver(r.driver, r.team),
+        lapNumber: r.stop.lapNumber,
+        stationaryMs,
+      }];
+    });
   }
 }

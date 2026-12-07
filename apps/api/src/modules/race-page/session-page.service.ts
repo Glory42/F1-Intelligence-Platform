@@ -3,7 +3,7 @@ import type { circuits, races } from '../../db/schema';
 import { GP } from '../../common/session-kind';
 import { findPrediction } from '../../common/session-reads';
 import type {
-  QualifyingResult, RacePagePrediction, RacePageResponse, RaceResult, SprintResult,
+  QualifyingResult, RacePagePrediction, RacePageResponse, SprintResult,
 } from '../../common/types';
 import { RacesService } from '../races/races.service';
 import { LongRunsService } from '../races/long-runs.service';
@@ -107,7 +107,7 @@ export class SessionPageService {
       race: detail.race,
       // Raw rows, grid-only placeholders included: a web build from before this shape can still
       // derive the SQ grid. The new loader filters them and reads `qualifying` instead.
-      results: detail.results as RaceResult[],
+      results: detail.results,
       qualifying: sprintQualifyingGrid(detail.results),
       laps: detail.laps,
       prediction: trimPrediction(detail.prediction),

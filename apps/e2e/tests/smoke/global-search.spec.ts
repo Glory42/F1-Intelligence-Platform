@@ -14,14 +14,13 @@ async function openSearch(page: Page) {
   return input;
 }
 
-// Selecting a result navigates via window.location.assign, so Playwright's click would keep
-// waiting on an element that the navigation removes: click the coordinates instead.
+// Selecting a result navigates via window.location.assign, so the option can be gone before a
+// coordinate click lands. A locator click scrolls the 300 px list to the row and re-resolves it;
+// `force` skips the hit-target wait that the navigation would otherwise fail.
 async function clickOption(page: Page, name: RegExp) {
   const option = page.getByRole('option', { name }).first();
   await expect(option).toBeVisible();
-  const box = await option.boundingBox();
-  if (!box) throw new Error(`No box for ${name}`);
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await option.click({ force: true });
 }
 
 test('opens via keyboard shortcut, shows fixture results, and closes on Escape', async ({ page }) => {

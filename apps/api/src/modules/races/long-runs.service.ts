@@ -19,13 +19,17 @@ export class LongRunsService {
     for (const r of rows) if (!best.has(r.driver.id)) best.set(r.driver.id, r);
     const ranked = [...best.values()];
     const fastest = ranked[0]?.run.medianLapMs ?? 0;
-    return ranked.map((r) => ({
-      driver: toDriver(r.driver, r.team),
-      compound: r.run.compound,
-      sessionType: r.run.sessionType,
-      medianLapMs: r.run.medianLapMs!,
-      stintLength: r.run.stintLength,
-      deltaToFastestMs: r.run.medianLapMs! - fastest,
-    }));
+    return ranked.flatMap((r) => {
+      const medianLapMs = r.run.medianLapMs;
+      if (medianLapMs === null) return [];
+      return [{
+        driver: toDriver(r.driver, r.team),
+        compound: r.run.compound,
+        sessionType: r.run.sessionType,
+        medianLapMs,
+        stintLength: r.run.stintLength,
+        deltaToFastestMs: medianLapMs - fastest,
+      }];
+    });
   }
 }

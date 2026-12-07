@@ -33,9 +33,12 @@ function raceKicker(race: Race, what: string): string {
 }
 
 export function raceShareCard({ race, results }: RaceDetailResponse): ShareCard | null {
+  const hasFinish = (row: RaceDetailResponse['results'][number]): row is typeof row & { finishPosition: number } =>
+    row.finishPosition != null;
   const podium = results
-    .filter((r) => r.finishPosition != null && r.finishPosition <= 3)
-    .sort((a, b) => a.finishPosition! - b.finishPosition!);
+    .filter(hasFinish)
+    .filter((r) => r.finishPosition <= 3)
+    .sort((a, b) => a.finishPosition - b.finishPosition);
   if (race.status !== 'completed' || podium.length === 0) return null;
   return {
     kicker: raceKicker(race, 'Result'),
