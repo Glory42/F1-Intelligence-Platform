@@ -46,6 +46,26 @@ export default defineConfig([
           ],
         },
       ],
+      'f1/no-public-env': [
+        'error',
+        {
+          // The modules that own the inlined value; extend deliberately.
+          allowFiles: ['src/lib/api.ts', 'src/lib/shareImage.ts', 'src/middleware.ts'],
+        },
+      ],
+      'f1/no-raw-api-fetch': [
+        'error',
+        {
+          // API reads belong in lib/api.ts. These three fetch static or third-party
+          // assets, not the platform API.
+          allowFiles: [
+            'src/lib/api.ts',
+            'src/features/circuits/weather.ts',
+            'src/features/docs/docsSearch.ts',
+            'src/features/search/useGlobalSearch.ts',
+          ],
+        },
+      ],
       'f1/no-skipped-tests': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
       '@typescript-eslint/no-unused-vars': [
@@ -63,7 +83,29 @@ export default defineConfig([
   {
     files: ['src/**/*.astro'],
     plugins: { f1 },
-    rules: { 'f1/no-astro-client-fetch': 'error' },
+    rules: {
+      'f1/no-astro-client-fetch': 'error',
+      // Keep this list equal to AGENTS.md's client-fetch exception.
+      'f1/no-client-island-outside-allowlist': [
+        'error',
+        { allowComponents: ['CircuitCompareTool', 'CircuitsGrid', 'DriverCompareTool', 'TeamCompareTool', 'TitleWhatIf'] },
+      ],
+      'f1/no-public-env': [
+        'error',
+        { allowFiles: ['src/lib/api.ts', 'src/lib/shareImage.ts', 'src/middleware.ts'] },
+      ],
+      'f1/no-raw-api-fetch': [
+        'error',
+        {
+          allowFiles: [
+            'src/lib/api.ts',
+            'src/features/circuits/weather.ts',
+            'src/features/docs/docsSearch.ts',
+            'src/features/search/useGlobalSearch.ts',
+          ],
+        },
+      ],
+    },
   },
 
   // Accessibility rules for the interactive React islands.

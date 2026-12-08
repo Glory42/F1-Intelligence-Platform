@@ -24,6 +24,11 @@ style.
   CI and pre-push, because it builds the TypeScript program.
 - `bun run typecheck`: `tsc` for the API and e2e, `astro check` for the web app.
 
+The custom rules also cover repo conventions that are one file's syntax: `no-api-writes` (the API is
+read-only), `no-schema-outside-schema-dir` (`pgTable()` only in `src/db/schema/`), and closed allowlists
+for client islands (`no-client-island-outside-allowlist`), raw `fetch` (`no-raw-api-fetch`), and
+`PUBLIC_*` env reads (`no-public-env`).
+
 If a pattern can be stated as "this AST shape is wrong", it belongs here.
 
 ## 2. Structural checks — repository shape, not one file
@@ -36,9 +41,17 @@ These need the import graph, the route table, the database catalog, or the schem
 | Schema drift | Entity columns with no generated migration | `db:generate` + `git diff` in CI |
 | TCP driver in the API | `pg`, `postgres`, `drizzle-orm/node-postgres` import | `no-restricted-imports` in `apps/api/eslint.config.js` |
 | Client data fetching | `fetch()` in `<script>` inside an `.astro` file | `f1/no-astro-client-fetch` |
-| Agent-skill drift | `.claude/skills` and `.agents/skills` differ | `agent-skills` CI job |
+| Agent-skill drift | `.claude/skills` and `.agents/skills` differ | `tools:check` (+ the CI job) |
 | Undeclared query params | A page reads a param missing from `PAGE_QUERY_PARAMS` | `apps/web/tests/unit/lib/pageQuery.test.ts` |
 | Undeclared route params | An API route reads a query param its factory did not declare | `apps/api/tests/unit/common/query-params.test.ts` |
+| AGENTS.md truncation | The file crosses Codex's 32 KiB limit | `tools:check` |
+| CODEMAP drift | A source file has no entry in `CODEMAP.md` | `tools:check` |
+| Docs navigation | A doc lacks `title`/`description` or repeats an `order` | `tools:check` |
+| Free-tier config | KV, cron, or `workers_dev` added to `wrangler.toml` | `tools:check` |
+| Breaking API change | Removed path/operation/parameter/response vs the PR base | `tools/openapi-diff` |
+| Destructive migration | `DROP`/`TRUNCATE` without `migration-guard: allow` | `tools/migration-guard` |
+| Bundle growth | Worker or client JS over `tools/bundle-budget/budget.json` | `tools/bundle-budget` |
+| Manifest drift | `feature-manifest.ts` differs from the shared JSON | `tools:manifest --check` |
 
 These are good CI gates because they are binary and do not depend on taste.
 

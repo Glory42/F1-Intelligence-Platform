@@ -9,6 +9,8 @@ interface ManifestEntry<TKey extends string> {
   importance: number;
 }
 
+// BEGIN GENERATED: tools/feature-manifest (run `bun run tools:manifest` after editing docs/feature-weights.json or docs/models.json)
+
 // weighted-v4, and sprint-v3 (the same weights on the sprint grid): `name` is the key data-engine stores
 // (gp_features_v4.GP_V4_FEATURES).
 export const GP_FEATURE_MANIFEST: (ManifestEntry<GpFeatureKey> & { name: string })[] = [
@@ -50,6 +52,8 @@ export const MODEL_FEATURE_SPECS: Record<string, ModelFeatureSpec> = {
     legacy: false,
   },
 };
+
+// END GENERATED
 
 export const CURRENT_MODEL_VERSIONS = { gp: 'weighted-v4', sprint: 'sprint-v3' } as const;
 

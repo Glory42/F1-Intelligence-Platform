@@ -19,8 +19,19 @@ f1-intelligence/
 ├── lint-staged.config.mjs # Pre-commit: typecheck + fast lint apps/api and apps/web on staged changes
 ├── .husky/pre-commit      # Runs lint-staged
 ├── .husky/pre-push        # Root typecheck + lint + lint:types (type-aware pass) before pushing
-├── tools/eslint-plugin-f1/ # Vendored, dependency-free anti-slop ESLint rules (no-any-assertion, chained assertions,
-│                          #   conditional empty-object spread, focused/skipped tests, module mocks, Astro client fetch)
+├── .husky/commit-msg      # Conventional commit + no Co-Authored-By trailers (tools/commit-msg)
+├── tools/                 # Checked-in, dependency-light repo tooling (see tools/README.md)
+│   ├── check-repo/        # tools:check: AGENTS.md size, skill parity, docs frontmatter, CODEMAP coverage, free-tier config, test DB
+│   ├── openapi-diff/      # Breaking-change gate for apps/api/openapi.json against the PR base ref
+│   ├── bundle-budget/     # Worker + client-JS gzip budgets (budget.json)
+│   ├── feature-manifest/  # Generates the data block in apps/api/src/common/feature-manifest.ts from docs/*.json
+│   ├── migration-guard/   # Destructive SQL in migrations changed since the base ref, unless explicitly acknowledged
+│   ├── commit-msg/        # Conventional commit type/scope validation for the husky hook
+│   └── eslint-plugin-f1/  # Vendored, dependency-free anti-slop ESLint rules: no-any-assertion, no-api-writes,
+│       │                  #   no-astro-client-fetch, no-chained-type-assertions, no-client-island-outside-allowlist,
+│       │                  #   no-conditional-empty-object-spread, no-focused-tests, no-module-mocking, no-public-env,
+│       │                  #   no-raw-api-fetch, no-schema-outside-schema-dir, no-skipped-tests
+│       └── rules/         # One file per rule, plain ESM; RuleTester cases live in the apps' tests/unit/lint
 ├── docker-compose.test.yml# Local Postgres 16 + Neon HTTP proxy (:4445) for apps/api integration tests
 ├── docker-compose.dev.yml # Local Postgres 17 (:5435) + Neon HTTP proxy (:4446) for day-to-day dev, filled by data-engine/scripts/dev_snapshot.py
 ├── .github/workflows/test.yml # CI: pytest (Python 3.12), api (migration diff + dry-run deploy + test/typecheck/lint/lint:types), web (build/test/typecheck/lint/lint:types), e2e (typecheck/lint/lint:types + Playwright); audits report without blocking
@@ -188,6 +199,7 @@ apps/api/
 │       │   ├── on-this-day.service.ts # findOnThisDay(): completed races on a month-day (or the nearest one that has any)
 │       │   ├── history.helpers.ts     # Pure: buildCoreLinks() (F1DB → core page ids, active flag), nearestMonthDay() (wraps New Year), buildChases() (best active driver per record), groupLineages()
 │       │   ├── history.controller.ts  # Also serves /api/drivers/:id/history + /api/teams/:id/history; validates date=MM-DD
+│       │   ├── history-profile.controller.ts # All-time driver/constructor profile routes (GET /drivers/:slug, /constructors/:slug)
 │       │   └── history.module.ts      # GET /records, /milestones, /lineages, /on-this-day
 │       ├── race-page/
 │       │   ├── session-page.service.ts # findPage(): one page shape for GP + sprint: results, the session's grid, trimmed prediction, long runs, event feeds, circuit history
@@ -521,6 +533,7 @@ apps/web/
 │   │   │       ├── RaceYearSelect.astro   # Year selector for race/sprint detail; variant="orange"|"purple", extraParams prop
 │   │   │       ├── RaceHeroInfo.astro     # Hero left column: status badge, meta, weekend schedule strip, conditions, countdown (accent prop)
 │   │   │       ├── RaceStoryPlayback.astro # Lap slider + running-order readout; drives both race-story chart playheads
+│   │   │       ├── raceStoryPlayback.ts    # Playback model: lap → running order and the visible chart window
 │   │   │       └── RacePredictionPanel.astro  # Hero right column: predicted winner + podium (accent prop)
 │   │   ├── telemetry/
 │   │   │   ├── telemetryCompare.ts    # lapDelta(), sectorBounds(), miniSectorWinners(): two resampled laps compared
@@ -822,11 +835,18 @@ apps/e2e/
 │   │   └── visual.spec.ts          # Chromium full-page snapshots: home/race/driver/prediction/circuit, desktop + 375 px
 │   └── smoke/
 │       ├── branding.spec.ts        # /: dashboard title carries the brand exactly once
+│       ├── countdown.spec.ts       # race hero countdown digits render and tick without layout shift
+│       ├── pwa.spec.ts             # manifest + icons installable, service worker registered
+│       ├── theme.spec.ts           # dark/light toggle persists across the listed pages
 │       ├── sidebar.spec.ts         # Season/Explore groups, active destination, collapse persists across reloads
 │       ├── security.spec.ts        # security headers on pages; unknown query params 301 to the plain page
 │       ├── errors.spec.ts          # branded 404/500 race-control scene (car click, search, popular links); noindex + headers
 │       ├── export.spec.ts          # CSV/JSON downloads from race, sprint, standings and prediction tables
+│       ├── share.spec.ts           # share dialog links and copy path across browsers
 │       ├── sitemap.spec.ts         # /sitemap-dynamic.xml lists the season's detail pages
+│       ├── internal-links.spec.ts  # a circuit page reaches its races and drivers within two clicks
+│       ├── metadata.spec.ts        # canonical + Open Graph/Twitter tags on the listed pages
+│       ├── year-select.spec.ts     # season menu keeps working after client-router swaps
 │       ├── mobile.spec.ts          # 375 px: no page scrolls sideways; wide charts scroll in their panel; sticky scorecard season; axe on a phone
 │       ├── accessibility.spec.ts   # axe (@axe-core/playwright) on 10 key pages: no serious/critical violations (contrast included); team-mates' lines dashed
 │       ├── race-calendar.spec.ts   # /races subscribe links (webcal + Google); /calendar.ics is CRLF iCalendar with the season's sessions
@@ -846,9 +866,12 @@ apps/e2e/
 │       ├── drivers-standings.spec.ts # /drivers: standings, title fight, racecraft tabs keep the season
 │       ├── driver-detail.spec.ts   # /drivers/10: stats grid + recent results, tabs, teammate battle
 │       ├── driver-compare.spec.ts  # /compare/drivers: URL-param-driven season comparison, drivers ⇄ teams switch (client-side fetch)
+│       ├── circuits-compare.spec.ts # /compare/circuits: pair selection, share/copy path (client-side fetch)
 │       ├── teams-standings.spec.ts # /teams: standings, title odds, pit crews tabs
 │       ├── team-detail.spec.ts     # /teams/1: stats + roster, history tab, pit crew tab
 │       ├── teams-compare.spec.ts   # /compare/teams: URL-param-driven constructor comparison (client-side fetch)
+│       ├── history-driver.spec.ts  # /history/drivers/max-verstappen: career totals, firsts, core-season links
+│       ├── history-constructor.spec.ts # /history/constructors/red-bull: totals, seasons, lineage links
 │       └── history.spec.ts         # /history tabs (records, chases, milestones, on this day, lineage), old-URL redirects, driver/team history tabs
 ├── playwright.config.ts           # webServer: [fixture server, `astro dev` in ../web]
 ├── tsconfig.json
@@ -904,6 +927,7 @@ data-engine/
 │   │   ├── client.py              # get_conn(): pooled psycopg2 RealDictCursor connection (close() returns it to the pool); close_pool()
 │   │   └── __init__.py
 │   ├── jobs/
+│   │   ├── mirror_headshots.py         # Grid headshots → public R2 (64/160 px WebP); logs a skip without R2_* env
 │   │   ├── sync_schedule.py            # Populate races table: includes sprint_date, event_format; renumber-safe (matches by event name)
 │   │   ├── sync_season.py              # Populate teams + drivers from a round's OpenF1 entry list
 │   │   ├── ingest_qualifying.py        # Q1/Q2/Q3 + sector times via run_qualifying_ingest_job (OpenF1 + Jolpica, 2023+); date guard rejects future rounds

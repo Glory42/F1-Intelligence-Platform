@@ -12,6 +12,12 @@
     "typecheck": "cd apps/api && bun run typecheck && cd ../web && bun run typecheck && cd ../e2e && bun run typecheck",
     "lint": "cd apps/api && bun run lint && cd ../web && bun run lint && cd ../e2e && bun run lint",
     "lint:types": "cd apps/api && bun run lint:types && cd ../web && bun run lint:types && cd ../e2e && bun run lint:types",
+    "tools:check": "bun run tools/check-repo/index.ts",
+    "tools:manifest": "bun run tools/feature-manifest/index.ts",
+    "tools:openapi-diff": "bun run tools/openapi-diff/index.ts",
+    "tools:migration-guard": "bun run tools/migration-guard/index.ts",
+    "tools:bundle-budget": "bun run tools/bundle-budget/index.ts",
+    "tools:commit-msg": "bun run tools/commit-msg/index.ts",
     "test:e2e": "cd apps/e2e && bun run test",
     "prepare": "husky"
   },
