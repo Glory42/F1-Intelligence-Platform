@@ -21,10 +21,12 @@ export default defineConfig([
     },
     rules: {
       'f1/no-any-assertion': 'error',
+      'f1/no-api-writes': 'error',
       'f1/no-chained-type-assertions': 'error',
       'f1/no-conditional-empty-object-spread': 'error',
       'f1/no-focused-tests': 'error',
       'f1/no-module-mocking': 'error',
+      'f1/no-schema-outside-schema-dir': 'error',
       'f1/no-skipped-tests': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
       '@typescript-eslint/no-unused-vars': [
@@ -58,6 +60,12 @@ export default defineConfig([
   {
     files: ['src/db/migrate.ts', 'src/db/seed.ts', 'scripts/**/*.ts'],
     rules: { 'no-console': 'off' },
+  },
+
+  // Seed is the one sanctioned API-side write: it fills a local/empty database.
+  {
+    files: ['src/db/seed.ts'],
+    rules: { 'f1/no-api-writes': 'off' },
   },
 
   // drizzle-kit reads the URL from the shell; there is no request path to guard here.
@@ -110,6 +118,7 @@ export default defineConfig([
   {
     files: ['tests/**/*.ts'],
     rules: {
+      'f1/no-api-writes': 'off',
       'f1/no-chained-type-assertions': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
     },

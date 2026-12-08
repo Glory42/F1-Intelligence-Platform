@@ -8,11 +8,16 @@
  */
 
 import { noAnyAssertion } from "./rules/no-any-assertion.js";
+import { noApiWrites } from "./rules/no-api-writes.js";
 import { noAstroClientFetch } from "./rules/no-astro-client-fetch.js";
 import { noChainedTypeAssertions } from "./rules/no-chained-type-assertions.js";
+import { noClientIslandOutsideAllowlist } from "./rules/no-client-island-outside-allowlist.js";
 import { noConditionalEmptyObjectSpread } from "./rules/no-conditional-empty-object-spread.js";
 import { noFocusedTests } from "./rules/no-focused-tests.js";
 import { noModuleMocking } from "./rules/no-module-mocking.js";
+import { noPublicEnv } from "./rules/no-public-env.js";
+import { noRawApiFetch } from "./rules/no-raw-api-fetch.js";
+import { noSchemaOutsideSchemaDir } from "./rules/no-schema-outside-schema-dir.js";
 import { noSkippedTests } from "./rules/no-skipped-tests.js";
 
 export default {
@@ -22,11 +27,16 @@ export default {
   },
   rules: {
     "no-any-assertion": noAnyAssertion,
+    "no-api-writes": noApiWrites,
     "no-astro-client-fetch": noAstroClientFetch,
     "no-chained-type-assertions": noChainedTypeAssertions,
+    "no-client-island-outside-allowlist": noClientIslandOutsideAllowlist,
     "no-conditional-empty-object-spread": noConditionalEmptyObjectSpread,
     "no-focused-tests": noFocusedTests,
     "no-module-mocking": noModuleMocking,
+    "no-public-env": noPublicEnv,
+    "no-raw-api-fetch": noRawApiFetch,
+    "no-schema-outside-schema-dir": noSchemaOutsideSchemaDir,
     "no-skipped-tests": noSkippedTests,
   },
 };

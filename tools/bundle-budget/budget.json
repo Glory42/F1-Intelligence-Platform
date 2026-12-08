@@ -1,0 +1,4 @@
+{
+  "api": { "maxGzipBytes": 262144 },
+  "web": { "maxGzipBytes": 163840 }
+}

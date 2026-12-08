@@ -6,11 +6,16 @@ Repo-local anti-slop rules. Plain ESM, no dependencies, loaded by the API, web, 
 | Rule | Rejects |
 | --- | --- |
 | `no-any-assertion` | `value as any` |
+| `no-api-writes` | `db.insert/update/delete` in the read-only API |
 | `no-astro-client-fetch` | `fetch()` inside an Astro `<script>` tag |
 | `no-chained-type-assertions` | `value as unknown as Foo`, `value as any as Foo` |
+| `no-client-island-outside-allowlist` | `client:*` on a component missing from AGENTS.md's list |
 | `no-conditional-empty-object-spread` | `{ ...(condition ? {} : { key }) }` |
 | `no-focused-tests` | `test.only`, `it.only`, `describe.only` |
 | `no-module-mocking` | `vi.mock`, `jest.mock`, Bun `mock.module` (with an explicit `allowFiles` list) |
+| `no-public-env` | `import.meta.env.PUBLIC_*` outside the owning config modules |
+| `no-raw-api-fetch` | `fetch()` in the web app outside `lib/api.ts` (with an `allowFiles` list) |
+| `no-schema-outside-schema-dir` | `pgTable()` outside `src/db/schema/` |
 | `no-skipped-tests` | `test.skip`, `it.skip`, `describe.skip` (Playwright's conditional `test.skip(condition)` stays allowed) |
 
 ## SAFETY comments

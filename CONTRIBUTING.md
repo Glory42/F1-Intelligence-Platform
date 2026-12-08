@@ -42,12 +42,14 @@ A husky pre-commit hook (`lint-staged.config.mjs`) runs `typecheck` + `lint` for
 `apps/api/` / `apps/web/` has staged files. `lint` enforces each app's tiered ESLint `max-lines`
 budget (extract code rather than raising it) and the fast anti-slop rules in
 `tools/eslint-plugin-f1/`. A pre-push hook runs the root `typecheck`, `lint` and `lint:types`
-commands: the type-aware pass checks floating/misused promises and unnecessary assertions.
+commands: the type-aware pass checks floating/misused promises and unnecessary assertions. The
+`commit-msg` hook validates conventional type/scope and rejects `Co-Authored-By` trailers.
 
 ```bash
 bun run lint        # API + web + e2e, fast syntax pass
 bun run lint:types  # API + web + e2e, type-aware pass
 bun run typecheck   # tsc for API/e2e, astro check for web
+bun run tools:check # repo guards: docs/CODEMAP drift, skills parity, free-tier config
 ```
 
 **API**: type-check, lint, tests:

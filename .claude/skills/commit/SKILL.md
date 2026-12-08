@@ -42,6 +42,7 @@ Create git commits following Conventional Commits with project-specific scopes.
 | `teams` | Team pages, standings, constructor stats |
 | `ui` | Shared components: YearSelect, LapChart, tables |
 | `config` | wrangler, astro.config, tsconfig, drizzle.config |
+| `tools` | `tools/` checks, generators, and repo tooling |
 
 If changes span multiple areas, use the primary one. For broad cross-cutting changes, omit the scope.
 

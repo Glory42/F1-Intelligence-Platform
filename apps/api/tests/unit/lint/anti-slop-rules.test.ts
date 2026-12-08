@@ -121,6 +121,34 @@ ruleTester.run('no-skipped-tests', ruleFor('no-skipped-tests'), {
   ],
 });
 
+ruleTester.run('no-api-writes', ruleFor('no-api-writes'), {
+  valid: [
+    { code: 'const rows = await db.select().from(races);' },
+    { code: "headers.delete('cache-control');" },
+    { code: 'const removed = entries.delete(key);' },
+  ],
+  invalid: [
+    { code: 'await db.insert(races).values(row);', errors: [{ messageId: 'apiWrite' }] },
+    { code: 'await db.update(races).set(row);', errors: [{ messageId: 'apiWrite' }] },
+    { code: 'await db.delete(races);', errors: [{ messageId: 'apiWrite' }] },
+    { code: 'await tx.delete(races);', errors: [{ messageId: 'apiWrite' }] },
+  ],
+});
+
+ruleTester.run('no-schema-outside-schema-dir', ruleFor('no-schema-outside-schema-dir'), {
+  valid: [
+    { code: "const races = pgTable('races', {});", filename: 'apps/api/src/db/schema/races.ts' },
+    { code: 'const rows = 1;', filename: 'apps/api/src/modules/races/races.service.ts' },
+  ],
+  invalid: [
+    {
+      code: "const races = pgTable('races', {});",
+      filename: 'apps/api/src/modules/races/races.service.ts',
+      errors: [{ messageId: 'inlineSchema' }],
+    },
+  ],
+});
+
 ruleTester.run('no-module-mocking', ruleFor('no-module-mocking'), {
   valid: [
     { code: 'const fn = vi.fn();' },
