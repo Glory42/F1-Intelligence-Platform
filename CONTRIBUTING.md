@@ -109,7 +109,8 @@ Scopes: `web`, `api`, `db`, `etl`, `navbar`, `prediction`, `races`, `drivers`, `
 ## Working with coding agents
 
 - [`AGENTS.md`](AGENTS.md): the guide every coding agent follows: architecture, constraints and conventions
-  (Codex, opencode and others read it directly; Claude Code reads the same file through `CLAUDE.md`'s import)
+  (Codex, opencode and others read it directly; Claude Code and Gemini CLI read the same file through their
+  `CLAUDE.md` / `GEMINI.md` imports)
 - Agent skills (`commit`, `build`, `backfill`, `codebase-audit`, `codebase-cleanup`, `performance-check`,
   `refactor-hunt`) live in [`.claude/skills/`](.claude/skills), mirrored byte-for-byte into `.agents/skills/`
   for Codex; CI's `diff -r` fails if the two drift

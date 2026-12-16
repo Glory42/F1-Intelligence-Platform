@@ -1,7 +1,8 @@
 # F1 Intelligence Platform: Agent Guide
 
 This is the canonical guide for every coding agent working in this repo. Codex, opencode and other
-`AGENTS.md` readers load it directly; Claude Code loads it through the `@AGENTS.md` import in `CLAUDE.md`.
+`AGENTS.md` readers load it directly; Claude Code loads it through the `@AGENTS.md` import in `CLAUDE.md`,
+Gemini CLI through the same import in `GEMINI.md`.
 
 Keep this file under 32 KiB (Codex truncates project instructions past its default
 `project_doc_max_bytes`, and silently drops the tail): detail belongs in `docs/` or `CODEMAP.md`. The

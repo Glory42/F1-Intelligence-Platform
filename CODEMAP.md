@@ -8,6 +8,7 @@ Complete directory structure and file reference for the codebase.
 f1-intelligence/
 ├── AGENTS.md              # Agent guidelines, constraints, and project conventions (canonical: every agent reads it)
 ├── CLAUDE.md              # Claude Code entry point: imports AGENTS.md
+├── GEMINI.md              # Gemini CLI entry point: imports AGENTS.md
 ├── CODEMAP.md             # This file: codebase structure reference
 ├── CONTRIBUTING.md        # Contribution guidelines
 ├── CODE_OF_CONDUCT.md     # Contributor Covenant 2.1
