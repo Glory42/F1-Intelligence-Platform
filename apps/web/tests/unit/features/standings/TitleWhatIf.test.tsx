@@ -49,4 +49,25 @@ describe('TitleWhatIf', () => {
 
     expect(screen.queryByRole('combobox', { name: 'VER, Abu Dhabi Grand Prix sprint' })).not.toBeInTheDocument();
   });
+
+  it('adds a dream line when only the new champion was given places', () => {
+    const { pick } = renderWhatIf();
+
+    pick('NOR, Qatar Grand Prix grand prix', '1');
+    pick('NOR, Abu Dhabi Grand Prix grand prix', '1');
+
+    expect(screen.getByRole('status')).toHaveTextContent('Norris takes the title at the Abu Dhabi Grand Prix.');
+    expect(screen.getByText(/Ferrari fans dare to dream/)).toBeInTheDocument();
+  });
+
+  it('stays quiet when a rival also scored', () => {
+    const { pick } = renderWhatIf();
+
+    pick('NOR, Qatar Grand Prix grand prix', '1');
+    pick('NOR, Abu Dhabi Grand Prix grand prix', '1');
+    pick('VER, Abu Dhabi Grand Prix grand prix', '2');
+
+    expect(screen.getByRole('status')).toHaveTextContent('Norris takes the title');
+    expect(screen.queryByText(/Ferrari fans dare to dream/)).not.toBeInTheDocument();
+  });
 });

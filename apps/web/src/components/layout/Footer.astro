@@ -1,15 +1,30 @@
-<footer class="border-t border-white/[0.05] py-5 font-mono text-[9px] tracking-[0.2em] text-muted-foreground uppercase px-[max(24px,4vw)]">
-  <div class="max-w-[1400px] mx-auto relative flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
+---
+import { isStarWarsDay, STAR_WARS_DAY_LINE } from '@/lib/easterEggs/holidays';
+
+const starWarsDay = isStarWarsDay();
+---
+
+<footer class="footer-hover border-t border-white/[0.05] py-5 font-mono text-[9px] tracking-[0.2em] text-muted-foreground uppercase px-[max(24px,4vw)]">
+  <div class="max-w-[1400px] mx-auto relative grid grid-cols-1 justify-items-center gap-2 text-center xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:items-center xl:gap-x-6">
+    <div class="footer-tower" aria-hidden="true">
+      <span><b>P1</b> YOU <i>1:32.412</i></span>
+      <span><b>P2</b> PIT WALL <i>+0.214</i></span>
+      <span><b>P3</b> THE MODEL <i>+0.508</i></span>
+    </div>
     <a
       href="https://github.com/Glory42/F1-Intelligence-Platform/issues/new/choose"
       target="_blank"
       rel="noopener noreferrer"
-      class="sm:absolute sm:left-0 flex items-center gap-1.5 hover:text-foreground transition-colors normal-case tracking-normal"
+      class="flex items-center gap-1.5 hover:text-foreground transition-colors normal-case tracking-normal xl:justify-self-start"
     >
       <span class="w-1 h-1 rounded-full bg-[#a855f7] shrink-0"></span>
       <span>report a data issue</span>
     </a>
-    <div>./f1-intelligence &mdash; powered by <a href="https://openf1.org/" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">openf1</a> &amp; <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">jolpica</a></div>
-    <p class="sm:absolute sm:right-0 normal-case tracking-normal text-muted-foreground">Unofficial fan project · not affiliated with Formula 1</p>
+    <div class="leading-relaxed xl:justify-self-center">
+      ./f1-intelligence &mdash; powered by <a href="https://openf1.org/" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">openf1</a> &amp; <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">jolpica</a>
+      {import.meta.env.DEV && <span class="block normal-case tracking-[0.15em] opacity-70">1.6 V6 turbos (allegedly)</span>}
+      {starWarsDay && <span class="block text-[#c084fc]">{STAR_WARS_DAY_LINE}</span>}
+    </div>
+    <p class="normal-case tracking-normal text-center text-muted-foreground xl:justify-self-end xl:text-right">Unofficial fan project · not affiliated with Formula 1</p>
   </div>
 </footer>

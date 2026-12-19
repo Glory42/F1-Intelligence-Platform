@@ -385,6 +385,9 @@ apps/web/
 │   │   ├── 404.astro              # Interactive race-control hero, search, popular pages, noindex (status 404)
 │   │   ├── 500.astro              # Interactive race-control hero, retry, report, popular pages, noindex (status 500)
 │   │   ├── error-probe.astro      # Dev-only page that throws, so e2e proves the 500 path (404 outside DEV)
+│   │   ├── boxbox.astro           # Hidden route /boxbox: box-box radio corner (noindex, not in sitemap)
+│   │   ├── undercut.astro         # Hidden route /undercut: undercut radio corner (noindex, not in sitemap)
+│   │   ├── drs.astro              # Hidden route /drs: DRS radio corner (noindex, not in sitemap)
 │   │   ├── health-quality.astro   # Dev-only data-quality dashboard (404-guarded outside DEV)
 │   │   ├── status.astro           # Public /status: freshness, season coverage, known gaps (noindex; 503 fallback)
 │   │   ├── offline.astro          # Prerendered offline fallback; links the last cached race
@@ -442,7 +445,8 @@ apps/web/
 │   │   │   ├── EmptyState.astro       # Bordered "nothing here yet" / error message
 │   │   │   ├── ErrorState.astro       # Shared 404/500 race-control hero: car, click-to-rev, action slot
 │   │   │   ├── ErrorCar.astro         # Purple F1 car SVG for the error scene
-│   │   │   ├── errorScene.ts          # Error hero: pointer steering + click-to-rev car
+│   │   │   ├── errorScene.ts          # Error hero: pointer steering + click-to-rev car; 404 clicks spin the car and cycle DNF lines
+│   │   │   ├── HiddenCorner.astro     # Hidden route frame /boxbox /undercut /drs: radio toast on arrival + replay radio, back to grid
 │   │   │   ├── PopularPages.astro     # "Pit lane" quick links shared by 404 and 500
 │   │   │   ├── YearSelect.astro       # Year selector; hrefFor (seasonTabHref) or extraParams keeps tab/filter on year change
 │   │   │   └── YearSelectLinks.astro  # Year selector using anchor links; keyboard menu (Escape/arrows/Home/End) from lib/yearSelectMenu.ts
@@ -544,6 +548,7 @@ apps/web/
 │   │   │   └── loadCareerPageData.ts  # the driver/team frame: tab, career year, season links, one failure path; each page supplies fetches + path
 │   │   ├── drivers/
 │   │   │   ├── loadDriverPageData.ts  # loadDriverPageData(url, id): career frame + active tab's driver fetch
+│   │   │   ├── legendQuotes.ts        # legendFor(fullName): hand-mapped legends' quotes for the avatar five-click egg
 │   │   │   └── teammateTally.ts       # Per-driver podiums, retirements, averages, best finish over shared races
 │   │   ├── drivers/components/
 │   │   │   ├── TeammateBattleCard.astro # Teammate tab: quali gap tiles, head-to-head bars, race-by-race list
@@ -560,7 +565,7 @@ apps/web/
 │   │   │       ├── PitCrewRankingTable.astro # Crews ranked by median stationary time (/teams Pit crews tab + team Pit crew tab)
 │   │   │       └── TeamHistoryTable.astro # History tab: one season-by-season table incl. chassis + power unit
 │   │   ├── standings/
-│   │   │   └── titleScenario.ts       # remainingWeekends(), weekendMaxPoints(), clinchOutlook() + clinchSentence(), rankWithCountback(), applyScenario(), scenarioOutcome()
+│   │   │   └── titleScenario.ts       # remainingWeekends(), weekendMaxPoints(), clinchOutlook() + clinchSentence(), rankWithCountback(), applyScenario(), scenarioOutcome(), isDreamScenario()
 │   │   │   └── titleRace.ts           # buildTitleRace(): one model of remaining weekends, contention, alive field and clinch sentence; titleContention()
 │   │   ├── standings/components/
 │   │   │   ├── TitleWhatIf.tsx        # client:idle island: pick places for the rest of the season → who takes the title, where (props only)
@@ -649,8 +654,11 @@ apps/web/
 │   │       │   ├── SearchPageGroups.tsx   # Recent selections, docs and the four history views
 │   │       │   └── GlobalSearchLoader.astro # #global-search-root host (persisted) + binds the loader: no client:* directive
 │   │       ├── loadGlobalSearch.ts    # Imports React/cmdk on first open; Cmd/Ctrl+K and open-global-search triggers
+│   │       ├── searchEggs.ts          # matchSearchEgg(query): palette easter eggs (quotes, hidden route shortcuts, DOTD confetti)
 │   │       ├── searchModel.ts         # SearchFilter/Selection/Doc types, HISTORY_LINKS, shared row class
 │   │       └── useGlobalSearch.ts     # Open state + fetch (API + /search-docs.json), localStorage recents, error/retry, close animation
+│   │   ├── easterEggs/
+│   │   │   └── hiddenRoutes.ts        # HIDDEN_ROUTES copy for /boxbox, /undercut and /drs
 │   ├── lib/                       # App plumbing + shared F1 reference data (single-feature logic lives in its feature)
 │   │   ├── api.ts                 # Typed API client: all fetch calls, uses PUBLIC_API_URL
 │   │   ├── site.ts                # SITE_NAME: the brand string
@@ -659,6 +667,19 @@ apps/web/
 │   │   ├── sidebarState.ts        # Sidebar collapse cookie: sidebarCookie() + SIDEBAR_COLLAPSED_PAIR (read by BaseLayout's head script)
 │   │   ├── theme.ts               # Theme cookie + currentTheme()/initTheme(): pre-paint theme is applied by BaseLayout, controls only sync it
 │   │   ├── themeTransition.ts     # Slipstream theme switch: car + root clip on one WAAPI timeline; instant fallback for reduced motion/no VT
+│   │   ├── easterEggs/            # Client-only hidden fun (no extra fetches, no cache impact); holidays also runs SSR
+│   │   │   ├── index.ts           # initGlobalEasterEggs(): binds Konami, VSC triple toggle, logo pit stop, legend avatars, console hint + rare events
+│   │   │   ├── konami.ts          # advanceKonami() + runKonamiLap(): Konami code sends the ThemeCar across the viewport
+│   │   │   ├── radio.ts           # showRadioToast(): shared team-radio toast element
+│   │   │   ├── consoleHint.ts     # logPitWallHint(): devtools pit-wall message with the Konami / boxbox hint
+│   │   │   ├── vsc.ts             # vscTriggered() + showVscBanner(): three fast theme toggles deploy a Virtual Safety Car banner
+│   │   │   ├── rain.ts            # shouldRain() + maybeShowRain(): 2% per page view weather chip
+│   │   │   ├── safetyCar.ts       # shouldDeploySafetyCar() + maybeDeploySafetyCar(): 1% per page view safety-car sweep
+│   │   │   ├── pitStop.ts         # initLogoPitStop(): seven rapid logo clicks trigger the 2.3s stop animation
+│   │   │   ├── legendAvatar.ts    # initLegendAvatars(): five clicks on a legend's avatar flips it and reveals the quote
+│   │   │   ├── tapReveals.ts      # initTapReveals(): touch equivalents — tap footer for the timing tower, tap the fastest lap bar for PURPLE
+│   │   │   ├── confetti.ts        # fireConfetti(): Driver of the Day confetti burst
+│   │   │   └── holidays.ts        # UTC April 1 / May 4 helpers: aprilFoolsLabel(), isStarWarsDay(), STAR_WARS_DAY_LINE
 │   │   ├── pageHold.ts            # pageHoldSeconds(): how long a page/API answer is kept (mirrors the API's write windows, capped at 00:00 UTC)
 │   │   ├── renderHealth.ts        # AsyncLocalStorage per render: marks API outages so the page isn't cached; missingPageStatus() → 200/404/503
 │   │   ├── apiFailure.ts          # reportApiFailure() hook: api.ts reports, the server's renderHealth listens (api.ts also runs in islands)
@@ -695,8 +716,8 @@ apps/web/
 │   │                              #   drivers, teams, races, race-events, strategy, race-story, telemetry, predictions,
 │   │                              #   sprint, history, quality: imported via the index.ts barrel as '@/types'
 │   ├── styles/
-│   │   ├── error-scene.css        # 404/500 stage: car, speed lines, track, glow, reduced-motion rules
-│   │   └── globals.css            # Tailwind base, dark/light tokens, literal-utility light overrides
+│   │   ├── error-scene.css        # 404/500 stage: car, speed lines, track, glow, spin/rev + reduced-motion rules
+│   │   └── globals.css            # Tailwind base, dark/light tokens, literal-utility light overrides, easter-egg motion (Konami lap, toast, VSC, rain, safety car, confetti, footer tower, pit stop, legend flip, PURPLE flash)
 │   └── env.d.ts                   # Astro env type declarations
 ├── public/
 │   ├── _headers                   # HSTS/CSP/etc. for prerendered docs and static assets (Pages bypasses middleware)
@@ -730,7 +751,12 @@ apps/web/
 │   │   ├── features/hub/
 │   │   │   └── raceHighlights.test.ts / modelVerdict.test.ts / nextSession.test.ts / seasonWrap.test.ts  # pure, `node` env
 │   │   ├── features/drivers/
-│   │   │   └── teammateTally.test.ts         # pure, `node` env
+│   │   │   ├── teammateTally.test.ts         # pure, `node` env
+│   │   │   └── legendQuotes.test.ts          # pure, `node` env: name matching for legend avatar eggs
+│   │   ├── features/search/searchEggs.test.ts # pure, `node` env: magic query normalisation + matches
+│   │   ├── lib/easterEggs.test.ts            # pure, `node` env: holidays, Konami, VSC window, rare-event thresholds
+│   │   ├── lib/easterEggs.dom.test.ts        # jsdom: toasts, confetti, Konami lap, VSC banner, rain/safety car, pit stop, legend flip, tap reveals
+│   │   ├── lib/easterEggsIndex.test.ts       # jsdom: initGlobalEasterEggs binds once, logs hint, rolls rare events on astro:page-load
 │   │   ├── features/circuits/
 │   │   │   └── winnerFacts.test.ts / circuitView.test.ts  # pure, `node` env
 │   │   ├── features/teams/
@@ -785,6 +811,7 @@ apps/web/
 | `/health-quality` | `quality?year=N` + `seasons` | Dev-only data-quality dashboard |
 | `/404` · `/500` | none: static copy, `noindex` | Branded error pages Astro serves for unmatched routes and thrown renders |
 | `/error-probe` | none | Dev-only throw used by e2e; 404 outside DEV |
+| `/boxbox` · `/undercut` · `/drs` | none: static radio-corner copy, `noindex`, not in sitemap | Hidden easter-egg routes (palette eggs link to them; radio toast replays on arrival) |
 
 ### Key Library Files
 
@@ -841,6 +868,7 @@ apps/e2e/
 │       ├── sidebar.spec.ts         # Season/Explore groups, active destination, collapse persists across reloads
 │       ├── security.spec.ts        # security headers on pages; unknown query params 301 to the plain page
 │       ├── errors.spec.ts          # branded 404/500 race-control scene (car click, search, popular links); noindex + headers
+│       ├── easter-eggs.spec.ts     # hidden /boxbox /undercut /drs corners + radio toast, Konami lap, 404 spin/DNF cycle
 │       ├── export.spec.ts          # CSV/JSON downloads from race, sprint, standings and prediction tables
 │       ├── share.spec.ts           # share dialog links and copy path across browsers
 │       ├── sitemap.spec.ts         # /sitemap-dynamic.xml lists the season's detail pages

@@ -1,0 +1,59 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { HiddenRoute } from '@/features/easterEggs/hiddenRoutes';
+
+interface Props {
+  route: HiddenRoute;
+}
+
+const { route } = Astro.props;
+---
+
+<BaseLayout title={route.title} description={route.message} noindex>
+  <section
+    class="relative mx-auto max-w-2xl overflow-hidden border border-white/[0.08] bg-white/[0.01] p-8 sm:p-12"
+    data-hidden-corner
+    data-radio-message={route.radio}
+    data-radio-sender={route.sender}
+    style={`--hidden-accent:${route.accent}`}
+  >
+    <div class="hidden-corner-glow" aria-hidden="true"></div>
+    <p class="relative font-mono text-[9px] uppercase tracking-[0.25em]" style={`color:${route.accent}`}>{route.kicker}</p>
+    <h1 class="relative mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{route.title}</h1>
+    <p class="relative mt-4 text-sm leading-relaxed text-muted-foreground">{route.message}</p>
+    <p class="relative mt-6 font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Secret found · not in the sitemap</p>
+    <div class="relative mt-8 flex flex-wrap items-center gap-3">
+      <a
+        href="/"
+        class="press inline-flex h-9 items-center gap-2 rounded-md bg-[#a855f7] px-4 text-[12px] font-medium text-black transition-colors hover:bg-[#b26bf8]"
+      >
+        Back to the grid
+      </a>
+      <button
+        type="button"
+        data-radio-replay
+        class="press inline-flex h-9 items-center gap-2 rounded-md border border-white/[0.08] px-4 text-[12px] text-muted-foreground transition-colors hover:border-white/[0.16] hover:text-foreground"
+      >
+        Replay radio
+      </button>
+    </div>
+  </section>
+
+  <script>
+    import { showRadioToast } from '@/lib/easterEggs/radio';
+
+    function announceHiddenCorner() {
+      const corner = document.querySelector<HTMLElement>('[data-hidden-corner]');
+      if (corner?.dataset.radioMessage) {
+        showRadioToast(corner.dataset.radioMessage, { sender: corner.dataset.radioSender });
+      }
+    }
+
+    document.addEventListener('astro:page-load', announceHiddenCorner);
+    document.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-radio-replay]')) return;
+      announceHiddenCorner();
+    });
+    announceHiddenCorner();
+  </script>
+</BaseLayout>
