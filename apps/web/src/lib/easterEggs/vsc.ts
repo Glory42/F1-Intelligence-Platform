@@ -1,4 +1,4 @@
-const WINDOW_MS = 3000;
+const WINDOW_MS = 5000;
 const CLICKS_NEEDED = 3;
 const SHOW_MS = 4200;
 

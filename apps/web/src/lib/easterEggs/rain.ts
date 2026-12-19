@@ -7,6 +7,7 @@ export function shouldRain(roll: number): boolean {
 
 export function maybeShowRain(random: () => number = Math.random): void {
   if (typeof document === 'undefined' || !shouldRain(random())) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) return;
   if (document.querySelector('[data-easter-rain]')) return;
   const chip = document.createElement('div');
   chip.className = 'egg-rain';

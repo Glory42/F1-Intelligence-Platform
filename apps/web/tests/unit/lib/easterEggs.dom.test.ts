@@ -145,6 +145,11 @@ describe('rare events', () => {
     maybeShowRain(() => 0.5);
     expect(document.querySelector('[data-easter-rain]')).toBeNull();
 
+    setReducedMotion(true);
+    maybeShowRain(() => 0);
+    expect(document.querySelector('[data-easter-rain]')).toBeNull();
+    setReducedMotion(false);
+
     maybeShowRain(() => 0);
     maybeShowRain(() => 0);
     expect(document.querySelectorAll('[data-easter-rain]')).toHaveLength(1);

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.use({ viewport: { width: 375, height: 800 } });
@@ -17,6 +17,12 @@ const pageOverflow = (page: Page) =>
 // Astro's dev-only toolbar sits bottom-center and would intercept taps on the footer/toggle.
 async function hideDevToolbar(page: Page) {
   await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' });
+}
+
+// Uses real taps in the touch project, clicks in the desktop projects that also run this file.
+async function activate(locator: Locator) {
+  if (test.info().project.use.hasTouch) await locator.tap();
+  else await locator.click();
 }
 
 for (const path of PAGES) {
@@ -76,7 +82,7 @@ test('hidden radio corners fit a phone, toast on arrival and replay on tap', asy
   expect(box!.x + box!.width).toBeLessThanOrEqual(375);
   expect(await pageOverflow(page)).toBe(0);
 
-  await page.getByRole('button', { name: 'Replay radio' }).tap();
+  await activate(page.getByRole('button', { name: 'Replay radio' }));
   await expect(toast).toContainText('Pit crew standing by');
   await page.goto('/undercut');
   await expect(page.getByRole('heading', { level: 1, name: 'Undercut engaged.' })).toBeVisible();
@@ -88,7 +94,7 @@ test('tapping the 404 car spins it out and cycles DNF lines on a phone', async (
   await page.goto('/a-page-that-never-existed');
   expect(await pageOverflow(page)).toBe(0);
 
-  await page.locator('[data-error-car]').tap();
+  await activate(page.locator('[data-error-car]'));
   await expect(page.locator('[data-error-scene]')).toHaveClass(/is-spinning/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('DNF — Did Not Find');
 });
@@ -97,22 +103,22 @@ test('tap reveals: footer timing tower, fastest-lap PURPLE, legend quote', async
   await page.goto('/');
   await hideDevToolbar(page);
   const footer = page.locator('footer');
-  await footer.tap();
+  await activate(footer);
   await expect(footer).toHaveClass(/is-tower-open/);
   await expect(page.locator('.footer-tower')).toHaveCSS('opacity', '1');
 
   await page.goto('/races/1');
   await hideDevToolbar(page);
-  await page.getByRole('tab', { name: 'Lap Chart' }).tap();
+  await activate(page.getByRole('tab', { name: 'Lap Chart' }));
   const fastest = page.locator('.lap-bar-winner').first();
   await fastest.scrollIntoViewIfNeeded();
-  await fastest.tap();
+  await activate(fastest);
   await expect(fastest).toHaveClass(/is-purple/);
 
   await page.goto('/drivers/10?year=2026');
   await hideDevToolbar(page);
   const avatar = page.locator('[data-legend-avatar]').first();
-  for (let i = 0; i < 5; i++) await avatar.tap();
+  for (let i = 0; i < 5; i++) await activate(avatar);
   await expect(page.locator('[data-legend-quote]')).toBeVisible();
   expect(await pageOverflow(page)).toBe(0);
 });
@@ -120,20 +126,20 @@ test('tap reveals: footer timing tower, fastest-lap PURPLE, legend quote', async
 test('three fast theme taps on a phone deploy the VSC banner', async ({ page }) => {
   await page.goto('/');
   await hideDevToolbar(page);
-  await page.locator('#mobile-menu-toggle').tap();
+  await activate(page.locator('#mobile-menu-toggle'));
   const toggle = page.locator('#mobile-sidebar [data-theme-toggle]');
   await expect(toggle).toBeVisible();
 
-  await toggle.tap();
-  await toggle.tap();
-  await toggle.tap();
+  await activate(toggle);
+  await activate(toggle);
+  await activate(toggle);
 
   await expect(page.locator('[data-vsc-banner]')).toHaveClass(/is-visible/);
 });
 
 test('palette easter eggs work on a phone, including the hidden-route link', async ({ page }) => {
   await page.goto('/');
-  await page.locator('header button[aria-label="Search"]').tap();
+  await activate(page.locator('header button[aria-label="Search"]'));
   const input = page.getByPlaceholder(/search drivers, teams, and circuits/i);
   await expect(input).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.search-panel')).toHaveCSS('opacity', '1');
@@ -146,7 +152,7 @@ test('palette easter eggs work on a phone, including the hidden-route link', asy
   await input.fill('box box');
   const egg = page.getByRole('button', { name: /Box box, box box\./ });
   await expect(egg).toBeVisible();
-  await egg.tap();
+  await activate(egg);
   await page.waitForURL(/\/boxbox$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Box box, box box.' })).toBeVisible();
 });

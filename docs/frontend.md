@@ -373,7 +373,7 @@ Bootstrapped from `lib/easterEggs/index.ts` in `BaseLayout` via `initGlobalEaste
 |---|---|
 | Konami code (`↑↑↓↓←→←→BA`) outside form fields | `ThemeCar` does a full-viewport lap + pit-wall radio toast |
 | Devtools console on first load | Styled pit-wall hint with the Konami / `/boxbox` clue |
-| Theme toggle clicked 3× within 3 s | "Virtual Safety Car deployed" amber banner for ~4 s |
+| Theme toggle clicked 3× within 5 s | "Virtual Safety Car deployed" amber banner for ~4 s |
 | Logo clicked 7× quickly (desktop sidebar or mobile header) | 2.3 s pit-stop squash + "2.3s" tag + pit-crew toast; the 7th click doesn't navigate |
 | Footer hover (or tap on touch) | Tiny timing tower (P1 you / P2 pit wall / P3 the model) |
 | Footer in dev builds | "1.6 V6 turbos (allegedly)" |
@@ -386,7 +386,7 @@ Bootstrapped from `lib/easterEggs/index.ts` in `BaseLayout` via `initGlobalEaste
 | Lap chart fastest bar hover (or tap on touch) | Purple glow + flashing `PURPLE` flag |
 | Home / prediction labels on April 1 (UTC) | `Win %` becomes `Win % (allegedly)` |
 | Footer on May 4 (UTC) | "May the downforce be with you." |
-| Random per page view (client-side) | 2% rain chip ("Rain · sector 2 wet · inters advised"), 1% tiny safety car sweep |
+| Random per page view (client-side) | 2% rain chip ("Rain · sector 2 wet · inters advised"), 1% tiny safety car sweep; both skipped under reduced motion |
 
 ## Local development
 

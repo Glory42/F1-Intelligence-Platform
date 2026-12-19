@@ -50,6 +50,6 @@ describe('virtual safety car triple toggle', () => {
   it('triggers only when three toggles land inside the window', () => {
     expect(vscTriggered([], 1000)).toBe(false);
     expect(vscTriggered([1000, 1200], 2400)).toBe(true);
-    expect(vscTriggered([1000, 1200], 4500)).toBe(false);
+    expect(vscTriggered([1000, 1200], 7000)).toBe(false);
   });
 });
