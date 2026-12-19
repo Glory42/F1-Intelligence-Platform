@@ -66,6 +66,20 @@ describe('GlobalSearch extensions', () => {
     await waitFor(() => expect(screen.getByText('Frontend')).toBeInTheDocument());
   });
 
+  it('shows an easter egg card for a magic query', async () => {
+    render(<GlobalSearch initiallyOpen />);
+    await waitFor(() => expect(screen.getByText('Max Verstappen')).toBeInTheDocument());
+
+    const input = screen.getByPlaceholderText(/search drivers/i);
+    fireEvent.change(input, { target: { value: 'is that glock' } });
+
+    expect(screen.getByText('Is that Glock?!')).toBeInTheDocument();
+    expect(screen.getByText(/Yes\. Yes it is\./)).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: 'italian 2025' } });
+    expect(screen.queryByText('Is that Glock?!')).not.toBeInTheDocument();
+  });
+
   it('offers Retry instead of "No results" when the index is down', async () => {
     server.use(http.get('http://localhost:8787/api/search', () =>
       HttpResponse.json({ data: null, error: { code: 'DOWN', message: 'down' } }, { status: 500 })));

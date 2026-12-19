@@ -54,7 +54,22 @@ const TIME_FILL = 'hsl(var(--muted-foreground) / 0.75)';
         const isWinner = i === 0;
 
         return (
-          <g>
+          <g class={isWinner ? 'lap-bar lap-bar-winner' : 'lap-bar'}>
+            <title>{`${lap.driver?.code ?? '???'} — ${formatMs(lap.fastestLapMs)}${isWinner ? ' — fastest lap' : ''}`}</title>
+            {isWinner && (
+              <text
+                x={cx}
+                y={y - 6}
+                text-anchor="middle"
+                font-family="JetBrains Mono Variable, monospace"
+                font-size="7"
+                font-weight="700"
+                fill={FASTEST_FILL}
+                class="lap-purple-flag"
+              >
+                PURPLE
+              </text>
+            )}
             {/* Bar */}
             <rect
               x={x} y={y}

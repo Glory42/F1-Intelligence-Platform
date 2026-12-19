@@ -1,5 +1,20 @@
 const REV_MS = 1100;
 
+const DNF_LINES = [
+  {
+    title: 'DNF — Did Not Find',
+    message: 'The page retired with a suspected electrical fault in the URL. Try the home page or search.',
+  },
+  {
+    title: 'Box box… wrong garage',
+    message: "This address belongs to another team's pit. Head back to the dashboard or search the site.",
+  },
+  {
+    title: 'Spun out at turn three',
+    message: 'No damage done. The page you wanted does not exist here.',
+  },
+] as const;
+
 export function initErrorScene(): void {
   const scene = document.querySelector<HTMLElement>('[data-error-scene]');
   if (!scene || scene.dataset.bound === 'true') return;
@@ -32,7 +47,34 @@ export function initErrorScene(): void {
     scene.style.setProperty('--glow-x', '50%');
   });
 
+  const is404 = scene.dataset.code === '404';
+  const titleEl = scene.querySelector<HTMLElement>('#error-title');
+  const messageEl = scene.querySelector<HTMLElement>('.error-message');
+  const originalTitle = titleEl?.textContent ?? '';
+  const originalMessage = messageEl?.textContent ?? '';
+  let dnfIndex = -1;
+
+  const cycleDnf = () => {
+    if (!titleEl || !messageEl) return;
+    dnfIndex += 1;
+    if (dnfIndex >= DNF_LINES.length) {
+      dnfIndex = -1;
+      titleEl.textContent = originalTitle;
+      messageEl.textContent = originalMessage;
+      return;
+    }
+    titleEl.textContent = DNF_LINES[dnfIndex].title;
+    messageEl.textContent = DNF_LINES[dnfIndex].message;
+  };
+
   rig.addEventListener('click', () => {
+    if (is404) {
+      cycleDnf();
+      if (reduce || scene.classList.contains('is-revving')) return;
+      scene.classList.add('is-revving', 'is-spinning');
+      window.setTimeout(() => scene.classList.remove('is-revving', 'is-spinning'), REV_MS);
+      return;
+    }
     if (reduce || scene.classList.contains('is-revving')) return;
     scene.classList.add('is-revving');
     window.setTimeout(() => scene.classList.remove('is-revving'), REV_MS);

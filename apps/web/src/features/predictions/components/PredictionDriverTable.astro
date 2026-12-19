@@ -1,5 +1,6 @@
 ---
 import { getTeamColor } from '@/lib/f1/teamColors';
+import { aprilFoolsLabel } from '@/lib/easterEggs/holidays';
 import ExportButtons from '@/components/data/ExportButtons.astro';
 import type { PredictionAccent, PredictionDriverVM, PredictionResultRow } from '../types';
 
@@ -56,6 +57,8 @@ const exportRows = drivers.map((d, i) => {
 const cols = hasResults
   ? 'sm:grid-cols-[32px_1fr_80px_100px_100px_80px]'
   : 'sm:grid-cols-[32px_1fr_80px_100px_100px]';
+const winColLabel = aprilFoolsLabel('Win %');
+const UPSET_THRESHOLD = 0.01;
 ---
 
 <div>
@@ -68,7 +71,7 @@ const cols = hasResults
     <div class={`grid grid-cols-[32px_1fr_80px] ${cols} gap-0 px-4 py-2.5 border-b border-white/[0.06]`}>
       <div class="text-[11px] text-muted-foreground">Pos</div>
       <div class="text-[11px] text-muted-foreground">Driver</div>
-      <div class="text-[11px] text-muted-foreground text-right">Win %</div>
+      <div class="text-[11px] text-muted-foreground text-right">{winColLabel}</div>
       <div class="text-[11px] text-muted-foreground hidden sm:block text-center">{paceColLabel}</div>
       <div class="text-[11px] text-muted-foreground hidden sm:block text-center">{gridColLabel}</div>
       {hasResults && (
@@ -82,6 +85,7 @@ const cols = hasResults
       const actualResult = results?.find((r) => r.driver.id === d.driver.id);
       const actualPosText = actualResult?.finishPosition ? `P${actualResult.finishPosition}` : (actualResult?.status ?? '-');
       const grid = d.gridPosition ? `P${d.gridPosition}` : '-';
+      const upsetAlert = Number(d.winProbability) < UPSET_THRESHOLD;
       return (
         <div class={`row grid grid-cols-[32px_1fr_80px] ${cols} gap-0 items-start sm:items-center px-4 py-3 ${i !== 0 ? 'border-t border-white/[0.04]' : ''} ${isPredWinner ? 'is-winner' : ''}`} style={`border-left: 2px solid ${getTeamColor(d.driver.team.teamKey)};`}>
           <div class={`pos font-mono text-sm font-bold pt-1 sm:pt-0 ${isPredWinner ? '' : 'text-muted-foreground'}`}>
@@ -92,6 +96,11 @@ const cols = hasResults
             <div class="min-w-0">
               <a href={`/drivers/${d.driver.id}?year=${raceYear}`} class="drv-name font-medium text-sm leading-none block transition-colors duration-150 truncate">{d.driver.fullName}</a>
               {isActualWinner && <span class="font-mono text-[8px] text-green-400 block mt-1">✓ {actualWinnerLabel}</span>}
+              {upsetAlert && (
+                <span class="font-mono text-[8px] text-amber-400/90 block mt-1" title="The model gives this driver under a 1% chance of winning">
+                  ⚡ upset alert
+                </span>
+              )}
               <div class="flex items-center gap-2 mt-1 sm:hidden font-mono text-[8px] text-muted-foreground">
                 <span>{paceColLabel} {d.pace}</span>
                 <span class="text-white/20">·</span>

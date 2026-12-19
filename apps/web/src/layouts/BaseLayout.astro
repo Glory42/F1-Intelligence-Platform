@@ -135,8 +135,10 @@ const jsonLdBlocks = jsonLd === undefined
 <script>
   import { localiseTimes } from '@/lib/localTime';
   import { initRouteFocus } from '@/lib/routeFocus';
+  import { initGlobalEasterEggs } from '@/lib/easterEggs';
 
   initRouteFocus();
+  initGlobalEasterEggs();
   document.addEventListener('astro:page-load', () => localiseTimes(document));
 </script>
 

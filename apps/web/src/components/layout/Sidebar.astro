@@ -15,7 +15,7 @@ const active = activeDestination(groups, Astro.url.pathname);
   id="site-sidebar"
   class="hidden md:flex fixed inset-y-0 left-0 z-40 w-[var(--sidebar-w)] flex-col border-r border-white/[0.06] bg-black transition-[width] duration-200 ease-spring"
 >
-  <a href="/" aria-label={SITE_NAME} class="flex h-14 shrink-0 items-center gap-2.5 px-[15px]">
+  <a href="/" aria-label={SITE_NAME} class="flex h-14 shrink-0 items-center gap-2.5 px-[15px]" data-site-logo-link>
     <SiteLogo width={28} height={28} />
     <span class="sidebar-label font-mono text-[9px] tracking-[0.18em] uppercase text-muted-foreground whitespace-nowrap">f1 intelligence</span>
   </a>

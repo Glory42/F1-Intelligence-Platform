@@ -14,6 +14,7 @@ import ShareButton from '@/components/data/ShareButton.astro';
 import EmptyState from '@/components/page/EmptyState.astro';
 import { getTeamColor } from '@/lib/f1/teamColors';
 import { DRIVER_TABS, loadDriverPageData } from '@/features/drivers/loadDriverPageData';
+import { legendFor } from '@/features/drivers/legendQuotes';
 import { errorDetail, errorTitle, missingPageStatus } from '@/lib/renderHealth';
 
 const {
@@ -22,6 +23,7 @@ const {
 } = await loadDriverPageData(Astro.url, Number(Astro.params.id));
 Astro.response.status = missingPageStatus(!error);
 const driver = data?.driver;
+const legend = driver ? legendFor(driver.fullName) : null;
 const seoBase = Astro.site ?? Astro.url;
 ---
 
@@ -50,7 +52,7 @@ const seoBase = Astro.site ?? Astro.url;
       <div class="space-y-8">
 
         <!-- Header -->
-        <div class="flex items-start gap-6">
+        <div class="flex flex-wrap items-start gap-6" data-legend={legend ? '' : undefined}>
           {headshotUrl ? (
             <img
               src={headshotUrl}
@@ -59,15 +61,19 @@ const seoBase = Astro.site ?? Astro.url;
               height={80}
               decoding="async"
               fetchpriority="high"
-              class="w-20 h-20 object-cover object-top border border-white/[0.08] shrink-0 bg-white/[0.02]"
+              class={`w-20 h-20 object-cover object-top border border-white/[0.08] shrink-0 bg-white/[0.02]${legend ? ' legend-avatar' : ''}`}
+              data-legend-avatar={legend ? '' : undefined}
               loading="lazy"
             />
           ) : (
-            <div class="w-16 h-16 border border-white/[0.08] flex items-center justify-center shrink-0">
+            <div
+              class={`w-16 h-16 border border-white/[0.08] flex items-center justify-center shrink-0${legend ? ' legend-avatar' : ''}`}
+              data-legend-avatar={legend ? '' : undefined}
+            >
               <span class="text-2xl font-black text-[#a855f7]">{driver.driverNumber}</span>
             </div>
           )}
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-3 mb-1">
               <span class="font-mono text-[8px] tracking-[0.15em] uppercase text-muted-foreground border border-white/[0.06] px-1.5 py-0.5">
                 #{driver.driverNumber} · {driver.code}
@@ -93,6 +99,15 @@ const seoBase = Astro.site ?? Astro.url;
               {driver.team.name} · {year} Season
             </a>
           </div>
+          {legend && (
+            <div
+              class="legend-quote w-full max-w-md border-l-2 border-[#a855f7]/60 pl-3 md:ml-auto md:w-auto md:max-w-sm md:self-center"
+              data-legend-quote
+            >
+              <p class="text-[12px] italic leading-relaxed">“{legend.quote}”</p>
+              <span class="font-mono text-[8px] uppercase tracking-[0.2em] text-muted-foreground">— {legend.attribution}</span>
+            </div>
+          )}
         </div>
 
         <PageTabs tabs={DRIVER_TABS} active={tab} label="Driver views" />

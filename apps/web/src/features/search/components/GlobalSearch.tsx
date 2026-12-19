@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Command } from "cmdk";
-import { Search } from "lucide-react";
+import { Search, Sparkles } from "lucide-react";
 import { useGlobalSearch } from "@/features/search/useGlobalSearch";
 import { SearchEntityGroups } from "./SearchEntityGroups";
 import { SearchPageGroups } from "./SearchPageGroups";
+import { matchSearchEgg } from "../searchEggs";
 import type { SearchFilter } from "../searchModel";
+import { fireConfetti } from "@/lib/easterEggs/confetti";
 
 interface GlobalSearchProps {
   initiallyOpen?: boolean;
@@ -34,8 +36,16 @@ export function GlobalSearch({ initiallyOpen = false }: GlobalSearchProps) {
   const [activeFilter, setActiveFilter] = useState<SearchFilter>('all');
   const [query, setQuery] = useState('');
   const panelRef = useRef<HTMLDivElement>(null);
+  const lastEggRef = useRef<string | null>(null);
   // Empty query is the browse state: only the core entities and recents, never every race or doc.
   const typed = query.trim().length > 0;
+  const egg = matchSearchEgg(query);
+
+  useEffect(() => {
+    const id = egg?.id ?? null;
+    if (egg?.confetti && lastEggRef.current !== id) fireConfetti();
+    lastEggRef.current = id;
+  }, [egg]);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -119,6 +129,26 @@ export function GlobalSearch({ initiallyOpen = false }: GlobalSearchProps) {
           <p role="status" className="border-b border-white/10 px-3 py-2 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
             Searching…
           </p>
+        )}
+
+        {/* Outside Command.List: cmdk's filter would otherwise hide the card. */}
+        {egg && (
+          <button
+            type="button"
+            onClick={() => {
+              if (egg.href) selectResult({ href: egg.href, label: egg.title, detail: egg.detail });
+              else close();
+            }}
+            className="mx-2 mt-2 flex w-[calc(100%-1rem)] items-center rounded-sm border border-[#a855f7]/25 bg-[#a855f7]/[0.06] px-2 py-2 text-left text-sm transition-colors hover:bg-white/10 focus-visible:bg-white/10"
+          >
+            <span className="mr-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-[#a855f7]/30 bg-[#a855f7]/10 text-[#a855f7]">
+              <Sparkles size={12} />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate font-semibold">{egg.title}</span>
+              <span className="truncate font-mono text-[9px] text-muted-foreground">{egg.detail}</span>
+            </span>
+          </button>
         )}
 
         {error ? (

@@ -136,6 +136,13 @@ export interface ScenarioOutcome {
   onCountback: boolean;
 }
 
+// A dream scenario: the title changes hands while every other contender was left unscored.
+export function isDreamScenario(contenders: Contender[], picks: ScenarioPick[], outcome: ScenarioOutcome): boolean {
+  const leader = rankWithCountback(contenders)[0];
+  if (!leader || leader.id === outcome.champion.id) return false;
+  return picks.every((pick) => pick.id === outcome.champion.id || (pick.gp === null && pick.sprint === null));
+}
+
 // Unpicked places score nothing, so the title is settled at the first round after which no rival can catch up.
 export function scenarioOutcome(contenders: Contender[], picks: ScenarioPick[], weekends: Weekend[], year: number): ScenarioOutcome | null {
   if (weekends.length === 0 || contenders.length === 0) return null;

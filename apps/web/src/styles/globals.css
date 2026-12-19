@@ -713,3 +713,288 @@ main h1[tabindex='-1']:focus {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
+
+/* ── Easter eggs ─────────────────────────────────────────────── */
+
+/* Konami code: the theme-switch car does one full lap. */
+.theme-car-rig.is-lapping {
+  visibility: visible;
+  animation: theme-car-lap 1.9s cubic-bezier(0.35, 0.55, 0.3, 1) both;
+}
+@keyframes theme-car-lap {
+  0% { transform: translate3d(-110vw, 0, 0); }
+  100% { transform: translate3d(110vw, 0, 0); }
+}
+
+/* Radio toast: Konami, hidden routes, logo pit stop. */
+.egg-radio {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 80;
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  max-width: min(92vw, 400px);
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  background: hsl(var(--card));
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), 0 0 22px rgba(168, 85, 247, 0.16);
+  color: hsl(var(--foreground));
+  font-size: 11px;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 220ms var(--ease-spring);
+}
+.egg-radio.is-visible { opacity: 1; transform: none; }
+.egg-radio-sender {
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #a855f7;
+}
+.egg-radio-text { color: hsl(var(--foreground)); }
+
+/* Virtual Safety Car: three fast theme toggles. */
+.egg-vsc {
+  position: fixed;
+  top: 3.5rem;
+  left: 50%;
+  z-index: 95;
+  max-width: 94vw;
+  overflow: hidden;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background-color: rgba(18, 13, 4, 0.95);
+  background-image: repeating-linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0 8px, transparent 8px 16px);
+  color: #fbbf24;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -140%);
+  transition: opacity 200ms ease, transform 260ms var(--ease-spring);
+}
+.egg-vsc.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* Rare rain header. */
+.egg-rain {
+  position: fixed;
+  top: 3.5rem;
+  right: 1rem;
+  z-index: 88;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(8, 14, 22, 0.92);
+  color: #7dd3fc;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: egg-pop 240ms ease-out both;
+}
+.egg-rain::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+  animation: egg-blink 1.4s ease-in-out infinite;
+}
+@keyframes egg-pop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes egg-blink { 50% { opacity: 0.35; } }
+
+/* Rare safety car sweeping across the page. */
+.egg-safety-car {
+  position: fixed;
+  top: 12vh;
+  left: 0;
+  z-index: 86;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+  transform: translateX(-200px);
+  animation: egg-safety-car-run 7.5s linear forwards;
+}
+.egg-safety-car svg {
+  width: 96px;
+  height: auto;
+  filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.45));
+}
+.egg-safety-car-label {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fbbf24;
+}
+.egg-safety-car .beacon { animation: egg-beacon 0.45s steps(2, start) infinite; }
+@keyframes egg-safety-car-run {
+  to { transform: translateX(calc(100vw + 60px)); }
+}
+@keyframes egg-beacon { 50% { opacity: 0.15; } }
+
+/* Driver of the Day confetti. */
+.egg-confetti {
+  position: fixed;
+  left: 50%;
+  top: 42%;
+  z-index: 130;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.egg-confetti i {
+  position: absolute;
+  width: 6px;
+  height: 11px;
+  background: var(--c, #a855f7);
+  opacity: 0;
+  animation: egg-confetti-burst 2s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+@keyframes egg-confetti-burst {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), calc(var(--dy, 0px) + 180px)) rotate(var(--rot, 0deg)); }
+}
+
+/* Footer timing tower on hover. */
+.footer-tower {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.footer-tower span { display: flex; gap: 0.8rem; justify-content: space-between; }
+.footer-tower b { margin-right: 0.35rem; color: #a855f7; }
+.footer-tower i { font-style: normal; color: hsl(var(--muted-foreground)); }
+.footer-hover:hover .footer-tower,
+.footer-hover.is-tower-open .footer-tower { opacity: 1; transform: translate(-50%, 0); }
+
+/* Logo seven-click pit stop. */
+[data-site-logo-link] { position: relative; }
+[data-site-logo-link].is-pitting svg { animation: egg-pit-stop 2.3s cubic-bezier(0.3, 0.7, 0.3, 1); }
+[data-site-logo-link].is-pitting::after {
+  content: '2.3s';
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 2px);
+  z-index: 5;
+  padding: 1px 4px;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+  background: hsl(var(--card));
+  color: #a855f7;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 7px;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  animation: egg-pit-time 2.3s ease-out both;
+}
+@keyframes egg-pit-stop {
+  0%, 100% { transform: none; }
+  12% { transform: translateY(2px) scale(1.06, 0.86); }
+  28% { transform: translateY(-1px) rotate(-7deg); }
+  44% { transform: rotate(7deg); }
+  60% { transform: rotate(-4deg); }
+  76% { transform: rotate(3deg); }
+  88% { transform: rotate(0deg); }
+}
+@keyframes egg-pit-time {
+  0% { opacity: 0; transform: translate(-50%, 4px); }
+  15%, 80% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+
+/* Legend driver avatar five-click quote. */
+.legend-avatar { cursor: pointer; }
+.legend-avatar.is-flipped {
+  animation: egg-legend-flip 800ms cubic-bezier(0.3, 0.7, 0.3, 1);
+  box-shadow: 0 0 26px rgba(168, 85, 247, 0.55);
+}
+@keyframes egg-legend-flip {
+  from { transform: perspective(400px) rotateY(0deg); }
+  to { transform: perspective(400px) rotateY(360deg); }
+}
+.legend-quote { display: none; }
+.legend-quote.is-revealed { display: block; animation: egg-quote-in 320ms ease-out both; }
+@keyframes egg-quote-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Hidden route glow. */
+.hidden-corner-glow {
+  position: absolute;
+  inset: -40% -10% auto;
+  height: 260px;
+  background: radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--hidden-accent, #a855f7) 24%, transparent), transparent 72%);
+  pointer-events: none;
+}
+
+/* Lap chart: the fastest-lap bar flashes PURPLE on hover or tap. */
+.lap-bar rect { transition: filter 140ms ease; }
+.lap-bar .lap-purple-flag { opacity: 0; pointer-events: none; transition: opacity 140ms ease; }
+.lap-bar-winner:hover .lap-purple-flag,
+.lap-bar-winner.is-purple .lap-purple-flag {
+  opacity: 1;
+  animation: egg-purple-flash 600ms ease-in-out infinite alternate;
+}
+.lap-bar-winner:hover rect,
+.lap-bar-winner.is-purple rect { filter: drop-shadow(0 0 7px hsl(var(--accent-electric))); }
+@keyframes egg-purple-flash {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-car-rig.is-lapping,
+  [data-site-logo-link].is-pitting svg,
+  [data-site-logo-link].is-pitting::after,
+  .egg-safety-car,
+  .egg-rain,
+  .egg-rain::before,
+  .egg-safety-car .beacon,
+  .lap-bar-winner:hover .lap-purple-flag,
+  .lap-bar-winner.is-purple .lap-purple-flag,
+  .legend-avatar.is-flipped,
+  .legend-quote.is-revealed {
+    animation: none;
+  }
+  .egg-radio, .egg-vsc { transition: none; }
+  .lap-bar-winner:hover .lap-purple-flag,
+  .lap-bar-winner.is-purple .lap-purple-flag { opacity: 1; }
+}

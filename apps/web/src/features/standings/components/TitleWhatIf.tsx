@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { scenarioOutcome, type Contender, type ScenarioPick, type Weekend } from '../titleScenario';
+import { isDreamScenario, scenarioOutcome, type Contender, type ScenarioPick, type Weekend } from '../titleScenario';
 
 export interface WhatIfDriver {
   id: number;
@@ -35,6 +35,7 @@ export function TitleWhatIf({ year, weekends, contenders, drivers }: Props) {
   );
   const picked = Object.keys(places).length > 0;
   const outcome = useMemo(() => scenarioOutcome(contenders, picks, weekends, year), [contenders, picks, weekends, year]);
+  const dream = picked && outcome ? isDreamScenario(contenders, picks, outcome) : false;
 
   const setPlace = (key: string, value: string) =>
     setPlaces((current) => {
@@ -64,6 +65,11 @@ export function TitleWhatIf({ year, weekends, contenders, drivers }: Props) {
           ? `${outcome.champion.name} takes the title at the ${outcome.decidedAt.name}${outcome.onCountback ? ', on countback' : ''}.`
           : 'Pick a few places to see who takes the title, and where.'}
       </p>
+      {dream && (
+        <p className="border-l-2 border-amber-400/70 pl-3 text-sm text-muted-foreground">
+          …and Ferrari fans dare to dream.
+        </p>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-[1fr_220px] items-start">
         <div className="overflow-auto max-h-[420px] border border-white/[0.06]">

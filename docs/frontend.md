@@ -205,8 +205,9 @@ second unrelated feature needs it.
 | `/offline` | Static fallback cached by the service worker; links the last visited race from the `/__last-race` cache entry. `noindex`, standalone styling, no app shell |
 | `/status` | `status`: public coverage/freshness per season (races, results, qualifying, predictions, scorecard), last completed race and known gaps. Server-rendered, `noindex`, linked from the sidebar utilities; 503 with a fallback when the API is down |
 | `/status` | `status`: public coverage/freshness per season (races, results, qualifying, predictions, scorecard), last completed race and known gaps. Server-rendered, `noindex`, linked from the sidebar utilities; 503 with a fallback when the API is down |
-| `/404` · `/500` | No data: one interactive race-control `ErrorState` hero (purple car, pointer steering, click-to-rev) plus the shared "pit lane" quick links; `noindex`. Astro serves them for unmatched routes and thrown renders, so no visitor sees the bare Astro default |
+| `/404` · `/500` | No data: one interactive race-control `ErrorState` hero (purple car, pointer steering, click-to-rev on 500; click-to-spin and cycle DNF lines on 404) plus the shared "pit lane" quick links; `noindex`. Astro serves them for unmatched routes and thrown renders, so no visitor sees the bare Astro default |
 | `/error-probe` | No data: throws in dev so e2e proves the 500 path; 404 outside `import.meta.env.DEV` |
+| `/boxbox` · `/undercut` · `/drs` | Hidden easter-egg radio corners: static copy rendered by `HiddenCorner.astro`, a team-radio toast on arrival with a replay button, and a way back to the grid. `noindex`, left out of both sitemaps, linked only from the palette's easter-egg searches |
 | `/calendar.ics` | `races?year=` for this season and the next: every Sprint Qualifying, Sprint, Qualifying and Race start as an RFC 5545 feed (`lib/icalendar.ts`), linked from `/races` as `webcal://` and Google Calendar. No practice sessions: they aren't stored. 503 rather than an empty feed if this season can't be read, so subscribers never lose their events. Edge-cached like a page |
 | `/sitemap-dynamic.xml` | `GET /api/sitemap`: every season's race, sprint, story, telemetry, prediction, driver, team and circuit URLs plus the docs collection. Race-scoped entries carry the race date as `lastmod`; the build-time `@astrojs/sitemap` can't enumerate runtime ids (`customSitemaps` adds it to `sitemap-index.xml`). Edge-cached like a page |
 
@@ -361,6 +362,31 @@ Feature-only view models stay in that feature's `types.ts`.
 The web keeps no copy of either model's weights or labels: every Prediction carries `featureInfo` (label, short
 label, importance) and each driver's per-feature contributions, for the GP and sprint alike, so
 `buildPredictionPageData` turns both into the same view and only the driver table's pace column differs.
+
+## Easter eggs
+
+All hidden interactions are client-side (no extra fetches, no cache-key changes) except the date-based
+labels; SSR renders them progressively and `prefers-reduced-motion` disables the motion parts.
+Bootstrapped from `lib/easterEggs/index.ts` in `BaseLayout` via `initGlobalEasterEggs()`.
+
+| Trigger | Result |
+|---|---|
+| Konami code (`↑↑↓↓←→←→BA`) outside form fields | `ThemeCar` does a full-viewport lap + pit-wall radio toast |
+| Devtools console on first load | Styled pit-wall hint with the Konami / `/boxbox` clue |
+| Theme toggle clicked 3× within 5 s | "Virtual Safety Car deployed" amber banner for ~4 s |
+| Logo clicked 7× quickly (desktop sidebar or mobile header) | 2.3 s pit-stop squash + "2.3s" tag + pit-crew toast; the 7th click doesn't navigate |
+| Footer hover (or tap on touch) | Tiny timing tower (P1 you / P2 pit wall / P3 the model) |
+| Footer in dev builds | "1.6 V6 turbos (allegedly)" |
+| `/boxbox`, `/undercut`, `/drs` | Hidden `noindex` radio corners, radio toast on arrival, replay button; also reachable from magic palette searches |
+| 404 error car click | Car spins out and the title/message cycle through DNF lines (4th click restores the original); 500 keeps click-to-rev |
+| Legend driver avatar clicked 5× (`features/drivers/legendQuotes.ts`) | Avatar flips and reveals the driver's quote (quote markup is SSR hidden) |
+| Palette queries (`searchEggs.ts`) | `is that glock`, `el plan`, `simply lovely`, `brawn`, `8 time`, `dotd` (confetti burst) and hidden-route shortcuts (`box box`, `undercut`, `drs`) |
+| Prediction driver table | Under-1% win chance gets an "⚡ upset alert" badge |
+| Title Fight What-If | A dream scenario where only the new champion was scored adds "…and Ferrari fans dare to dream." |
+| Lap chart fastest bar hover (or tap on touch) | Purple glow + flashing `PURPLE` flag |
+| Home / prediction labels on April 1 (UTC) | `Win %` becomes `Win % (allegedly)` |
+| Footer on May 4 (UTC) | "May the downforce be with you." |
+| Random per page view (client-side) | 2% rain chip ("Rain · sector 2 wet · inters advised"), 1% tiny safety car sweep; both skipped under reduced motion |
 
 ## Local development
 
