@@ -196,11 +196,34 @@ export const validateProcessorMentions = (
   return errors;
 };
 
-export const stripComments = (source: string): string =>
-  source
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+export const stripComments = (source: string): string => {
+  let result = '';
+  let index = 0;
+  while (index < source.length) {
+    if (source.startsWith('<!--', index)) {
+      const end = source.indexOf('-->', index + 4);
+      if (end === -1) break;
+      index = end + 3;
+      continue;
+    }
+    if (source.startsWith('/*', index)) {
+      const end = source.indexOf('*/', index + 2);
+      if (end === -1) break;
+      index = end + 2;
+      continue;
+    }
+    if (source.startsWith('//', index) && source[index - 1] !== ':') {
+      const end = source.indexOf('\n', index + 2);
+      if (end === -1) break;
+      result += '\n';
+      index = end + 1;
+      continue;
+    }
+    result += source[index];
+    index += 1;
+  }
+  return result;
+};
 
 export const findStorageTypes = (source: string): string[] =>
   STORAGE_APIS.filter((api) => api.pattern.test(stripComments(source))).map((api) => api.type);

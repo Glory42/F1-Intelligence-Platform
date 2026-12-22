@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 
 const ROOT = join(__dirname, '../../../..', '..');
 const PAGES = join(ROOT, 'apps/web/src/pages');
@@ -80,7 +80,7 @@ describe('repo docs', () => {
       for (const match of source.matchAll(/\]\((?!https?:|mailto:|#)([^)\s]+)\)/g)) {
         const target = match[1].split('#')[0];
         if (!target) continue;
-        if (!existsSync(join(ROOT, 'docs', target))) broken.push(`${basename(file)} -> ${target}`);
+        if (!existsSync(join(dirname(file), target))) broken.push(`${basename(file)} -> ${target}`);
       }
     }
     expect(broken).toEqual([]);
