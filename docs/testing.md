@@ -260,15 +260,18 @@ it is path-aware:
 - **Classify Changes** (`changes`) runs first. It checks no `bun.lock` exists, then runs
   `bun run tools:changes` (`tools/ci-changes/`): on a PR it diffs `base...head`; on `master` it
   passes `--all`. `bun test tools/` covers the classifier. Scope mapping:
-  - `apps/api/**` → `api`, `e2e`, `tools`
+  - `apps/api/**` → `api`, `web`, `e2e`, `og` (web re-exports API types), `tools`
   - `apps/web/**` → `web`, `e2e`, `og` (OG's tsconfig maps `@/*` into `apps/web/src`), `tools`
   - `apps/e2e/**` → `e2e`, `tools`; `apps/og/**` → `og`, `tools`
   - `packages/**` → `api`, `web`, `e2e`, `og`, `tools`
   - `data-engine/**` → `engine`, `tools`
-  - `tools/eslint-plugin-f1/**` → `api`, `web`, `e2e`, `tools`; other `tools/**` → `tools`
+  - `tools/eslint-plugin-f1/**` → `api`, `web`, `e2e`, `tools`; `tools/bundle-budget/**` →
+    `api`, `web`, `tools`; other `tools/**` → `tools`
   - `.claude/**`, `.agents/**` → `skills`, `tools`
-  - `docs/**`, root `*.md`, `.github/**` (non-workflow) → `tools` (docs feed the repo guards:
-    frontmatter, legal audit, feature manifest; `link-check.yml` runs separately)
+  - top-level/rendered `docs/**` markdown → `web`, `e2e`, `tools` (the web docs collection renders
+    them and `docs.spec.ts` smoke-tests them); `docs/**/*.json` fixtures → `api`, `web`, `engine`,
+    `tools`; non-rendered doc trees (`docs/adr/`, `docs/plans/`, `docs/agents/`, `docs/runbooks/`,
+    `docs/legal/`, `docs/README.md`) → `tools`; root `*.md` and `.github/**` (non-workflow) → `tools`
   - shared root config (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc`, `.npmrc`,
     `.bun-version`, `docker-compose*.yml`, `lint-staged.config.mjs`, `.husky/**`), `.github/workflows/**`,
     unknown root paths, empty diffs and git-diff failure → **all scopes** (fail-safe)

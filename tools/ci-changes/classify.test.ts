@@ -10,29 +10,47 @@ const scopesOf = (files: string[]): CiScope[] => {
 };
 
 describe('classifyChangedFiles', () => {
-  it('runs only tools for docs and markdown-only changes', () => {
-    expect(classifyChangedFiles(['docs/architecture.md'])).toEqual({
+  it('runs web, E2E and tools for rendered docs and tools only for non-rendered docs', () => {
+    expect(classifyChangedFiles(['docs/testing.md'])).toEqual({
       engine: false,
       api: false,
-      web: false,
-      e2e: false,
+      web: true,
+      e2e: true,
       og: false,
       skills: false,
       tools: true,
     });
-    expect(scopesOf(['README.md', 'AGENTS.md', 'docs/legal/compliance-register.md'])).toEqual([
+    expect(scopesOf(['docs/agents/domain.md', 'docs/legal/compliance-register.md'])).toEqual([
       'tools',
     ]);
-    expect(scopesOf(['.github/pull_request_template.md'])).toEqual(['tools']);
+    expect(scopesOf(['docs/adr/0017-anti-slop-guardrails.md', 'docs/README.md'])).toEqual([
+      'tools',
+    ]);
+    expect(scopesOf(['README.md', 'AGENTS.md', '.github/pull_request_template.md'])).toEqual([
+      'tools',
+    ]);
   });
 
-  it('maps API changes to the API job, E2E and tools', () => {
+  it('runs API, web, engine and tools for shared docs JSON fixtures', () => {
+    expect(scopesOf(['docs/feature-weights.json'])).toEqual(['engine', 'api', 'web', 'tools']);
+    expect(scopesOf(['docs/identity-cases.json', 'docs/championship-points.json'])).toEqual([
+      'engine',
+      'api',
+      'web',
+      'tools',
+    ]);
+    expect(scopesOf(['docs/agents/lessons.json', 'docs/legal/processors.json'])).toEqual([
+      'tools',
+    ]);
+  });
+
+  it('maps API changes to API, its type consumers, E2E and tools', () => {
     expect(classifyChangedFiles(['apps/api/src/main.ts'])).toEqual({
       engine: false,
       api: true,
-      web: false,
+      web: true,
       e2e: true,
-      og: false,
+      og: true,
       skills: false,
       tools: true,
     });
@@ -78,7 +96,8 @@ describe('classifyChangedFiles', () => {
   });
 
   it('maps tooling and skill changes to tools, with skills for the skill trees', () => {
-    expect(scopesOf(['tools/bundle-budget/index.ts'])).toEqual(['tools']);
+    expect(scopesOf(['tools/bundle-budget/budget.json'])).toEqual(['api', 'web', 'tools']);
+    expect(scopesOf(['tools/migration-guard/index.ts'])).toEqual(['tools']);
     expect(scopesOf(['.claude/skills/commit/SKILL.md'])).toEqual(['skills', 'tools']);
     expect(scopesOf(['.agents/skills/commit/SKILL.md'])).toEqual(['skills', 'tools']);
   });
@@ -107,7 +126,13 @@ describe('classifyChangedFiles', () => {
   });
 
   it('combines multiple scopes across a PR diff', () => {
-    expect(scopesOf(['apps/api/src/main.ts', 'docs/testing.md'])).toEqual(['api', 'e2e', 'tools']);
+    expect(scopesOf(['apps/api/src/main.ts', 'docs/testing.md'])).toEqual([
+      'api',
+      'web',
+      'e2e',
+      'og',
+      'tools',
+    ]);
     expect(scopesOf(['apps/web/src/lib/api.ts', 'data-engine/src/main.py'])).toEqual([
       'engine',
       'web',
@@ -118,7 +143,7 @@ describe('classifyChangedFiles', () => {
   });
 
   it('normalizes Windows separators and leading ./', () => {
-    expect(scopesOf(['apps\\api\\src\\main.ts'])).toEqual(['api', 'e2e', 'tools']);
+    expect(scopesOf(['apps\\api\\src\\main.ts'])).toEqual(['api', 'web', 'e2e', 'og', 'tools']);
     expect(scopesOf(['./data-engine/src/main.py'])).toEqual(['engine', 'tools']);
   });
 });

@@ -26,11 +26,16 @@ const add = (scopes: Set<CiScope>, ...next: CiScope[]): void => {
   for (const scope of next) scopes.add(scope);
 };
 
-/**
- * Fail-safe classification: unknown/root-level changes trigger every scope so
- * we never skip checks that might be affected. Docs drive the repo guards
- * (frontmatter, legal audit, feature manifest), so they only need tools.
- */
+const NON_WEB_DOC_PREFIXES = [
+  'docs/adr/',
+  'docs/plans/',
+  'docs/agents/',
+  'docs/runbooks/',
+  'docs/legal/',
+];
+
+// Fail-safe: unknown/root changes run every scope; docs render on the web
+// (markdown) and feed API/web/engine test fixtures (JSON).
 export const classifyChangedFiles = (files: readonly string[]): CiScopeMap => {
   if (files.length === 0) return allScopes();
 
@@ -44,7 +49,8 @@ export const classifyChangedFiles = (files: readonly string[]): CiScopeMap => {
     }
 
     if (file.startsWith('apps/api/')) {
-      add(scopes, 'api', 'e2e', 'tools');
+      // Web re-exports API types; OG maps @/* into apps/web/src.
+      add(scopes, 'api', 'web', 'e2e', 'og', 'tools');
       continue;
     }
     if (file.startsWith('apps/web/')) {
@@ -73,6 +79,10 @@ export const classifyChangedFiles = (files: readonly string[]): CiScopeMap => {
       add(scopes, 'api', 'web', 'e2e', 'tools');
       continue;
     }
+    if (file.startsWith('tools/bundle-budget/')) {
+      add(scopes, 'api', 'web', 'tools');
+      continue;
+    }
     if (file.startsWith('tools/')) {
       add(scopes, 'tools');
       continue;
@@ -82,7 +92,15 @@ export const classifyChangedFiles = (files: readonly string[]): CiScopeMap => {
       continue;
     }
     if (file.startsWith('docs/')) {
-      add(scopes, 'tools');
+      if (file === 'docs/README.md' || NON_WEB_DOC_PREFIXES.some((prefix) => file.startsWith(prefix))) {
+        add(scopes, 'tools');
+        continue;
+      }
+      if (file.endsWith('.json')) {
+        add(scopes, 'api', 'web', 'engine', 'tools');
+        continue;
+      }
+      add(scopes, 'web', 'e2e', 'tools');
       continue;
     }
     if (file.startsWith('.github/')) {
