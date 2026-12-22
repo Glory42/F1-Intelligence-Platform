@@ -15,6 +15,7 @@
     "lint": "pnpm --filter @f1/api lint && pnpm --filter @f1/web lint && pnpm --filter @f1/e2e lint",
     "lint:types": "pnpm --filter @f1/api lint:types && pnpm --filter @f1/web lint:types && pnpm --filter @f1/e2e lint:types",
     "tools:check": "bun run tools/check-repo/index.ts",
+    "tools:changes": "bun run tools/ci-changes/index.ts",
     "tools:manifest": "bun run tools/feature-manifest/index.ts",
     "tools:openapi-diff": "bun run tools/openapi-diff/index.ts",
     "tools:migration-guard": "bun run tools/migration-guard/index.ts",

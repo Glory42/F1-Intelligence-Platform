@@ -11,9 +11,50 @@ env:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  changes:
+    name: Classify Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      engine: ${{ steps.classify.outputs.engine }}
+      api: ${{ steps.classify.outputs.api }}
+      web: ${{ steps.classify.outputs.web }}
+      e2e: ${{ steps.classify.outputs.e2e }}
+      og: ${{ steps.classify.outputs.og }}
+      skills: ${{ steps.classify.outputs.skills }}
+      tools: ${{ steps.classify.outputs.tools }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # The classifier diffs base...head on PRs.
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Ensure no bun.lock files exist
+        run: |
+          if git ls-files | grep -E '(^|/)bun\.lock$'; then
+            echo "bun.lock found — this repo uses pnpm (pnpm-lock.yaml). Remove bun.lock."
+            exit 1
+          fi
+      - name: Classify changed paths
+        id: classify
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            bun run tools:changes --base "${{ github.event.pull_request.base.sha }}" --head "${{ github.sha }}"
+          else
+            bun run tools:changes --all
+          fi
+
   data-engine:
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.engine == 'true'
     defaults:
       run:
         working-directory: data-engine
@@ -32,6 +73,8 @@ jobs:
 
   api:
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
@@ -63,6 +106,8 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
@@ -85,6 +130,8 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
@@ -102,8 +149,28 @@ jobs:
       - run: pnpm --filter @f1/e2e exec playwright install --with-deps chromium webkit firefox
       - run: pnpm --filter @f1/e2e test
 
+  og:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.og == 'true'
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @f1/og typecheck
+
   agent-skills:
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.skills == 'true'
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -113,18 +180,14 @@ jobs:
 
   tools:
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.tools == 'true'
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # openapi-diff and migration-guard compare against the PR base ref.
           fetch-depth: 0
-      - name: Ensure no bun.lock files exist
-        run: |
-          if git ls-files | grep -E '(^|/)bun\.lock$'; then
-            echo "bun.lock found — this repo uses pnpm (pnpm-lock.yaml). Remove bun.lock."
-            exit 1
-          fi
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
@@ -133,3 +196,28 @@ jobs:
       - run: bun run tools:manifest --check
       - run: bun run tools:openapi-diff --base "${{ github.event.pull_request.base.sha || 'origin/master' }}"
       - run: bun run tools:migration-guard --base "${{ github.event.pull_request.base.sha || 'origin/master' }}"
+
+  ci-required:
+    name: CI Required
+    if: always()
+    needs: [changes, data-engine, api, web, e2e, og, agent-skills, tools]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check applicable job results
+        run: |
+          for result in \
+            "${{ needs.changes.result }}" \
+            "${{ needs['data-engine'].result }}" \
+            "${{ needs.api.result }}" \
+            "${{ needs.web.result }}" \
+            "${{ needs.e2e.result }}" \
+            "${{ needs.og.result }}" \
+            "${{ needs['agent-skills'].result }}" \
+            "${{ needs.tools.result }}"; do
+            if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
+              echo "A CI job failed or was cancelled: $result"
+              exit 1
+            fi
+          done
+          echo "All applicable CI jobs passed (skipped jobs are not applicable)."
