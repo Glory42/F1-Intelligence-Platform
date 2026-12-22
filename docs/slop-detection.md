@@ -18,11 +18,11 @@ style.
 
 ## 1. Deterministic syntax and types — already in the repo
 
-- `bun run lint`: the rules in `tools/eslint-plugin-f1/` plus the normal ESLint config. Runs on commit
+- `pnpm lint`: the rules in `tools/eslint-plugin-f1/` plus the normal ESLint config. Runs on commit
   (lint-staged) and in CI.
-- `bun run lint:types`: floating/misused promises, unnecessary assertions, object-literal assertions.
+- `pnpm lint:types`: floating/misused promises, unnecessary assertions, object-literal assertions.
   CI and pre-push, because it builds the TypeScript program.
-- `bun run typecheck`: `tsc` for the API and e2e, `astro check` for the web app.
+- `pnpm typecheck`: `tsc` for the API and e2e, `astro check` for the web app.
 
 The custom rules also cover repo conventions that are one file's syntax: `no-api-writes` (the API is
 read-only), `no-schema-outside-schema-dir` (`pgTable()` only in `src/db/schema/`), and closed allowlists
@@ -60,7 +60,7 @@ These are good CI gates because they are binary and do not depend on taste.
 | Check | Tool | Notes |
 | --- | --- | --- |
 | Static analysis, injection, unsafe patterns | CodeQL (`.github/workflows/codeql.yml`) | Already wired |
-| Vulnerable dependencies | `bun audit` (API/web CI), `pip-audit` (data-engine CI) | Report-only for high findings |
+| Vulnerable dependencies | `pnpm audit` (API/web CI), `pip-audit` (data-engine CI) | Report-only for high findings |
 | Secrets in the working tree/history | GitHub secret scanning | Repository setting |
 
 ## 4. Behavior tests — the performance rules that lint cannot see
@@ -118,8 +118,8 @@ ESLint 10 bulk suppressions are the baseline mechanism:
 
 ```bash
 cd apps/api   # or apps/web
-bunx eslint . --suppress-all          # write the current findings to eslint-suppressions.json
-bunx eslint . --prune-suppressions    # drop entries that no longer occur
+pnpm exec eslint . --suppress-all          # write the current findings to eslint-suppressions.json
+pnpm exec eslint . --prune-suppressions    # drop entries that no longer occur
 ```
 
 Commit the suppressions file, gate the rule as `error`, and remove suppressions as the cleanup lands.

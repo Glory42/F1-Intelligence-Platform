@@ -1,5 +1,5 @@
 {
-  "name": "f1-og",
+  "name": "@f1/og",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,7 @@
     "satori": "^0.63.2"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
+    "@types/bun": "catalog:",
     "typescript": "^7.0.2"
   }
 }

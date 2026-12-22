@@ -1,5 +1,5 @@
 {
-  "name": "api",
+  "name": "@f1/api",
   "main": "src/main.ts",
   "type": "module",
   "private": true,
@@ -24,17 +24,18 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260529.1",
-    "@eslint/js": "^10.0.1",
-    "@types/bun": "latest",
+    "@eslint/js": "catalog:",
+    "@types/bun": "catalog:",
     "@types/node": "^25.9.1",
     "drizzle-kit": "^0.31.10",
-    "eslint": "^10.9.1",
-    "globals": "^17.0.0",
-    "typescript-eslint": "^8.68.0",
+    "eslint": "catalog:",
+    "globals": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
     "wrangler": "^4.95.0"
   },
   "peerDependencies": {
-    "typescript": "^5"
+    "typescript": "^6.0.3"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

@@ -32,74 +32,75 @@ jobs:
 
   api:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/api
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
-      - run: bun install
-      - run: bun audit --audit-level=high
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level=high
         continue-on-error: true
       # A schema edit without its generated migration must not reach master.
-      - run: bun run db:generate
-      - run: git diff --exit-code -- drizzle/migrations
-      - run: bun run openapi:generate
-      - run: git diff --exit-code -- openapi.json
+      - run: pnpm --filter @f1/api db:generate
+      - run: git diff --exit-code -- apps/api/drizzle/migrations
+      - run: pnpm --filter @f1/api openapi:generate
+      - run: git diff --exit-code -- apps/api/openapi.json
       # tsc does not prove the Worker bundles; the dry run does.
-      - run: bunx wrangler deploy --dry-run --outdir /tmp/wrangler-dry-run
-      - run: cd ../.. && bun run tools:bundle-budget --api-dir /tmp/wrangler-dry-run
+      - run: pnpm --filter @f1/api exec wrangler deploy --dry-run --outdir /tmp/wrangler-dry-run
+      - run: bun run tools:bundle-budget --api-dir /tmp/wrangler-dry-run
       # Local Postgres + Neon HTTP proxy (docker-compose.test.yml): CI never spends Neon Free CU-hours.
-      - run: bun run test:db:up
-      - run: bun run test:coverage
-      - run: bun run test
-      - run: bun run typecheck
-      - run: bun run lint
-      - run: bun run lint:types
+      - run: pnpm --filter @f1/api test:db:up
+      - run: pnpm --filter @f1/api test:coverage
+      - run: pnpm --filter @f1/api test
+      - run: pnpm --filter @f1/api typecheck
+      - run: pnpm --filter @f1/api lint
+      - run: pnpm --filter @f1/api lint:types
 
   web:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/web
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
-      - run: bun install
-      - run: bun audit --audit-level=high
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level=high
         continue-on-error: true
-      - run: bun run build
-      - run: cd ../.. && bun run tools:bundle-budget --web-dir apps/web/dist
-      - run: bun run test:coverage
-      - run: bun run typecheck
-      - run: bun run lint
-      - run: bun run lint:types
+      - run: pnpm --filter @f1/web build
+      - run: bun run tools:bundle-budget --web-dir apps/web/dist
+      - run: pnpm --filter @f1/web test:coverage
+      - run: pnpm --filter @f1/web typecheck
+      - run: pnpm --filter @f1/web lint
+      - run: pnpm --filter @f1/web lint:types
 
   e2e:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
-      - run: bun install
-        working-directory: apps/web
-      - run: bun install
-        working-directory: apps/e2e
-      - run: bun run typecheck
-        working-directory: apps/e2e
-      - run: bun run lint
-        working-directory: apps/e2e
-      - run: bun run lint:types
-        working-directory: apps/e2e
-      - run: bunx playwright install --with-deps chromium webkit firefox
-        working-directory: apps/e2e
-      - run: bun run test
-        working-directory: apps/e2e
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @f1/e2e typecheck
+      - run: pnpm --filter @f1/e2e lint
+      - run: pnpm --filter @f1/e2e lint:types
+      - run: pnpm --filter @f1/e2e exec playwright install --with-deps chromium webkit firefox
+      - run: pnpm --filter @f1/e2e test
 
   agent-skills:
     runs-on: ubuntu-latest
@@ -118,6 +119,12 @@ jobs:
         with:
           # openapi-diff and migration-guard compare against the PR base ref.
           fetch-depth: 0
+      - name: Ensure no bun.lock files exist
+        run: |
+          if git ls-files | grep -E '(^|/)bun\.lock$'; then
+            echo "bun.lock found — this repo uses pnpm (pnpm-lock.yaml). Remove bun.lock."
+            exit 1
+          fi
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: ${{ env.BUN_VERSION }}

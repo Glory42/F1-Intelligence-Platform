@@ -39,6 +39,17 @@ export function checkAgentsSize(): CheckResult {
   };
 }
 
+export function checkNoBunLock(): CheckResult {
+  const lockfiles = walk(REPO_ROOT)
+    .filter((path) => path.split('/').pop() === 'bun.lock')
+    .map((path) => relative(REPO_ROOT, path));
+  return {
+    name: 'pnpm owns the workspace lockfile (no bun.lock)',
+    ok: lockfiles.length === 0,
+    detail: lockfiles.length ? lockfiles.join(', ') : undefined,
+  };
+}
+
 function listFiles(dir: string): Map<string, Buffer> {
   const files = new Map<string, Buffer>();
   for (const path of walk(dir)) {
@@ -180,6 +191,7 @@ export function checkTestDatabase(): CheckResult {
 
 export const CHECKS: Array<() => CheckResult> = [
   checkAgentsSize,
+  checkNoBunLock,
   checkSkillsParity,
   checkDocsFrontmatter,
   checkCodemap,

@@ -34,14 +34,17 @@ f1-intelligence/
 │   │              # Also owns the Drizzle schema (src/db/schema/) and migrations (drizzle/migrations/)
 │   ├── e2e/       # Playwright smoke tests for apps/web: own package.json + playwright.config.ts
 │   └── og/        # Share-image renderer (satori) run by a GitHub Action into a public R2 bucket (ADR 0016)
+├── packages/      # Shared platform-neutral workspace packages (@f1/*); reserved, none yet
 ├── tools/         # Repo-local guards/generators: check-repo, openapi-diff, bundle-budget, feature-manifest,
 │                  #   migration-guard, commit-msg, eslint-plugin-f1 (see tools/README.md)
 └── data-engine/   # Python ETL batch jobs on Render
 ```
-`apps/` is a JS/Bun-only convention: root `package.json` orchestrates `apps/api`, `apps/web`, and
-`apps/e2e` via plain `cd`-based scripts (no Bun workspaces). `data-engine/` stays outside `apps/`:
-it's Python, and its jobs run once and exit rather than being a long-running dev server. See
-`docs/adr/0001-apps-layout-scoped-to-js-bun.md`.
+`apps/` is a JS/Bun-only convention. pnpm owns the workspace (`pnpm-workspace.yaml`: `apps/*` and
+`packages/*`, one root `pnpm-lock.yaml`, `nodeLinker: hoisted`); Bun remains the runtime for scripts,
+`bun test` and `tools/`. Root `package.json` orchestrates the apps with `pnpm --filter` scripts; never
+run `bun install`/`bun add`. `data-engine/` stays outside `apps/`: it's Python, and its jobs run once
+and exit rather than being a long-running dev server. See `docs/adr/0001-apps-layout-scoped-to-js-bun.md`
+and `docs/adr/0018-pnpm-workspace-single-lockfile.md`.
 
 ### Where tests live
 Test files are never co-located with source: always under the app's `tests/` (or `apps/e2e/tests/`)
@@ -51,13 +54,13 @@ directory, mirroring the source path being tested.
   `RaceHistory` (`tests/support/race_history.py`). Never a real DB.
 - `apps/api/tests/unit/`: `bun test`, mirrors `src/` by domain.
 - `apps/api/tests/integration/`: `bun test`, real Hono `app.request()` calls against a **local** Postgres
-  (`docker-compose.test.yml`; `bun run test:db:up`, config in the committed `apps/api/.env.test`). Never
+  (`docker-compose.test.yml`; `pnpm --filter @f1/api test:db:up`, config in the committed `apps/api/.env.test`). Never
   against Neon: the test setup refuses `*.neon.tech` hosts. Files seed their own fixtures and truncate after.
 - `apps/web/tests/unit/`: Vitest (`node` by default, `jsdom` per-file via a docblock), MSW stubs
   `src/lib/api.ts`; page-data loaders are tested the same way.
 - `apps/e2e/tests/smoke/`: Playwright against `astro dev` with the fixture API server in
   `apps/e2e/fixtures/`. Those fixtures are typed against the API's response types, so an API response
-  change they don't follow fails CI's `bun run typecheck`.
+  change they don't follow fails CI's `pnpm typecheck`.
 
 Every suite, fixture and coverage gap: `docs/testing.md`.
 
@@ -336,8 +339,8 @@ Use structured logging: `{"job": "ingest_race", "round": 14, "status": "failed",
 ### Running migrations
 ```bash
 cd apps/api
-bun run db:generate   # generate SQL from schema changes -> apps/api/drizzle/migrations/
-bun run db:migrate    # apply via migration files (Neon is migrate-tracked: never db:push it)
+pnpm run db:generate   # generate SQL from schema changes -> apps/api/drizzle/migrations/
+pnpm run db:migrate    # apply via migration files (Neon is migrate-tracked: never db:push it)
 ```
 
 ### Schema conventions
@@ -381,31 +384,31 @@ Rules that must not bend:
 
 ### Root (apps/api + apps/web)
 ```bash
-bun run install:all  # bun install in both apps/api and apps/web
-bun run dev           # runs apps/api (wrangler dev) + apps/web (astro dev) concurrently
-bun run build          # apps/web production build
-bun run typecheck      # tsc (api, e2e) + astro check (web)
-bun run lint           # fast anti-slop ESLint pass (api, web, e2e)
-bun run lint:types     # type-aware pass: floating/misused promises, assertions
-bun run tools:check    # repo guards: AGENTS.md size, skills parity, docs/CODEMAP drift, free-tier config
+pnpm install          # one root lockfile for every workspace package
+pnpm dev              # runs apps/api (wrangler dev) + apps/web (astro dev) concurrently
+pnpm build            # apps/web production build
+pnpm typecheck        # tsc (api, e2e) + astro check (web)
+pnpm lint             # fast anti-slop ESLint pass (api, web, e2e)
+pnpm lint:types       # type-aware pass: floating/misused promises, assertions
+bun run tools:check   # repo guards: AGENTS.md size, skills parity, docs/CODEMAP drift, free-tier config
 ```
-Plain orchestration scripts: no Bun workspaces. `data-engine/` isn't part of `bun run dev` since its
-jobs run once and exit rather than being a long-running dev server; invoke it directly (below).
+`pnpm` owns installs and the root `pnpm-lock.yaml` (`nodeLinker: hoisted`); Bun stays the runtime for
+scripts, `bun test` and `tools/` (never run `bun install`/`bun add`). `data-engine/` isn't part of
+`pnpm dev` since its jobs run once and exit rather than being a long-running dev server; invoke it
+directly (below).
 
 ### API
 ```bash
 cd apps/api
-bun install
-bun run dev          # local dev via wrangler dev
-bun run deploy       # deploy to CF Workers
+pnpm run dev          # local dev via wrangler dev
+pnpm run deploy       # deploy to CF Workers
 ```
 
 ### Frontend (apps/web/)
 ```bash
 cd apps/web
-bun install
-bun run dev          # local Astro dev server on :4321
-bun run build        # production build
+pnpm run dev          # local Astro dev server on :4321
+pnpm run build        # production build
 ```
 
 ### Data Engine

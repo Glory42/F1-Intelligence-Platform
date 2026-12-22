@@ -1,5 +1,5 @@
 {
-  "name": "frontend",
+  "name": "@f1/web",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
@@ -30,23 +30,23 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
-    "@eslint/js": "^10.0.1",
+    "@eslint/js": "catalog:",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.2",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitest/coverage-v8": "^4.1.11",
     "autoprefixer": "^10.4.20",
-    "eslint": "^10.9.1",
+    "eslint": "catalog:",
     "eslint-plugin-astro": "^3.1.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.0.0",
+    "globals": "catalog:",
     "jsdom": "^30.0.1",
     "msw": "^2.15.0",
     "postcss": "^8.5.1",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.68.0",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
     "vitest": "^4.1.11"
   }
 }

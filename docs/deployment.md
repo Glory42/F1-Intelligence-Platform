@@ -13,9 +13,9 @@ order: 6
 | `apps/web/` | Cloudflare Pages | Push to `master` → GitHub integration auto-builds |
 | `apps/api/` | Cloudflare Workers | Push to `master` → GitHub integration auto-builds |
 | `data-engine/` | Render | Web Service running the worker loop (`python -m src.server`) |
-| DB migrations | Neon | Manual: `bun run db:generate` + `bun run db:migrate` from `apps/api/` |
+| DB migrations | Neon | Manual: `pnpm --filter @f1/api db:generate` + `pnpm --filter @f1/api db:migrate` from the repo root |
 
-**Never run `wrangler deploy` or `bun run deploy` from the CLI.** Push to GitHub and let Cloudflare pick it up automatically.
+**Never run `wrangler deploy` or `pnpm --filter @f1/api deploy` from the CLI.** Push to GitHub and let Cloudflare pick it up automatically.
 
 ---
 
@@ -121,7 +121,7 @@ Configured in `apps/api/src/main.ts`. Only `GET` and `OPTIONS` methods are allow
 - CodeQL runs on PRs, master and weekly for JavaScript/TypeScript and Python.
 - CI pins Actions to commit SHAs and every workflow defaults to `contents: read`; CodeQL alone gets
   `security-events: write`.
-- `bun audit` and `pip-audit` report in CI but are non-blocking for now; the current transitive
+- `pnpm audit` and `pip-audit` report in CI but are non-blocking for now; the current transitive
   advisories are listed in the job output and should be driven down before the checks are made blocking.
 
 ### Cache keys
@@ -322,10 +322,10 @@ then.
 ### 1. Database
 
 ```bash
+pnpm install
 cd apps/api
-bun install
 # Set DATABASE_URL in your shell or .env
-bun run db:migrate   # applies drizzle/migrations/ to Neon (the DB is migrate-tracked: don't db:push)
+pnpm run db:migrate   # applies drizzle/migrations/ to Neon (the DB is migrate-tracked: don't db:push)
 ```
 
 Then seed circuits and seasons:
@@ -339,8 +339,17 @@ python -m src.main --job sync_season   --year 2025 --round 1
 
 ### 2. API (Cloudflare Workers)
 
+The repo is a pnpm workspace with one root `pnpm-lock.yaml`, so the Worker build runs its install
+from the repo root even though the root directory stays `apps/api`. Node must be 26 and pnpm 12.16.1
+(matching `.nvmrc` and the root `packageManager`) must be available on the build image.
+
 1. Connect the `apps/api/` directory to a Cloudflare Worker via the GitHub integration in the
-   Cloudflare dashboard (set "Root directory" to `apps/api`).
+   Cloudflare dashboard:
+   - Root directory: `apps/api` (build watch path `apps/api/**`)
+   - Build command: `cd ../.. && HUSKY=0 pnpm install --frozen-lockfile --filter @f1/api...`
+   - Deploy command: `cd ../.. && pnpm --filter @f1/api deploy`
+   - Build variable: `NODE_VERSION=26` (Workers Builds reads pnpm 12.16.1 from the root
+     `packageManager`; set `PNPM_VERSION=12.16.1` too if the build image ignores it)
 2. In the Worker's dashboard, add `DATABASE_URL` as a Secret.
 3. Push to `master` to trigger the first deploy. `wrangler.toml`'s `routes` attaches the custom domain
    `f1-api.gorkemkaryol.dev`, which the edge cache needs: it does nothing on `*.workers.dev`.
@@ -349,11 +358,14 @@ python -m src.main --job sync_season   --year 2025 --round 1
 
 1. Connect the `apps/web/` directory to Cloudflare Pages via the GitHub integration (set "Root
    directory" to `apps/web`).
-2. Set build command: `bun run build`
+2. Set build command: `cd ../.. && HUSKY=0 pnpm install --frozen-lockfile && pnpm --filter @f1/web build`
 3. Set output directory: `dist`
-4. Set `PUBLIC_API_URL` in `apps/web/wrangler.toml`'s `[vars]` block (not the Pages dashboard:
+4. `apps/web/wrangler.toml` already sets `SKIP_DEPENDENCY_INSTALL=1`, `NODE_VERSION=26` and
+   `PNPM_VERSION=12.16.1` for the Pages build (Pages v3 does not read the root `.nvmrc` or
+   `packageManager` for an app-directory project, so both build vars have to be explicit).
+5. Set `PUBLIC_API_URL` in `apps/web/wrangler.toml`'s `[vars]` block (not the Pages dashboard:
    see the Environment Variables section above) to the API's custom domain, `https://f1-api.gorkemkaryol.dev`.
-5. Push to `master` to trigger the first deploy.
+6. Push to `master` to trigger the first deploy.
 
 ### 4. Data Engine (Render)
 
@@ -395,18 +407,16 @@ Then point `apps/api/.dev.vars` at it (`DATABASE_URL=postgres://f1:f1@localhost:
 
 ```bash
 # All at once (from repo root)
-bun run install:all
-bun run dev
+pnpm install
+pnpm dev
 
 # API
 cd apps/api
-bun install
-bun run dev        # starts on http://localhost:8787
+pnpm run dev        # starts on http://localhost:8787
 
 # Frontend
 cd apps/web
-bun install
-bun run dev        # starts on http://localhost:4321
+pnpm run dev        # starts on http://localhost:4321
 
 # Data engine
 cd data-engine

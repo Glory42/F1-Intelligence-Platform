@@ -11,8 +11,8 @@ PUBLIC_API_URL = "https://f1-api.gorkemkaryol.dev"
 PUBLIC_OG_IMAGE_URL = "https://og.f1.gorkemkaryol.dev"
 
 # Build-system vars: a valid Pages wrangler.toml overrides dashboard env vars,
-# so these have to live here. Skip Cloudflare's npm auto-install (npm 10.9.2
-# crashes resolving the vitest peer graph with no lockfile) and let the
-# dashboard build command run `bun install --frozen-lockfile` instead.
+# so these have to live here. Skip Cloudflare's npm auto-install and let the
+# dashboard build command run the workspace pnpm install + build instead.
 SKIP_DEPENDENCY_INSTALL = "1"
-BUN_VERSION = "1.4.4"
+NODE_VERSION = "26"
+PNPM_VERSION = "12.16.1"

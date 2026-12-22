@@ -11,12 +11,14 @@ Server-side rendered frontend for the F1 Intelligence Platform. Full guide: [`do
 
 ## Local Dev
 
+From the repo root, install once (`pnpm install`); never run `bun install`. Then:
+
 ```bash
-bun install
-bun run dev      # Astro dev server on :4321
+cd apps/web
+pnpm run dev      # Astro dev server on :4321
 ```
 
-Expects the API on `http://localhost:8787` (`bun run dev` in `apps/api`, against the local
+Expects the API on `http://localhost:8787` (`pnpm --filter @f1/api dev` from the repo root, against the local
 `docker-compose.dev.yml` snapshot, never Neon).
 
 ## Environment Variables
@@ -33,10 +35,10 @@ cp .env.example .env
 ## Build, Check, Test
 
 ```bash
-bun run build      # production build: catches TypeScript errors
-bun run typecheck  # astro check
-bun run lint       # eslint, incl. the tiered max-lines budget (pages 300 / components 250 / other 200)
-bun run test       # Vitest + MSW (tests/unit/)
+pnpm run build      # production build: catches TypeScript errors
+pnpm run typecheck  # astro check
+pnpm run lint       # eslint, incl. the tiered max-lines budget (pages 300 / components 250 / other 200)
+pnpm run test       # Vitest + MSW (tests/unit/)
 ```
 
 `typecheck` and `lint` also run in the pre-commit hook and in CI. E2E smoke tests live in `apps/e2e/`.
