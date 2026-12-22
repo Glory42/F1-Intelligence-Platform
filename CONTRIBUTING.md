@@ -56,6 +56,10 @@ bun run tools:check # repo guards: agent audit, docs/CODEMAP drift, skills parit
 bun test tools/      # unit tests for the repo guard validators
 ```
 
+CI is path-aware: PRs run `Classify Changes` (`tools/ci-changes/`) plus only the affected jobs, and
+the always-on `CI Required` aggregator is the single status check to require in branch protection;
+pushes to `master` run the full suite. See [`docs/testing.md`](docs/testing.md#ci-githubworkflowstestyml).
+
 **API**: type-check, lint, tests:
 ```bash
 cd apps/api && pnpm run typecheck && pnpm run lint && pnpm run lint:types

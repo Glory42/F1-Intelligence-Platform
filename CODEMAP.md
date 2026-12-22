@@ -26,6 +26,9 @@ f1-intelligence/
 │   │   ├── agent-audit.test.ts # Unit tests (bun test tools/) for the agent-system validators
 │   │   ├── legal-audit.ts # tools:legal: validators for controller, privacy page, compliance register, processors/env keys, browser storage inventory
 │   │   └── legal-audit.test.ts # Unit tests (bun test tools/) for the legal-system validators
+│   ├── ci-changes/        # Path-aware CI scope classifier for .github/workflows/test.yml
+│   │   ├── classify.ts    # classifyChangedFiles(): changed paths -> engine/api/web/e2e/og/skills/tools scope flags
+│   │   └── classify.test.ts # Unit tests (bun test tools/) for the CI scope classifier
 │   ├── openapi-diff/      # Breaking-change gate for apps/api/openapi.json against the PR base ref
 │   ├── bundle-budget/     # Worker + client-JS gzip budgets (budget.json)
 │   ├── feature-manifest/  # Generates the data block in apps/api/src/common/feature-manifest.ts from docs/*.json
@@ -38,7 +41,7 @@ f1-intelligence/
 │       └── rules/         # One file per rule, plain ESM; RuleTester cases live in the apps' tests/unit/lint
 ├── docker-compose.test.yml# Local Postgres 16 + Neon HTTP proxy (:4445) for apps/api integration tests
 ├── docker-compose.dev.yml # Local Postgres 17 (:5435) + Neon HTTP proxy (:4446) for day-to-day dev, filled by data-engine/scripts/dev_snapshot.py
-├── .github/workflows/test.yml # CI: pytest (Python 3.12), api (migration diff + dry-run deploy + test/typecheck/lint/lint:types), web (build/test/typecheck/lint/lint:types), e2e (typecheck/lint/lint:types + Playwright); audits report without blocking
+├── .github/workflows/test.yml # CI: Classify Changes (tools:changes, --all on master) -> gated data-engine/api/web/e2e/og/agent-skills/tools jobs + always-on CI Required aggregator (skipped jobs pass; only failure/cancelled fails)
 ├── .github/workflows/codeql.yml # CodeQL for javascript-typescript + python on PRs, master and weekly
 ├── .github/workflows/f1db-import.yml # Weekly (Wed 06:00 UTC) + manual F1DB import; skips without a DATABASE_URL secret
 ├── .github/workflows/neon-backup.yml # Weekly pg_dump to the private R2 snapshot bucket; skips without DB/R2 secrets

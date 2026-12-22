@@ -254,14 +254,44 @@ smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own 
 
 ## CI (`.github/workflows/test.yml`)
 
-Four jobs, on every push to `master` and every PR:
+The workflow runs on every push to `master` and every PR. On `master` it runs the full suite; on PRs
+it is path-aware:
+
+- **Classify Changes** (`changes`) runs first. It checks no `bun.lock` exists, then runs
+  `bun run tools:changes` (`tools/ci-changes/`): on a PR it diffs `base...head`; on `master` it
+  passes `--all`. `bun test tools/` covers the classifier. Scope mapping:
+  - `apps/api/**` → `api`, `web`, `e2e`, `og` (web re-exports API types), `tools`
+  - `apps/web/**` → `web`, `e2e`, `og` (OG's tsconfig maps `@/*` into `apps/web/src`), `tools`
+  - `apps/e2e/**` → `e2e`, `tools`; `apps/og/**` → `og`, `tools`
+  - `packages/**` → `api`, `web`, `e2e`, `og`, `tools`
+  - `data-engine/**` → `engine`, `tools`
+  - `tools/eslint-plugin-f1/**` → `api`, `web`, `e2e`, `tools`; `tools/bundle-budget/**` →
+    `api`, `web`, `tools`; other `tools/**` → `tools`
+  - `.claude/**`, `.agents/**` → `skills`, `tools`
+  - top-level/rendered `docs/**` markdown → `web`, `e2e`, `tools` (the web docs collection renders
+    them and `docs.spec.ts` smoke-tests them); `docs/**/*.json` fixtures → `api`, `web`, `engine`,
+    `tools`; non-rendered doc trees (`docs/adr/`, `docs/plans/`, `docs/agents/`, `docs/runbooks/`,
+    `docs/legal/`, `docs/README.md`) → `tools`; root `*.md` and `.github/**` (non-workflow) → `tools`
+  - shared root config (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc`, `.npmrc`,
+    `.bun-version`, `docker-compose*.yml`, `lint-staged.config.mjs`, `.husky/**`), `.github/workflows/**`,
+    unknown root paths, empty diffs and git-diff failure → **all scopes** (fail-safe)
+- **Gated jobs** use `needs: changes` and job-level `if: needs.changes.outputs.<scope> == 'true'`;
+  skipped jobs report as skipped, not pending:
 
 | Job | Steps |
 |---|---|
-| `data-engine` | `pip install -r requirements-dev.txt` → `pytest -v` |
-| `api` | `pnpm install` → `pnpm --filter @f1/api test:db:up` (docker compose + migrations) → `pnpm --filter @f1/api test` → `typecheck` → `lint` → `lint:types` |
-| `web` | `pnpm install` → `pnpm --filter @f1/web build` → `test` → `typecheck` → `lint` → `lint:types` |
-| `e2e` | `pnpm install` → `pnpm --filter @f1/e2e typecheck` (fixtures against the API's types) → `lint` → `lint:types` → `playwright install chromium webkit firefox` → `test` |
+| `data-engine` | `pip install -r requirements-dev.txt` → `pip-audit` → `ruff` → `mypy` → `pytest -v` with the 80% coverage floor |
+| `api` | `pnpm install` → migration drift (`db:generate` + `git diff --exit-code`) → OpenAPI drift → `wrangler deploy --dry-run` + `bundle-budget` → `test:db:up` (docker compose + migrations) → `test:coverage` → `test` → `typecheck` → `lint` → `lint:types` |
+| `web` | `pnpm install` → `build` + `bundle-budget` → `test:coverage` → `typecheck` → `lint` → `lint:types` |
+| `e2e` | `pnpm install` → `typecheck` → `lint` → `lint:types` → `playwright install` → `test` |
+| `og` | `pnpm install` → `pnpm --filter @f1/og typecheck` |
+| `agent-skills` | `diff -r .claude/skills .agents/skills` |
+| `tools` | `bun run tools:check` → `bun test tools/` → `tools:manifest --check` → `openapi-diff` → `migration-guard` (diffs against the PR base or `origin/master`) |
+
+- **CI Required** (`ci-required`) is an always-running aggregator (`if: always()`, `needs` every job)
+  that fails only if an applicable job failed or was cancelled, and passes when inapplicable jobs are
+  skipped. Require this single check in branch protection rather than the per-job checks: do not use
+  workflow-level `paths-ignore`/`paths` filters, which leave required checks pending on skipped PRs.
 
 The `api` job runs the integration suite against the same `docker-compose.test.yml` stack: CI never
 spends Neon CU-hours, and no `TEST_DATABASE_URL` secret is needed any more.
