@@ -19,7 +19,7 @@ expressed as one file's syntax, put it in `eslint-plugin-f1` instead.
 
 | Command | What it does |
 | --- | --- |
-| `bun run tools:check` | Repo guards: `AGENTS.md` stays under 32 KiB, the two skill trees match, `docs/` frontmatter has a unique `order`, every source file appears in `CODEMAP.md`, the Worker config keeps the free-tier rules (no KV, no cron, custom domain only), and tests never point at Neon. |
+| `bun run tools:check` | Repo guards: `AGENTS.md` stays under 32 KiB, only pnpm owns the lockfile (no `bun.lock`), the two skill trees match, `docs/` frontmatter has a unique `order`, every source file appears in `CODEMAP.md`, the Worker config keeps the free-tier rules (no KV, no cron, custom domain only), and tests never point at Neon. |
 | `bun run tools:manifest` | Regenerates the data block in `apps/api/src/common/feature-manifest.ts` from `docs/feature-weights.json` and `docs/models.json`. `--check` fails instead of writing; CI uses it. |
 | `bun run tools:openapi-diff --base <ref>` | Fails when `apps/api/openapi.json` changed in a breaking way against `<ref>`: removed path/operation/parameter/response, a parameter that became required, a narrowed enum, a renamed operation. |
 | `bun run tools:migration-guard --base <ref>` | Fails on `DROP`/`TRUNCATE` in migrations changed since `<ref>`. A file may opt in with `-- migration-guard: allow <reason>`. |

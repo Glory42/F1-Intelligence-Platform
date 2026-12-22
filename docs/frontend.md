@@ -338,7 +338,7 @@ Phones (375 px) never scroll the page sideways (`mobile.spec.ts`):
 ## File-size budget
 
 `eslint.config.js` enforces a tiered `max-lines` (`error`, blank lines and comments excluded), run
-via `bun run lint`, in CI and in the pre-commit hook (`lint-staged`):
+via `pnpm lint`, in CI and in the pre-commit hook (`lint-staged`):
 
 | Glob | Budget |
 |---|---:|
@@ -391,13 +391,14 @@ Bootstrapped from `lib/easterEggs/index.ts` in `BaseLayout` via `initGlobalEaste
 ## Local development
 
 ```bash
+# from the repo root
+pnpm install
 cd apps/web
-bun install
-bun run dev          # astro dev on :4321
-bun run build        # production build (also the CI gate)
-bun run typecheck    # astro check
-bun run lint         # eslint (max-lines)
+pnpm run dev          # astro dev on :4321
+pnpm run build        # production build (also the CI gate)
+pnpm run typecheck    # astro check
+pnpm run lint         # eslint (max-lines)
 ```
 
-`bun run dev` from the repo root runs `apps/web` and `apps/api` together. The web app expects
+`pnpm dev` from the repo root runs `apps/web` and `apps/api` together. The web app expects
 `PUBLIC_API_URL` pointing at a running API (`http://localhost:8787` by default).

@@ -21,9 +21,11 @@ NEON_FETCH_ENDPOINT=http://localhost:4446/sql
 ENVIRONMENT=development   # allows the localhost CORS origins
 ```
 
+From the repo root, install once (`pnpm install`); never run `bun install`. Then:
+
 ```bash
-bun install
-bun run dev      # wrangler dev on :8787
+cd apps/api
+pnpm run dev      # wrangler dev on :8787
 ```
 
 ## Environment Variables
@@ -37,8 +39,8 @@ bun run dev      # wrangler dev on :8787
 ## Type Check and Lint
 
 ```bash
-bun run typecheck   # tsc --noEmit
-bun run lint        # eslint, incl. the tiered max-lines budget
+pnpm run typecheck   # tsc --noEmit
+pnpm run lint        # eslint, incl. the tiered max-lines budget
 ```
 
 `max-lines` budgets (blank lines and comments excluded): controller 80, module 50, service and helpers 200,
@@ -48,9 +50,9 @@ in the pre-commit hook (`lint-staged`) and in CI.
 ## Tests
 
 ```bash
-bun run test:unit                              # tests/unit: no DB
-bun run test:db:up && bun run test:integration  # tests/integration: local Postgres (docker-compose.test.yml)
-bun run test:db:down
+pnpm run test:unit                              # tests/unit: no DB
+pnpm run test:db:up && pnpm run test:integration  # tests/integration: local Postgres (docker-compose.test.yml)
+pnpm run test:db:down
 ```
 
 Integration tests read the committed `.env.test` and refuse `*.neon.tech` hosts. See [`docs/testing.md`](../../docs/testing.md).
@@ -58,7 +60,7 @@ Integration tests read the committed `.env.test` and refuse `*.neon.tech` hosts.
 ## Seed Database
 
 ```bash
-DATABASE_URL=<your-url> bun run db:seed
+DATABASE_URL=<your-url> pnpm run db:seed
 ```
 
 ## Schema
@@ -67,8 +69,8 @@ Drizzle table definitions live in `src/db/schema/`, migrations in `drizzle/migra
 is migrate-tracked, so use generate + migrate (not `db:push`):
 
 ```bash
-bun run db:generate                       # after changing src/db/schema/
-DATABASE_URL=<your-url> bun run db:migrate # apply the migration files
+pnpm run db:generate                       # after changing src/db/schema/
+DATABASE_URL=<your-url> pnpm run db:migrate # apply the migration files
 ```
 
 ## Routes

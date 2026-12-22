@@ -2,22 +2,25 @@
 
 ## Prerequisites
 
-- [Bun](https://bun.sh/) (API, frontend, e2e)
+- [Bun](https://bun.sh/) (runtime for scripts, tests, tools and the OG renderer)
+- [pnpm](https://pnpm.io) 12.16.1 and Node 26 (matching `packageManager` and `.nvmrc`; pnpm owns the single root lockfile)
 - Python 3.12 (pinned in `data-engine/.python-version`)
 - Docker (local dev and API integration tests run against local Postgres, never Neon)
 - Read access to Neon (`PROD_DATABASE_URL`), only to fill the local snapshot
 
+Never run `bun install` or `bun add`: dependencies come from the root `pnpm-lock.yaml`.
+
 ## Local Setup
 
 ```bash
-# All at once (apps/api, apps/web, apps/e2e)
-bun run install:all
+# All at once (apps/api, apps/web, apps/e2e, apps/og) from the repo root
+pnpm install
 
 # API
-cd apps/api && bun install
+pnpm --filter @f1/api dev
 
 # Frontend
-cd apps/web && bun install
+pnpm --filter @f1/web dev
 
 # Data engine
 cd data-engine
@@ -31,10 +34,10 @@ PROD_DATABASE_URL=postgresql://...neon.tech/... python scripts/dev_snapshot.py
 ```
 
 Then point `apps/api/.dev.vars` at the snapshot: `DATABASE_URL=postgres://f1:f1@localhost:4446/f1_dev`
-and `NEON_FETCH_ENDPOINT=http://localhost:4446/sql`. Schema changes: `bun run db:generate` +
-`bun run db:migrate` in `apps/api/` (the DB is migrate-tracked: not `db:push`).
+and `NEON_FETCH_ENDPOINT=http://localhost:4446/sql`. Schema changes: `pnpm --filter @f1/api db:generate` +
+`pnpm --filter @f1/api db:migrate` (the DB is migrate-tracked: not `db:push`).
 
-Run both apps with `bun run dev` from the repo root: the API on `:8787`, the site on `:4321`.
+Run both apps with `pnpm dev` from the repo root: the API on `:8787`, the site on `:4321`.
 
 ## Before Pushing
 
@@ -46,23 +49,23 @@ commands: the type-aware pass checks floating/misused promises and unnecessary a
 `commit-msg` hook validates conventional type/scope and rejects `Co-Authored-By` trailers.
 
 ```bash
-bun run lint        # API + web + e2e, fast syntax pass
-bun run lint:types  # API + web + e2e, type-aware pass
-bun run typecheck   # tsc for API/e2e, astro check for web
-bun run tools:check # repo guards: docs/CODEMAP drift, skills parity, free-tier config
+pnpm lint           # API + web + e2e, fast syntax pass
+pnpm lint:types     # API + web + e2e, type-aware pass
+pnpm typecheck      # tsc for API/e2e, astro check for web
+bun run tools:check # repo guards: docs/CODEMAP drift, skills parity, free-tier config, no bun.lock
 ```
 
 **API**: type-check, lint, tests:
 ```bash
-cd apps/api && bun run typecheck && bun run lint && bun run lint:types
-cd apps/api && bun run test:unit
-cd apps/api && bun run test:db:up && bun run test:integration
+cd apps/api && pnpm run typecheck && pnpm run lint && pnpm run lint:types
+cd apps/api && pnpm run test:unit
+cd apps/api && pnpm run test:db:up && pnpm run test:integration
 ```
 
 **Frontend**: build to catch TypeScript errors, then lint and test:
 ```bash
-cd apps/web && bun run build && bun run typecheck && bun run lint && bun run lint:types && bun run test
-cd apps/e2e && bun run lint && bun run typecheck && bun run test   # Playwright smoke tests
+cd apps/web && pnpm run build && pnpm run typecheck && pnpm run lint && pnpm run lint:types && pnpm run test
+cd apps/e2e && pnpm run lint && pnpm run typecheck && pnpm run test   # Playwright smoke tests
 ```
 
 **Python**: `cd data-engine && ruff check src tests scripts && mypy && pytest`, and run any affected

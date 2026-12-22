@@ -81,14 +81,15 @@ What comes from where, and how far back: [docs/data-sources.md](docs/data-source
 
 ## Running locally
 
-You need [Bun](https://bun.sh), Python 3.12 and Docker. Local dev runs against a local Postgres
-snapshot, never the production database:
+You need [Bun](https://bun.sh), [pnpm](https://pnpm.io) 12.16.1 and Node 26 (see `.nvmrc`), Python 3.12
+and Docker. pnpm owns the workspace lockfile; Bun remains the runtime for scripts and tests. Local dev
+runs against a local Postgres snapshot, never the production database:
 
 ```bash
 git clone https://github.com/Glory42/F1-Intelligence-Platform.git
 cd F1-Intelligence-Platform
-bun run install:all
-bun run dev   # API on :8787, site on :4321
+pnpm install
+pnpm dev   # API on :8787, site on :4321
 ```
 
 Filling the local database, the data engine, tests and checks: [CONTRIBUTING.md](CONTRIBUTING.md#local-setup).
@@ -101,9 +102,13 @@ apps/
 ├── api/        Hono API, Drizzle schema and migrations
 ├── e2e/        Playwright smoke tests
 └── og/         Share-image renderer
+packages/       Shared workspace packages (`@f1/*`); reserved, no packages yet
 data-engine/    Python ETL worker, backfills, backtest and model fit
 docs/           Architecture, pipeline, schema, model, API, deployment
 ```
+
+`apps/*` and `packages/*` share one pnpm workspace and root `pnpm-lock.yaml`; Bun stays the runtime
+for scripts, tests and `tools/`.
 
 ## Documentation
 

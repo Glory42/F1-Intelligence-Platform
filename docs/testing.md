@@ -23,32 +23,35 @@ covers `src/common/mappers.ts`.
 
 ## Running everything
 
+Run from the repo root after one `pnpm install` (pnpm owns the workspace lockfile; Bun runs the
+tests and scripts):
+
 ```bash
 # data-engine
 cd data-engine && pytest -v
 
 # api  (integration suite needs the local test DB: docker-compose.test.yml)
-cd apps/api && bun run test:db:up    # start Postgres + Neon HTTP proxy, apply migrations
-cd apps/api && bun test              # unit + integration
-cd apps/api && bun run test:unit     # unit only
-cd apps/api && bun run test:integration
+pnpm --filter @f1/api test:db:up    # start Postgres + Neon HTTP proxy, apply migrations
+pnpm --filter @f1/api test          # unit + integration
+pnpm --filter @f1/api test:unit     # unit only
+pnpm --filter @f1/api test:integration
 
 # web
-cd apps/web && bun run test          # vitest run
+pnpm --filter @f1/web test          # vitest run
 
 # e2e  (spins up its own servers; E2E_WEB_PORT=4331 if your own `astro dev` holds :4321)
-cd apps/e2e && bun run test
+pnpm --filter @f1/e2e test
 ```
 
 CI also runs `drizzle-kit generate` and fails on an uncommitted migration diff, and runs
 `wrangler deploy --dry-run` so a Worker bundling failure cannot reach master. Bun is pinned to
-`.bun-version` (1.4.4) in CI and the Pages build, and the test Postgres image is digest-pinned in
-`docker-compose.test.yml`.
+`.bun-version` (1.4.4) in CI, and Node 26 / pnpm 12.16.1 are pinned by `.nvmrc` and the root
+`packageManager`; the test Postgres image is digest-pinned in `docker-compose.test.yml`.
 
 Coverage floors: Python 80% (`pytest --cov=src`), API unit `src/` lines 50%
-(`bun run test:coverage`, parsed from lcov), and web lines/statements 70%, functions 65%, branches
-55% (`bun run test:coverage`). The floors are deliberately below the current numbers so they ratchet
-up rather than fail on day one.
+(`pnpm --filter @f1/api test:coverage`, parsed from lcov), and web lines/statements 70%, functions 65%,
+branches 55% (`pnpm --filter @f1/web test:coverage`). The floors are deliberately below the current
+numbers so they ratchet up rather than fail on day one.
 
 ## Data engine (`data-engine/tests/`)
 
@@ -136,7 +139,7 @@ suite never touches Neon.
 
 - **`apps/api/.env.test`** (committed, docker-only credentials): `bun test` loads it over `.env`. It
   sets `TEST_DATABASE_URL` and `NEON_FETCH_ENDPOINT`, which `src/config/localNeonProxy.ts` uses to route
-  the Neon HTTP driver to the proxy. `bun run test:db:up` / `test:db:down` start/stop it (tmpfs: data
+  the Neon HTTP driver to the proxy. `pnpm --filter @f1/api test:db:up` / `test:db:down` start/stop it (tmpfs: data
   is thrown away).
 - **Guards** in `tests/support/db/test-db.ts`: refuses a `*.neon.tech` host (override
   `TEST_DB_ALLOW_NEON=1`), and refuses to truncate if `TEST_DATABASE_URL` equals `DATABASE_URL`
@@ -214,7 +217,7 @@ smoke set, and WebKit again at an iPhone viewport for `mobile.spec.ts`. Its own 
   `TeamCompareTool` fetch client-side: a genuine cross-origin browser request. Every other route is
   only ever hit server-side.
 - Every fixture in `fixtures/data.ts` is typed with `apps/web/src/types`, which re-exports the API's
-  `common/types`: `bun run typecheck` (`tsc --noEmit`, also a CI step) fails when a fixture drifts from
+  `common/types`: `pnpm --filter @f1/e2e typecheck` (`tsc --noEmit`, also a CI step) fails when a fixture drifts from
   the real response shape, e.g. a field the API added.
 - Smoke specs (`tests/smoke/`) cover the home hub, `/prediction`, `/prediction/sprint/[id]`,
   `/races/[id]` (+ sprint, race story, telemetry), `/prediction/[id]` (radar selects), `/circuits` +
@@ -252,9 +255,9 @@ Four jobs, on every push to `master` and every PR:
 | Job | Steps |
 |---|---|
 | `data-engine` | `pip install -r requirements-dev.txt` → `pytest -v` |
-| `api` | `bun install` → `test:db:up` (docker compose + migrations) → `bun run test` → `bun run typecheck` → `bun run lint` → `bun run lint:types` |
-| `web` | `bun install` → `bun run build` → `bun run test` → `bun run typecheck` → `bun run lint` → `bun run lint:types` |
-| `e2e` | `bun install` (web + e2e) → `bun run typecheck` (fixtures against the API's types) → `bun run lint` → `bun run lint:types` → `playwright install chromium` → `bun run test` |
+| `api` | `pnpm install` → `pnpm --filter @f1/api test:db:up` (docker compose + migrations) → `pnpm --filter @f1/api test` → `typecheck` → `lint` → `lint:types` |
+| `web` | `pnpm install` → `pnpm --filter @f1/web build` → `test` → `typecheck` → `lint` → `lint:types` |
+| `e2e` | `pnpm install` → `pnpm --filter @f1/e2e typecheck` (fixtures against the API's types) → `lint` → `lint:types` → `playwright install chromium webkit firefox` → `test` |
 
 The `api` job runs the integration suite against the same `docker-compose.test.yml` stack: CI never
 spends Neon CU-hours, and no `TEST_DATABASE_URL` secret is needed any more.
@@ -264,7 +267,7 @@ when they change (and on demand). It accepts 403/429 as rate limits rather than 
 `localhost` examples; broken external documentation links fail that workflow.
 
 Locally, a husky `pre-commit` hook runs `lint-staged` (`lint-staged.config.mjs`): staged files under
-`apps/api/` or `apps/web/` trigger that app's `bun run typecheck` and `bun run lint` (including the
+`apps/api/` or `apps/web/` trigger that app's `typecheck` and `lint` via `pnpm --filter` (including the
 `max-lines` budget and the fast anti-slop rules). A `pre-push` hook runs the root `typecheck`, `lint`,
 and `lint:types` commands, so the type-aware pass and the e2e package are covered before a push.
 Tests are not part of either hook.
