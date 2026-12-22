@@ -15,7 +15,7 @@ order: 6
 | `data-engine/` | Render | Web Service running the worker loop (`python -m src.server`) |
 | DB migrations | Neon | Manual: `pnpm --filter @f1/api db:generate` + `pnpm --filter @f1/api db:migrate` from the repo root |
 
-**Never run `wrangler deploy` or `pnpm --filter @f1/api deploy` from the CLI.** Push to GitHub and let Cloudflare pick it up automatically.
+**Never run `wrangler deploy` or `pnpm --filter @f1/api run deploy` from the CLI.** Push to GitHub and let Cloudflare pick it up automatically.
 
 ---
 
@@ -347,7 +347,7 @@ from the repo root even though the root directory stays `apps/api`. Node must be
    Cloudflare dashboard:
    - Root directory: `apps/api` (build watch path `apps/api/**`)
    - Build command: `cd ../.. && HUSKY=0 pnpm install --frozen-lockfile --filter @f1/api...`
-   - Deploy command: `cd ../.. && pnpm --filter @f1/api deploy`
+   - Deploy command: `cd ../.. && pnpm --filter @f1/api run deploy` (`run` is required: bare `pnpm deploy` is pnpm's built-in command and expects a target directory)
    - Build variable: `NODE_VERSION=26` (Workers Builds reads pnpm 12.16.1 from the root
      `packageManager`; set `PNPM_VERSION=12.16.1` too if the build image ignores it)
 2. In the Worker's dashboard, add `DATABASE_URL` as a Secret.
