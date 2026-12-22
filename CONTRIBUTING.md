@@ -52,7 +52,8 @@ commands: the type-aware pass checks floating/misused promises and unnecessary a
 pnpm lint           # API + web + e2e, fast syntax pass
 pnpm lint:types     # API + web + e2e, type-aware pass
 pnpm typecheck      # tsc for API/e2e, astro check for web
-bun run tools:check # repo guards: docs/CODEMAP drift, skills parity, free-tier config, no bun.lock
+bun run tools:check # repo guards: agent audit, docs/CODEMAP drift, skills parity, free-tier config, no bun.lock
+bun test tools/      # unit tests for the repo guard validators
 ```
 
 **API**: type-check, lint, tests:
@@ -111,11 +112,39 @@ Scopes: `web`, `api`, `db`, `etl`, `navbar`, `prediction`, `races`, `drivers`, `
 
 ## Working with coding agents
 
+The repo ships instructions for AI coding agents, checked in so every tool starts from the same context:
+
 - [`AGENTS.md`](AGENTS.md): the guide every coding agent follows: architecture, constraints and conventions
   (Codex, opencode and others read it directly; Claude Code reads the same file through `CLAUDE.md`'s import)
-- Agent skills (`commit`, `build`, `backfill`, `codebase-audit`, `codebase-cleanup`, `performance-check`,
-  `refactor-hunt`) live in [`.claude/skills/`](.claude/skills), mirrored byte-for-byte into `.agents/skills/`
-  for Codex; CI's `diff -r` fails if the two drift
+- [`CLAUDE.md`](CLAUDE.md): imports `AGENTS.md` via `@AGENTS.md` and adds only Claude Code-specific notes
+- [`.claude/skills/`](.claude/skills) and [`.agents/skills/`](.agents/skills): the same workflow skills,
+  mirrored byte-for-byte for Claude Code/OpenCode and Codex:
+  - **Delivery workflow:** `work-ticket` (issue → tests → implementation → verification →
+    fresh-context `pre-pr-review` → PR evidence), `pre-pr-review` (fresh-context Standards + Spec review
+    with head-bound PASS marker), `spec-to-tickets` (settled PRD → GitHub epic + child issues with binary
+    acceptance criteria and blocking edges), `retro-lesson` (turn a repeated failure into a durable
+    check/test in `docs/agents/lessons.json`)
+  - **Specialists:** `backfill`, `build`, `codebase-audit`, `codebase-cleanup`, `commit`,
+    `performance-check`, `refactor-hunt`
+  - **Legal/privacy:** `legal-audit`, `legal-draft`, `legal-review` (see [`docs/legal/README.md`](docs/legal/README.md))
+- [`docs/agents/README.md`](docs/agents/README.md): workflow overview, `docs/agents/templates/` (issue,
+  epic/PRD, PR body, research brief), lessons registry, tracker/triage/domain conventions and runbook index
+- [`docs/legal/README.md`](docs/legal/README.md): no-visitor-data legal baseline, compliance register,
+  processors/storage inventories, open questions; published at `/privacy`
+
+`work-ticket` is a drive: invoking it grants explicit permission to commit, push and open/update the PR
+for that ticket (never merge, tag or push to `master`). When a project convention changes, update
+`AGENTS.md` (and this file if it is contributor-facing). When you add or edit a skill, edit
+`.claude/skills/`, update the skill list in `AGENTS.md`/`CLAUDE.md` and copy the tree to `.agents/skills/`
+(`cp -a .claude/skills/. .agents/skills/`); `bun run tools:check` (also in CI) verifies skill parity,
+frontmatter, required agent docs/templates, lessons registry refs, the legal audit (storage/processors/page
+sync) and local links, and `bun test tools/` runs the guard validators' unit tests. Never paste
+`.env`/`.dev.vars` values, tokens or credentials into prompts, issues or PRs.
+
+Any change that adds personal data, accounts/auth, cookies or browser storage, a third-party
+script/API/processor, an environment key, uploads, tracking, user content or legal copy runs
+`legal-review` and updates `docs/legal/**` and `apps/web/src/pages/privacy.astro` in the same change;
+`bun run tools:legal` (or `bun run tools:check`) enforces the inventory/processor/page sync.
 
 ## Project Docs
 
@@ -126,6 +155,7 @@ Scopes: `web`, `api`, `db`, `etl`, `navbar`, `prediction`, `races`, `drivers`, `
 - [`docs/data-sources.md`](docs/data-sources.md): where the data comes from and what each era has
 - [`docs/data-pipeline.md`](docs/data-pipeline.md): every job, backfill and the race-weekend schedule
 - [`docs/deployment.md`](docs/deployment.md): hosting, environment variables and free-tier limits
+- [`docs/legal/README.md`](docs/legal/README.md): legal-lite system, privacy page and compliance register
 
 ## Community
 

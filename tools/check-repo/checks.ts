@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runAgentAudit } from './agent-audit';
+import { runLegalAudit } from './legal-audit';
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -189,6 +191,24 @@ export function checkTestDatabase(): CheckResult {
   };
 }
 
+export function checkAgentSystem(): CheckResult {
+  const errors = runAgentAudit(REPO_ROOT);
+  return {
+    name: 'agent system: skills valid/documented, docs/templates/runbooks present, lessons healthy, index links resolve',
+    ok: errors.length === 0,
+    detail: errors.length ? errors.join('; ') : undefined,
+  };
+}
+
+export function checkLegalSystem(): CheckResult {
+  const errors = runLegalAudit(REPO_ROOT);
+  return {
+    name: 'legal system: controller, privacy page, register, processors and storage inventory in sync',
+    ok: errors.length === 0,
+    detail: errors.length ? errors.slice(0, 5).join('; ') : undefined,
+  };
+}
+
 export const CHECKS: Array<() => CheckResult> = [
   checkAgentsSize,
   checkNoBunLock,
@@ -197,4 +217,6 @@ export const CHECKS: Array<() => CheckResult> = [
   checkCodemap,
   checkFreeTierConfig,
   checkTestDatabase,
+  checkAgentSystem,
+  checkLegalSystem,
 ];

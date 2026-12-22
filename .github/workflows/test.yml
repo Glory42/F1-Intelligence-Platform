@@ -129,6 +129,7 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun run tools:check
+      - run: bun test tools/
       - run: bun run tools:manifest --check
       - run: bun run tools:openapi-diff --base "${{ github.event.pull_request.base.sha || 'origin/master' }}"
       - run: bun run tools:migration-guard --base "${{ github.event.pull_request.base.sha || 'origin/master' }}"

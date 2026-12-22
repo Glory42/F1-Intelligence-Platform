@@ -1,0 +1,63 @@
+{
+  "lastReviewed": "2026-12-22",
+  "cookies": [
+    {
+      "name": "theme",
+      "category": "preference",
+      "setBy": "F1 Intelligence Web (browser JS)",
+      "purpose": "Remembers whether the visitor prefers the dark or light theme",
+      "duration": "1 year",
+      "source": "apps/web/src/lib/theme.ts"
+    },
+    {
+      "name": "sidebar",
+      "category": "preference",
+      "setBy": "F1 Intelligence Web (browser JS)",
+      "purpose": "Remembers whether the sidebar is collapsed or expanded",
+      "duration": "1 year",
+      "source": "apps/web/src/lib/sidebarState.ts"
+    },
+    {
+      "name": "__cf_bm",
+      "category": "necessary",
+      "setBy": "Cloudflare edge",
+      "purpose": "Bot management and abuse protection when Cloudflare issues a security challenge",
+      "duration": "Controlled by Cloudflare (typically 30 minutes)",
+      "source": "Cloudflare edge (configured outside this repository)"
+    },
+    {
+      "name": "de_session",
+      "category": "necessary",
+      "setBy": "Data-engine worker (Render operator dashboard)",
+      "purpose": "Signed login session for the operator-only data-engine dashboard; never issued to public visitors",
+      "duration": "7 days",
+      "source": "data-engine/src/server.py"
+    }
+  ],
+  "webStorageFiles": [
+    {
+      "path": "apps/web/src/layouts/BaseLayout.astro",
+      "types": ["cookie"],
+      "keys": ["theme", "sidebar"],
+      "purpose": "Reads the preference cookies before first paint so cached pages render with the right theme and sidebar width"
+    },
+    {
+      "path": "apps/web/src/components/layout/Sidebar.astro",
+      "types": ["cookie"],
+      "keys": ["sidebar"],
+      "purpose": "Writes the collapsed/expanded sidebar preference when the visitor toggles it"
+    },
+    {
+      "path": "apps/web/src/lib/theme.ts",
+      "types": ["cookie"],
+      "keys": ["theme"],
+      "purpose": "Writes the dark/light theme preference when the visitor toggles it"
+    },
+    {
+      "path": "apps/web/src/features/search/useGlobalSearch.ts",
+      "types": ["localStorage"],
+      "keys": ["f1-recent-searches"],
+      "purpose": "Keeps the last few search queries in this browser so the search palette can show recent searches"
+    }
+  ]
+}

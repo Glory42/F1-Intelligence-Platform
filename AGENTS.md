@@ -18,7 +18,39 @@ does not read `.claude/skills` and Claude Code does not read `.agents/skills`, s
 both. Edit `.claude/skills/<name>/SKILL.md`, then run `cp -a .claude/skills/. .agents/skills/`; CI fails on
 drift (`diff -r`). Invoke one by name (Claude Code `/commit`; Codex `/skills` or `$commit`) or let the agent
 pick it from its description. Available: `backfill`, `build`, `codebase-audit`, `codebase-cleanup`,
-`commit`, `performance-check`, `refactor-hunt`.
+`commit`, `legal-audit`, `legal-draft`, `legal-review`, `performance-check`, `pre-pr-review`,
+`refactor-hunt`, `retro-lesson`, `spec-to-tickets`, `work-ticket`.
+
+### Agent workflow
+The shared issue-to-PR workflow and templates live in [`docs/agents/README.md`](docs/agents/README.md):
+`work-ticket` drives a GitHub issue end-to-end (invoking it grants explicit permission to commit, push and
+open/update the PR for that ticket), `pre-pr-review` runs a fresh-context Standards/Spec review and writes a
+head-bound PASS marker only when both pass, `spec-to-tickets` splits a settled PRD into GitHub epic/child
+issues, and `retro-lesson` records durable lessons with a check/test in `docs/agents/lessons.json`. Never
+read `.env`, `.dev.vars`, tokens or secrets or paste credentials into prompts, issues or PRs; never add
+bot/agent comments to issues/PRs (put evidence in the PR body). Run `bun run tools:check` (and
+`bun test tools/` when tools change) before a PR.
+
+### Issue tracker
+Issues live in GitHub Issues (`Glory42/F1-Intelligence-Platform`) via `gh`. See
+[`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md).
+
+### Triage labels
+Canonical labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See
+[`docs/agents/triage-labels.md`](docs/agents/triage-labels.md).
+
+### Domain docs
+Single-context layout: root `CONTEXT.md` + `docs/adr/`. See [`docs/agents/domain.md`](docs/agents/domain.md).
+
+### Legal & privacy
+The legal-lite system lives in [`docs/legal/README.md`](docs/legal/README.md) (register,
+processors, storage inventory, open questions; published at `/privacy`). Baseline: no accounts, no
+user content, no analytics/tracking, no third-party browser scripts; browser storage is only the
+`theme`/`sidebar` cookies and local `f1-recent-searches`. Any change adding personal data,
+accounts/auth, cookies/browser storage, a third-party script/API/processor, env key, uploads,
+tracking, user content or legal copy must run the `legal-review` skill and update
+`docs/legal/**` + `apps/web/src/pages/privacy.astro` in the same change; `bun run tools:check`
+enforces the sync (`bun run tools:legal` runs the legal guard alone).
 
 ## Project Overview
 F1 analysis platform (brand: `SITE_NAME` in `apps/web/src/lib/site.ts`). Uses historical + current F1
@@ -426,7 +458,7 @@ Applying the DB schema is covered under [Drizzle ORM](#drizzle-orm-appsapidrizzl
 
 ## Git / Commits
 
-- **Never commit without being explicitly asked.** Do not auto-commit after fixes, refactors, or any other changes: always wait for the user to say "commit" or invoke the commit skill.
+- **Never commit without being explicitly asked.** Do not auto-commit after fixes, refactors, or any other changes: always wait for the user to say "commit" or invoke the commit skill. Invoking the `work-ticket` skill counts as explicit permission to commit, push and open/update the PR for that ticket (never merge, tag or push to `master`).
 - **Always read the `commit` skill first** (`.claude/skills/commit/`, mirrored at `.agents/skills/commit/`). It contains the required format and rules; follow it exactly.
 - The `.husky/commit-msg` hook runs `tools/commit-msg`: conventional type/scope, lowercase subject, no
   `Co-Authored-By` or `Claude-Session` trailers. Merge/revert/fixup messages pass through.
