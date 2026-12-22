@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 
 const docs = defineCollection({
   loader: glob({
-    pattern: ['**/*.md', '!adr/**', '!plans/**'],
+    pattern: ['**/*.md', '!adr/**', '!plans/**', '!agents/**', '!runbooks/**', '!legal/**', '!README.md'],
     base: '../../docs',
   }),
   schema: z.object({

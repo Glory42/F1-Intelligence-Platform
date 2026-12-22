@@ -20,6 +20,8 @@
     "tools:migration-guard": "bun run tools/migration-guard/index.ts",
     "tools:bundle-budget": "bun run tools/bundle-budget/index.ts",
     "tools:commit-msg": "bun run tools/commit-msg/index.ts",
+    "tools:legal": "bun run tools/check-repo/legal-audit.ts",
+    "test:tools": "bun test tools/",
     "test:e2e": "pnpm --filter @f1/e2e test",
     "prepare": "husky"
   },

@@ -1,0 +1,145 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/page/PageHeader.astro';
+import SectionKicker from '@/components/page/SectionKicker.astro';
+import { LEGAL_CONTROLLER } from '@/features/legal/controller';
+
+const browserStorage = [
+  {
+    name: 'theme',
+    kind: 'cookie',
+    why: 'Remembers whether you prefer dark or light mode.',
+    duration: '1 year',
+  },
+  {
+    name: 'sidebar',
+    kind: 'cookie',
+    why: 'Remembers whether the sidebar is collapsed or expanded.',
+    duration: '1 year',
+  },
+  {
+    name: 'f1-recent-searches',
+    kind: 'browser storage',
+    why: 'Keeps your last few searches in your browser so the search palette can show recent searches. It never leaves your browser.',
+    duration: 'until you clear it',
+  },
+];
+---
+
+<BaseLayout
+  title="Privacy"
+  description="No accounts, no analytics, no tracking. The two cookies and browser storage this site uses, explained honestly."
+>
+  <div class="space-y-8">
+    <PageHeader
+      kicker="./privacy"
+      title="Privacy"
+      subtitle="Short version: we have no idea who you are. We would like to keep it that way."
+    />
+
+    <section class="border border-white/[0.06] bg-[#0a0a0a] p-5">
+      <p class="text-[13px] leading-relaxed text-muted-foreground">
+        F1 Intelligence Platform is an anonymous Formula 1 stats and prediction site. There is no
+        sign-up button, no login, no comments, no newsletter and no cookie wall. You read numbers
+        about racing cars; we learn nothing about you.
+      </p>
+    </section>
+
+    <section>
+      <SectionKicker label="./what we know about you" />
+      <ul class="space-y-2 text-[13px] leading-relaxed text-muted-foreground">
+        <li><span class="text-foreground">Nothing.</span> No accounts, profiles, emails, passwords or forms.</li>
+        <li>No analytics, no tracking pixels, no ad networks, no fingerprinting and no social embeds.</li>
+        <li>No third-party scripts run in your browser. The fonts are bundled with the site.</li>
+      </ul>
+    </section>
+
+    <section>
+      <SectionKicker label="./what lives in your browser" />
+      <p class="mb-4 text-[13px] leading-relaxed text-muted-foreground">
+        Only two small preference cookies and one local list of recent searches. That is the whole
+        collection; there is nothing hiding in a dark corner of the garage.
+      </p>
+      <div class="overflow-x-auto border border-white/[0.06]">
+        <table aria-label="Browser storage" class="w-full text-left text-[12px]">
+          <thead class="border-b border-white/[0.06] font-mono text-[8px] uppercase tracking-widest text-muted-foreground">
+            <tr>
+              <th class="px-3 py-2 font-normal">Name</th>
+              <th class="px-3 py-2 font-normal">Kind</th>
+              <th class="px-3 py-2 font-normal">Why it exists</th>
+              <th class="px-3 py-2 font-normal">How long</th>
+            </tr>
+          </thead>
+          <tbody>
+            {browserStorage.map((item) => (
+              <tr class="border-b border-white/[0.04] last:border-0">
+                <td class="px-3 py-2 font-mono text-[11px] text-foreground">{item.name}</td>
+                <td class="px-3 py-2 text-muted-foreground">{item.kind}</td>
+                <td class="px-3 py-2 text-muted-foreground">{item.why}</td>
+                <td class="px-3 py-2 text-muted-foreground">{item.duration}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-[12px] leading-relaxed text-muted-foreground">
+        Cloudflare may set its own security cookie <code class="font-mono">__cf_bm</code> if it needs
+        to check that you are a human; that one is Cloudflare's, not ours. The operator dashboard on
+        the Render worker uses <code class="font-mono">de_session</code> for the site owner; public
+        visitors never receive it. Clear your browser's site data and we forget you completely (we
+        already did not know you).
+      </p>
+    </section>
+
+    <section>
+      <SectionKicker label="./server logs and processors" />
+      <p class="text-[13px] leading-relaxed text-muted-foreground">
+        Like every website, our infrastructure providers see normal internet plumbing in their
+        logs: IP address, browser user-agent, requested URL and a timestamp. Cloudflare serves the
+        site and API and stores cached snapshots and share images; Neon holds the public racing
+        database; Render runs the data worker; GitHub runs the repository, actions and public issue
+        tracker. We do not query those logs to build profiles, sell them, or combine them with
+        anything else.
+      </p>
+      <p class="mt-3 text-[13px] leading-relaxed text-muted-foreground">
+        Racing data comes from OpenF1, Jolpica, F1DB and FastF1 schedules, and the worker reads it
+        server-side. The circuit weather forecast is fetched server-side from
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" class="text-foreground underline decoration-white/20 underline-offset-2 hover:decoration-white">Open-Meteo</a>
+        (<span class="italic">Weather data by Open-Meteo.com</span>), so their servers see our
+        server's request, not your browser's. The data we store is public Formula 1 sports data
+        about teams and drivers, not information about visitors.
+      </p>
+    </section>
+
+    <section>
+      <SectionKicker label="./your rights, in practice" />
+      <p class="text-[13px] leading-relaxed text-muted-foreground">
+        There is no account and no server-side record of you to access, export, correct or delete.
+        Clearing cookies and browser storage in your browser removes the only things this site put
+        there. If you think we somehow hold information about you, or you have a privacy question,
+        contact <a href={`mailto:${LEGAL_CONTROLLER.contactEmail}`} class="text-foreground underline decoration-white/20 underline-offset-2 hover:decoration-white">{LEGAL_CONTROLLER.contactEmail}</a>
+        or open an issue on GitHub and we will sort it out.
+      </p>
+    </section>
+
+    <section>
+      <SectionKicker label="./if that ever changes" />
+      <p class="text-[13px] leading-relaxed text-muted-foreground">
+        If accounts, analytics, newsletters, comments or any other data collection ever arrive, this
+        page changes first, alongside the tracked inventory in the repository's <code class="font-mono">docs/legal/</code>
+        folder. The repo's checks fail if browser storage, processors or this page drift out of sync,
+        so the promise is not just a vibe.
+      </p>
+    </section>
+
+    <section class="border-t border-white/[0.06] pt-5 font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+      <p>
+        {LEGAL_CONTROLLER.service} · operated by {LEGAL_CONTROLLER.name} · last updated {LEGAL_CONTROLLER.updated}
+      </p>
+      <p class="mt-2 normal-case tracking-normal">
+        This page is honest engineering copy, not legal advice. Unofficial fan project · not
+        affiliated with Formula 1.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

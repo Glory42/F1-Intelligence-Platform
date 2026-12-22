@@ -48,6 +48,10 @@ CI also runs `drizzle-kit generate` and fails on an uncommitted migration diff, 
 `.bun-version` (1.4.4) in CI, and Node 26 / pnpm 12.16.1 are pinned by `.nvmrc` and the root
 `packageManager`; the test Postgres image is digest-pinned in `docker-compose.test.yml`.
 
+Repo guards have their own unit tests: `bun test tools/` (also run by the root `test:tools` script
+and CI's `tools` job, alongside `bun run tools:check`, which includes the agent-system and legal
+audits; `bun run tools:legal` runs the legal guard alone).
+
 Coverage floors: Python 80% (`pytest --cov=src`), API unit `src/` lines 50%
 (`pnpm --filter @f1/api test:coverage`, parsed from lcov), and web lines/statements 70%, functions 65%,
 branches 55% (`pnpm --filter @f1/web test:coverage`). The floors are deliberately below the current

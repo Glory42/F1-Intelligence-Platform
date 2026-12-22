@@ -1,0 +1,86 @@
+{
+  "lastReviewed": "2026-12-22",
+  "processors": [
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "role": "Web and API hosting, edge cache and security, R2 snapshot/share-image/headshot storage",
+      "data": "HTTP request metadata (including IP address, user agent, requested URL and cookies), edge logs, public racing data snapshots, public share images and driver headshots; no visitor accounts",
+      "location": "Global edge network; R2 bucket location per bucket settings",
+      "envKeys": [
+        "R2_ACCOUNT_ID",
+        "R2_ACCESS_KEY_ID",
+        "R2_SECRET_ACCESS_KEY",
+        "R2_BUCKET_NAME",
+        "R2_PUBLIC_URL",
+        "R2_ENDPOINT_URL",
+        "R2_BUCKET"
+      ]
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "role": "Managed PostgreSQL database",
+      "data": "Public Formula 1 racing data (seasons, teams, drivers, circuits, races, results, qualifying, telemetry, predictions, history); no visitor accounts or user content",
+      "location": "Project region configured in Neon",
+      "envKeys": ["DATABASE_URL", "PROD_DATABASE_URL", "NEON_API_KEY", "NEON_PROJECT_ID"]
+    },
+    {
+      "id": "render",
+      "name": "Render",
+      "role": "ETL worker hosting and operator dashboard",
+      "data": "Outbound requests to OpenF1 and Jolpica; worker/dashboard logs which may include IP address and request metadata; operator-only dashboard session cookie",
+      "location": "Service region configured in Render",
+      "envKeys": []
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "role": "Source hosting, GitHub Actions (F1DB import, OG images, cache warmup, backups) and public issue tracker",
+      "data": "Repository content, workflow logs and public issue content; no visitor data",
+      "location": "Configured GitHub Actions runner regions",
+      "envKeys": []
+    },
+    {
+      "id": "openf1",
+      "name": "OpenF1",
+      "role": "Live session data source read by the Render worker",
+      "data": "API requests for finished session data; no visitor data",
+      "location": "Third-party API",
+      "envKeys": []
+    },
+    {
+      "id": "jolpica",
+      "name": "Jolpica",
+      "role": "Official classification data source read by the Render worker",
+      "data": "API requests for session classifications; no visitor data",
+      "location": "Third-party API",
+      "envKeys": []
+    },
+    {
+      "id": "f1db",
+      "name": "F1DB",
+      "role": "Historical racing dataset imported by a GitHub Action",
+      "data": "Public historical dataset download; no visitor data",
+      "location": "GitHub / third-party dataset",
+      "envKeys": []
+    },
+    {
+      "id": "fastf1",
+      "name": "FastF1",
+      "role": "Event calendar and local 2018-2022 backfill source",
+      "data": "Schedule reads and local cache files; no visitor data",
+      "location": "Third-party library/data source",
+      "envKeys": []
+    },
+    {
+      "id": "open-meteo",
+      "name": "Open-Meteo",
+      "role": "Weather forecast for circuit race weekends",
+      "data": "Server-side forecast requests for circuit coordinates; visitor IP addresses are not sent",
+      "location": "Third-party API",
+      "envKeys": []
+    }
+  ],
+  "internalEnvKeys": ["DASHBOARD_USER", "DASHBOARD_PASSWORD"]
+}

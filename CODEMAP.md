@@ -21,7 +21,11 @@ f1-intelligence/
 ├── .husky/pre-push        # Root typecheck + lint + lint:types (type-aware pass) before pushing
 ├── .husky/commit-msg      # Conventional commit + no Co-Authored-By trailers (tools/commit-msg)
 ├── tools/                 # Checked-in, dependency-light repo tooling (see tools/README.md)
-│   ├── check-repo/        # tools:check: AGENTS.md size, skill parity, docs frontmatter, CODEMAP coverage, free-tier config, test DB
+│   ├── check-repo/        # tools:check: AGENTS.md size, skill parity, agent system audit (skills/docs/lessons/links), legal audit (privacy page/register/processors/storage/links), docs frontmatter, CODEMAP coverage, free-tier config, test DB
+│   │   ├── agent-audit.ts # Validators for skill frontmatter/lists, required agent docs/templates/runbooks, lessons registry detection refs, index local links
+│   │   ├── agent-audit.test.ts # Unit tests (bun test tools/) for the agent-system validators
+│   │   ├── legal-audit.ts # tools:legal: validators for controller, privacy page, compliance register, processors/env keys, browser storage inventory
+│   │   └── legal-audit.test.ts # Unit tests (bun test tools/) for the legal-system validators
 │   ├── openapi-diff/      # Breaking-change gate for apps/api/openapi.json against the PR base ref
 │   ├── bundle-budget/     # Worker + client-JS gzip budgets (budget.json)
 │   ├── feature-manifest/  # Generates the data block in apps/api/src/common/feature-manifest.ts from docs/*.json
@@ -391,6 +395,7 @@ apps/web/
 │   │   ├── health-quality.astro   # Dev-only data-quality dashboard (404-guarded outside DEV)
 │   │   ├── status.astro           # Public /status: freshness, season coverage, known gaps (noindex; 503 fallback)
 │   │   ├── offline.astro          # Prerendered offline fallback; links the last cached race
+│   │   ├── privacy.astro          # Public /privacy: honest/funny no-tracking privacy + browser storage disclosure page (legal audit checks it)
 │   │   ├── history.astro          # /history: tabs Records · Milestones · On this day · Lineage (F1DB); current-grid legend under the subtitle
 │   │   ├── history/drivers/[f1dbId].astro # All-time driver: totals, firsts, 1980+ seasons/team links, core round-trip
 │   │   ├── history/constructors/[f1dbId].astro # All-time constructor: totals, chassis/engine seasons, lineage, core link
@@ -476,6 +481,7 @@ apps/web/
 │   │       ├── Dialog.astro       # Reusable native <dialog> shell with a global open/close script
 │   │       └── dialog.ts         # openDialog() + delegated open/close/backdrop handlers
 │   ├── features/
+│   │   ├── legal/                    # LEGAL_CONTROLLER: operator identity, contact email and privacy-page updated date (controller.ts)
 │   │   ├── predictions/              # Shared prediction UI: GP + sprint pages compose these (accent prop)
 │   │   │   ├── types.ts               # PredictionAccent, GP_ACCENT/SPRINT_ACCENT, PredictionPageKind, view-model interfaces
 │   │   │   ├── buildPredictionPageData.ts  # buildPredictionPageData(kind, raceId): the fetch/winner-pick/
@@ -1208,13 +1214,27 @@ data-engine/
 | `deployment.md` | Env vars for all three platforms, CORS config, first-time setup, local dev |
 | `testing.md` | The five suites (pytest, api unit/integration, web vitest, e2e Playwright): what each covers, how to run, CI jobs |
 | `slop-detection.md` | The anti-slop ladder: lint rules, structural checks, external scanners, behavior tests, test quality, judgment |
+| `README.md` | Docs index (also lists agent/runbook docs); excluded from the public docs site |
+| `agents/README.md` | Agent workflow, skills, templates, lessons registry, deterministic checks |
+| `agents/domain.md` | Domain docs / ADR reading order and glossary usage |
+| `agents/issue-tracker.md` | GitHub Issues conventions (`gh` CLI, labels, sub-issues, blocking edges) |
+| `agents/triage-labels.md` | Canonical triage labels vs repo labels |
+| `agents/templates/*.md` | Issue, epic/PRD, PR body and research-brief templates |
+| `agents/lessons.json` | Durable lessons registry; each entry points at an existing check/test (`agent-audit.ts`) |
+| `runbooks/README.md`, `runbooks/_TEMPLATE.md` | Operational runbook index and template |
+| `legal/README.md` | Legal-lite system overview, baseline, skills, commands, triggers and what the legal guard enforces |
+| `legal/compliance-register.md` | Data controller, data inventory, legal bases, processors, retention, cookies/storage, rights, security, gaps, change log |
+| `legal/processors.json` | Processor ↔ env-key classification (validated against both env examples) |
+| `legal/storage-inventory.json` | Cookies and browser-storage files/keys (validated against scanned web storage) |
+| `legal/open-questions.md` | Operator/lawyer follow-ups before relying on formal policies or adding personal data |
+| `legal/runbook-data-requests.md` | Data-request, incident and future-personal-data runbook |
 | `identity-cases.json` | Golden "same driver / same team" cases read by the API's `identity.test.ts` and pytest's `test_identity.py` / `test_f1db.py` |
 | `feature-weights.json` | Canonical GP importances + labels (sprint-v3 shares them): checked by `test_weights.py` (against `gp_v4.json`) and the API's `feature-manifest.test.ts` (labels, importances) |
 | `models.json` | Every model version's feature list + legacy flag: read by pytest's `test_model_catalog.py` and the API's `feature-manifest.test.ts` |
 | `championship-points.json` | GP/sprint points by year and the fastest-lap window: pytest's `test_title_odds.py` and the web's `championshipMath.test.ts` pin both languages |
 | `plans/intelligence-platform-roadmap.md` | Intelligence-platform roadmap + free-tier budget rules (Neon, Render, OpenF1) |
 | `plans/architecture-deepening.md` | Plan from the 2026-10-13 architecture review: nine deepening candidates + bugs, in three tracks (data engine, API, web) |
-| `adr/0000`–`0017` | Legacy decisions; apps/ layout; DNF incl. DSQ/DNS; local-Postgres integration tests; OpenF1 pacing/budget; edge-cached responses; race events `session_type`; Plackett-Luce title odds; telemetry as resampled JSONB; drivers unique per person + pre-2018 results from F1DB; GP model as a fitted conditional logit; live ingest from OpenF1 + Jolpica; versioned KV read cache (superseded: KV Free's write cap); R2 snapshot store behind the edge cache; sprint model reuses the GP weights; forecast before qualifying; share images rendered in a GitHub Action; anti-slop guardrails are lint rules |
+| `adr/0000`–`0020` | Legacy decisions; apps/ layout; DNF incl. DSQ/DNS; local-Postgres integration tests; OpenF1 pacing/budget; edge-cached responses; race events `session_type`; Plackett-Luce title odds; telemetry as resampled JSONB; drivers unique per person + pre-2018 results from F1DB; GP model as a fitted conditional logit; live ingest from OpenF1 + Jolpica; versioned KV read cache (superseded: KV Free's write cap); R2 snapshot store behind the edge cache; sprint model reuses the GP weights; forecast before qualifying; share images rendered in a GitHub Action; anti-slop guardrails are lint rules; pnpm workspace single lockfile; agentic development system; lightweight legal compliance with a no-data baseline |
 
 ---
 
@@ -1232,3 +1252,10 @@ Edit `.claude/skills/`, then `cp -a .claude/skills/. .agents/skills/`: CI runs `
 | `codebase-audit/` | Health check against AGENTS.md critical constraints, schema drift, `any` types |
 | `refactor-hunt/` | Finds duplication, especially GP/sprint pipeline drift |
 | `codebase-cleanup/` | Removes dead code, unused imports, orphaned migrations |
+| `work-ticket/` | Drives a GitHub issue end-to-end to a PR (TDD, verification, fresh-context review, evidence) |
+| `pre-pr-review/` | Fresh-context two-axis Standards/Spec review with head-bound PASS marker |
+| `spec-to-tickets/` | Turns a settled PRD/decision into a GitHub epic + child issues with blocking edges |
+| `retro-lesson/` | Records a durable lesson in `docs/agents/lessons.json` with a real check/test detection |
+| `legal-audit/` | Full privacy/compliance audit against code, register, inventories and privacy page |
+| `legal-review/` | Focused pre-PR privacy review with triggers, checklist and required updates |
+| `legal-draft/` | Updates the privacy page and legal docs from verified code facts |

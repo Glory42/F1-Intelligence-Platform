@@ -12,6 +12,7 @@ const STATIC_PATHS: SitemapEntry[] = [
   { path: '/prediction' },
   { path: '/history' },
   { path: '/docs' },
+  { path: '/privacy' },
 ];
 
 const EMPTY: SitemapResponse = {

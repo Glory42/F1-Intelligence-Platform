@@ -1,0 +1,182 @@
+[
+  {
+    "id": "L-001",
+    "title": "Workers API never opens a TCP socket",
+    "context": "Cloudflare Workers run in V8 isolates with no TCP support; a pg/postgres/drizzle-orm/node-postgres import breaks the Worker bundle or runtime.",
+    "lesson": "Use @neondatabase/serverless with drizzle-orm/neon-http in apps/api; never import TCP Postgres drivers there.",
+    "application": "apps/api and its dependencies.",
+    "proof": "apps/api/eslint.config.js no-restricted-imports rejects pg, postgres and drizzle-orm/node-postgres.",
+    "detection": {
+      "type": "check",
+      "ref": "apps/api/eslint.config.js"
+    }
+  },
+  {
+    "id": "L-002",
+    "title": "API stays read-only; ETL writes directly to Neon",
+    "context": "A write endpoint couples ETL to the API and risks uncontrolled DB writes and cache invalidation; the Python engine writes through psycopg2.",
+    "lesson": "Never add write endpoints to the Hono API and never write from a GET handler; ETL jobs own every write.",
+    "application": "apps/api/src/modules, data-engine/src/jobs.",
+    "proof": "f1/no-api-writes is an ESLint error in apps/api.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/eslint-plugin-f1/rules/no-api-writes.js"
+    }
+  },
+  {
+    "id": "L-003",
+    "title": "Drizzle schema lives in the schema directory",
+    "context": "pgTable() defined inline in route or service files drifts from drizzle-kit's schema source and generated migrations.",
+    "lesson": "Define every table under apps/api/src/db/schema/ and generate migrations with pnpm --filter @f1/api db:generate.",
+    "application": "apps/api/src.",
+    "proof": "f1/no-schema-outside-schema-dir rejects pgTable() outside src/db/schema; CI fails on uncommitted migration drift.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/eslint-plugin-f1/rules/no-schema-outside-schema-dir.js"
+    }
+  },
+  {
+    "id": "L-004",
+    "title": "Astro fetches page data server-side; client fetch is a closed allowlist",
+    "context": "Client-side data fetching bloats the bundle, exposes API URLs and duplicates page-data logic; only combinatorial interactive tools need it at view time.",
+    "lesson": "Fetch in Astro frontmatter and pass props down; only the allowlisted interactive islands may fetch client-side.",
+    "application": "apps/web/src/pages, features and components.",
+    "proof": "f1/no-astro-client-fetch rejects fetch() in Astro <script>; no-client-island-outside-allowlist and no-raw-api-fetch keep the allowlist closed.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/eslint-plugin-f1/rules/no-astro-client-fetch.js"
+    }
+  },
+  {
+    "id": "L-005",
+    "title": "Tests and local dev never touch Neon",
+    "context": "Neon Free's 100 CU-hours/month are shared by every branch; tests or local scripts pointed at Neon can drain the free tier and block writes.",
+    "lesson": "Run tests, local dev and backfills only against local Postgres (docker-compose.test.yml / dev.yml) or the local snapshot; never point them at Neon.",
+    "application": "apps/api/tests, docker-compose.*.yml, data-engine/scripts.",
+    "proof": "bun run tools:check fails on neon.tech in apps/api/.env.test or docker-compose.test.yml; test support refuses *.neon.tech.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/check-repo/checks.ts"
+    }
+  },
+  {
+    "id": "L-006",
+    "title": "Cloudflare config stays inside the free-tier rules",
+    "context": "Workers KV Free writes were exhausted by a crawler, cron triggers wake compute and workers_dev bypasses the custom-domain edge cache.",
+    "lesson": "Keep wrangler.toml free of KV bindings, cron triggers and workers_dev = true; new ETL steps ride the existing worker cycle instead of new polling.",
+    "application": "apps/api/wrangler.toml, data-engine/src/server.py and auto_runner.py.",
+    "proof": "bun run tools:check fails when kv_namespaces, triggers/crons or workers_dev = true appear in wrangler.toml.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/check-repo/checks.ts"
+    }
+  },
+  {
+    "id": "L-007",
+    "title": "Repo skills stay mirrored, listed and valid",
+    "context": "Codex reads .agents/skills while Claude Code and OpenCode read .claude/skills; drift or an unlisted skill makes one tool miss shared workflow rules.",
+    "lesson": "Edit .claude/skills, copy it to .agents/skills, and keep every skill listed in AGENTS.md and CLAUDE.md.",
+    "application": ".claude/skills, .agents/skills, AGENTS.md, CLAUDE.md.",
+    "proof": "bun run tools:check compares the skill trees byte-for-byte; the agent audit validates SKILL.md frontmatter and skill lists in both guides.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/check-repo/agent-audit.ts"
+    }
+  },
+  {
+    "id": "L-008",
+    "title": "Every foreign key needs a leading index",
+    "context": "FK, WHERE and JOIN columns without a leading index degrade to sequential scans, and the primary key does not cover them.",
+    "lesson": "Add an explicit index() in the Drizzle schema for every FK and WHERE/JOIN column; only documented exemptions in the schema test may excuse one.",
+    "application": "apps/api/src/db/schema.",
+    "proof": "integration/schema/foreign-key-indexes.test.ts fails on a new foreign key without a leading index.",
+    "detection": {
+      "type": "test",
+      "ref": "apps/api/tests/integration/schema/foreign-key-indexes.test.ts"
+    }
+  },
+  {
+    "id": "L-009",
+    "title": "Destructive migrations need an explicit opt-in",
+    "context": "DROP and TRUNCATE in a migration can irreversibly delete production data; Neon is migrate-tracked.",
+    "lesson": "Avoid destructive migrations; if unavoidable, add `-- migration-guard: allow <reason>` in the migration and call it out for review.",
+    "application": "apps/api/drizzle/migrations.",
+    "proof": "tools:migration-guard fails on DROP/TRUNCATE changed since the PR base without the opt-in comment.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/migration-guard/index.ts"
+    }
+  },
+  {
+    "id": "L-010",
+    "title": "Generated OpenAPI and the API surface stay in sync",
+    "context": "Removing or narrowing a response breaks the web/e2e fixtures and external consumers, and the committed OpenAPI snapshot can drift from the routes.",
+    "lesson": "Regenerate apps/api/openapi.json with openapi:generate, run openapi-diff against the base, and keep API changes additive and documented.",
+    "application": "apps/api/src/modules, apps/api/openapi.json, docs/api-reference.md.",
+    "proof": "CI regenerates OpenAPI and fails on diff; tools:openapi-diff fails on removed paths/operations/parameters or a narrowed enum.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/openapi-diff/index.ts"
+    }
+  },
+  {
+    "id": "L-011",
+    "title": "Prediction weights, features and manifest stay in sync",
+    "context": "Fitted weights, importances and the API feature manifest are mirrored across Python, docs JSON and TypeScript; silent drift makes predictions and UI copy lie.",
+    "lesson": "Refit only after the local backtest validates the change; regenerate the manifest with bun run tools:manifest and keep docs/feature-weights.json, docs/models.json, committed model files and fixture tests aligned.",
+    "application": "data-engine/src/models, data-engine/src/utils/gp_model_v4.py, docs/feature-weights.json, docs/models.json, apps/api/src/common/feature-manifest.ts.",
+    "proof": "pytest test_weights.py and test_model_catalog.py plus feature-manifest.test.ts and tools:manifest --check catch drift.",
+    "detection": {
+      "type": "test",
+      "ref": "data-engine/tests/test_weights.py"
+    }
+  },
+  {
+    "id": "L-012",
+    "title": "ETL writes stay idempotent",
+    "context": "Re-running an ingest or compute job must not duplicate rows or change results; retries and backfills depend on it.",
+    "lesson": "Write every ETL row with INSERT ... ON CONFLICT DO UPDATE via the upsert helpers; never insert-only from a job.",
+    "application": "data-engine/src/jobs and src/utils/upsert.py.",
+    "proof": "test_upsert.py and the job tests that monkeypatch execute_batch assert on the upsert parameters.",
+    "detection": {
+      "type": "test",
+      "ref": "data-engine/tests/test_upsert.py"
+    }
+  },
+  {
+    "id": "L-013",
+    "title": "Query counts and payload budgets are pinned",
+    "context": "An N+1 join or unbounded response silently increases Neon HTTP calls, egress and free-tier cost.",
+    "lesson": "Keep Drizzle queries batched and responses bounded; update the query-count/payload tests intentionally when a route's behavior changes.",
+    "application": "apps/api/src/modules services and controllers.",
+    "proof": "integration/query-counts and integration/payload-budgets fail when a route adds a query or grows past its byte budget.",
+    "detection": {
+      "type": "test",
+      "ref": "apps/api/tests/integration/query-counts/query-counts.test.ts"
+    }
+  },
+  {
+    "id": "L-014",
+    "title": "Commit messages follow conventional format without AI trailers",
+    "context": "The husky commit-msg hook enforces conventional type/scope and forbids Co-Authored-By/Claude-Session trailers.",
+    "lesson": "Use conventional type(scope): lowercase imperative subject and no AI trailers; read the commit skill before committing.",
+    "application": "All commits.",
+    "proof": "tools:commit-msg (wired into .husky/commit-msg) rejects non-conforming messages.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/commit-msg/index.ts"
+    }
+  },
+  {
+    "id": "L-015",
+    "title": "Legal page, storage inventory and processors stay in sync with code",
+    "context": "The site is anonymous with no tracking; adding a cookie, browser-storage key, third-party script/API or env key without disclosing it would make the published privacy page lie.",
+    "lesson": "Any change touching personal data, browser storage/cookies, processors, env keys, tracking or legal copy updates docs/legal/**, apps/web/src/pages/privacy.astro and apps/web/src/features/legal/controller.ts in the same change and runs legal-review.",
+    "application": "apps/web/src storage, apps/api/.env.example, data-engine/.env.example, data-engine/src/server.py, docs/legal, apps/web/src/pages/privacy.astro.",
+    "proof": "bun run tools:legal / tools:check fails on unrecorded web storage files, mismatched storage types, unclassified env keys, undisclosed cookies/keys or processors missing from the register/page.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/check-repo/legal-audit.ts"
+    }
+  }
+]
