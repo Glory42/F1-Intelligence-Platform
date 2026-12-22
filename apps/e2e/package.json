@@ -12,7 +12,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "catalog:",
-    "@playwright/test": "^1.62.1",
+    "@playwright/test": "1.62.1",
     "@types/bun": "catalog:",
     "eslint": "catalog:",
     "globals": "catalog:",
