@@ -45,8 +45,15 @@ jobs:
           fi
           curl -fsS -X POST "$API_URL/api/cache/purge" -H "Authorization: Bearer $CACHE_PURGE_TOKEN"
 
+      - name: Check Cloudflare purge credentials
+        id: cf
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: echo "present=$([ -n "$CF_API_TOKEN" ] && [ -n "$CF_ZONE_ID" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - name: Purge the Cloudflare edge cache (optional)
-        if: steps.secret.outputs.present == 'true' && secrets.CF_API_TOKEN != '' && secrets.CF_ZONE_ID != ''
+        if: steps.secret.outputs.present == 'true' && steps.cf.outputs.present == 'true'
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
