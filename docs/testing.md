@@ -74,7 +74,9 @@ pandas/psycopg2-heavy modules are typed.
   `tests/support/race_history.py`; `test_gp_model_v4.py`: save/load, importances, training set;
   `test_model_catalog.py`: `MODEL_SPECS` against `docs/models.json`; `test_identity.py`, against
   `docs/identity-cases.json`), the backtest scoring (`test_backtest.py`:
-  metrics, calibration, `GridWinRates`), `rank_by_probability`,
+  metrics, calibration, `GridWinRates`), `rank_by_probability`, the API cache warm-up URL list and
+  script guards (`test_api_warm.py`, `test_warm_api_cache.py`: missing purge token fails, bypass
+  header is required, bearer token sent),
   `race_weekend_window`, `weekend_pipeline` (`test_weekend_pipeline.py`: `plan`, the chains,
   `due_statuses`, `repair_plan`, `prediction_steps`), `enrichment_coverage` (`test_enrichment_coverage.py`:
   `missing`, compound normalisation from either source; the coverage query through the
@@ -115,7 +117,7 @@ pandas/psycopg2-heavy modules are typed.
 ## API unit (`apps/api/tests/unit/`)
 
 `bun test`, no DB, no network. Mirrors `src/` by domain: the shared `src/common/` layer (`mappers`,
-`standings`, `cache`, `identity`, `feature-manifest`) and each module's
+`standings`, `cache`, `edge-cache`, `snapshot-store`, `id-guard`, `query-params`, `identity`, `feature-manifest`) and each module's
 pure `*.helpers.ts` (`circuits/` track outline, track profile, circuit era/stats; `drivers/`
 classification, qualifying gap; `history/` helpers; `predictions/` accuracy breakdowns, prediction
 history, intel standings; `race-events/openf1.mappers`; `quality`). `feature-manifest.test.ts` checks the
@@ -166,7 +168,8 @@ suite never touches Neon.
   `strategy`, `telemetry`, `drivers` (incl. career, racecraft, teammate battle), `teams` (incl. pit
   stops), `seasons`, `search`, `predictions` (incl. title odds), `sprint`, `history`,
   the home hub's on-this-day query, `/api/health` (never wakes the DB) and `/api/health/db`, the `edgeCache`
-  middleware (`common/edge-cache.ts`, against `tests/support/cache/fake-edge-cache.ts`), the per-kind GP/sprint reads (`session-kind/`), and the route
+  and `snapshotStore` middleware (`common/edge-cache.ts`, `common/snapshot-store.ts`, against
+  `tests/support/cache/` fakes: public 404 caching, lapsed-200-only fallback, guard skip), the per-kind GP/sprint reads (`session-kind/`), and the route
   factories (`route/route.test.ts`: 400/404 answers and Cache-Control derived from the data's race
   status or season, never from `?year=`). Not yet: `quality` (dev-only).
 

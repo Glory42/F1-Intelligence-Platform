@@ -159,12 +159,18 @@ paced); 2018–2022 comes from FastF1 (above).
 
 `python scripts/import_f1db.py [--version vYYYY.RR.M]` downloads F1DB's `json-splitted` release,
 After importing, the workflow calls `POST /api/cache/purge` (bearer `CACHE_PURGE_TOKEN`) to delete the
-current version's R2 snapshots; when `CF_API_TOKEN`/`CF_ZONE_ID` are configured it also purges the zone
-edge cache, so the new history is visible on the next request. Without the token the step logs the
+current version's R2 snapshots, then purges the zone edge cache when `CF_API_TOKEN`/`CF_ZONE_ID` are
+configured, then runs `scripts/warm_api_cache.py` to refill R2 in one burst; the warm-up sends the same bearer
+token so it bypasses any still-fresh edge copies and repopulates them too. Without the token the step logs the
 manual command and exits cleanly. Manual equivalent:
 
 ```bash
 curl -fsS -X POST https://f1-api.gorkemkaryol.dev/api/cache/purge -H "Authorization: Bearer $CACHE_PURGE_TOKEN"
+# when CF_API_TOKEN and CF_ZONE_ID are set (else warm's token bypass still refills R2):
+curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+  -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" \
+  --data '{"purge_everything":true}'
+cd data-engine && CACHE_PURGE_TOKEN="$CACHE_PURGE_TOKEN" python scripts/warm_api_cache.py
 ```
 
 `SNAPSHOT_VERSION` is only bumped for a manual Neon write outside those windows.

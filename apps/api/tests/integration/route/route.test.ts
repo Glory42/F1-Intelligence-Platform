@@ -8,10 +8,10 @@ import { createCircuit } from '../../support/factories/circuit.factory';
 import { createRace } from '../../support/factories/race.factory';
 import { createRacePitStop } from '../../support/factories/racePitStop.factory';
 import { createRaceControlMessage } from '../../support/factories/raceControlMessage.factory';
-import { CACHE_COMPLETED, CACHE_NOT_FOUND, cacheControlForActive } from '../../../src/common/cache';
+import { CACHE_COMPLETED, CACHE_NOT_FOUND, CACHE_REFERENCE, cacheControlForActive } from '../../../src/common/cache';
 
 const IMMUTABLE = CACHE_COMPLETED;
-// In-progress data is cached briefly on race weekends and for an hour between them.
+// In-progress data is cached 30 min on race weekends and for six hours between them.
 const SHORT = cacheControlForActive();
 
 type ErrorBody = { data: null; error: { code: string; message: string } };
@@ -182,12 +182,12 @@ describe('route policy (integration)', () => {
 
   // Seasons, the search index, circuits and the model version only change when the ETL runs.
   it.each(['/api/seasons', '/api/search', '/api/races/circuits', '/api/races/circuit/route-circuit', '/api/predictions/model-info'])(
-    'caches the reference data at %s for an hour',
+    'caches the reference data at %s for six hours',
     async (path) => {
       const res = await apiRequest(path);
 
       expect(res.status).toBe(200);
-      expect(res.headers.get('Cache-Control')).toBe('public, max-age=3600');
+      expect(res.headers.get('Cache-Control')).toBe(CACHE_REFERENCE);
     },
   );
 });

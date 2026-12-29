@@ -9,9 +9,9 @@ describe('page hold', () => {
     ['Sunday night', '2026-06-21T23:00:00Z'],
     ['Monday evening', '2026-06-22T20:00:00Z'],
     ['the Wednesday F1DB import', '2026-06-17T07:00:00Z'],
-  ])('keeps a page 10 minutes inside a write window (%s)', (_label, iso) => {
+  ])('keeps a page 30 minutes inside a write window (%s)', (_label, iso) => {
     expect(isWriteWindow(new Date(iso))).toBe(true);
-    expect(pageHoldSeconds(new Date(iso))).toBe(600);
+    expect(pageHoldSeconds(new Date(iso))).toBe(1800);
   });
 
   it('holds a Tuesday page until midnight UTC, when today-dependent pages must change', () => {

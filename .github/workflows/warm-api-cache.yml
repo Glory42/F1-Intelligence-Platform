@@ -1,0 +1,35 @@
+name: warm-api-cache
+
+# After a SNAPSHOT_VERSION bump or manual purge the R2 snapshot cache is empty. Warm every
+# sitemap-derived API URL in one burst so the DB reads happen together instead of spread over
+# days of crawler traffic (each Neon wake keeps compute active for at least 5 minutes).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: data-engine
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Check purge token
+        env:
+          CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}
+        run: |
+          if [ -z "$CACHE_PURGE_TOKEN" ]; then
+            echo "::error::CACHE_PURGE_TOKEN secret is required so the warm-up bypasses fresh edge copies."
+            exit 1
+          fi
+      - run: pip install requests==2.34.2
+      - run: python scripts/warm_api_cache.py --api-url "${{ vars.API_URL || 'https://f1-api.gorkemkaryol.dev' }}"
+        env:
+          CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}

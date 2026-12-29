@@ -86,7 +86,7 @@ describe('API response cache', () => {
     await fetchCached(undefined, undefined, SATURDAY);
     await settle();
 
-    expect(storedFor()).toBe('public, max-age=600');
+    expect(storedFor()).toBe('public, max-age=1800');
   });
 
   it("keeps the API's shorter max-age inside a write window", async () => {

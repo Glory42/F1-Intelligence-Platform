@@ -164,10 +164,11 @@ Exceeding Neon's compute (100 CU-h/mo) or egress (5 GB/mo) suspends the DB until
 - No new polling or wake-ups: new ETL steps ride the existing worker cycle in `auto_runner.py`.
 - Whole-race data goes in one row per (race, session, driver) with arrays/JSONB, not row-per-lap.
 - Heavy API routes set `Cache-Control` via `src/common/cache.ts`; `edgeCache()` serves repeats per data centre,
-  and a lapsed copy when Neon errors (ADR 0005). In-progress data is cached 10 min on race weekends, 1 h between.
+  and a lapsed 200 copy when Neon errors (ADR 0005; cached 404s never mask a 5xx). In-progress data is cached
+  30 min on race weekends, 6 h between.
 - Behind it, `snapshotStore()` keeps one global copy per URL in R2, held until the next write window (race
   weekend or Wednesday's F1DB import; ADR 0013). A manual write to Neon outside those needs a `SNAPSHOT_VERSION` bump.
-- Site pages are kept at the edge 10 min inside a write window, else until the next window or 00:00 UTC
+- Site pages are kept at the edge 30 min inside a write window, else until the next window or 00:00 UTC
   (`apps/web/src/lib/pageHold.ts`): Workers Free cuts a render off at 10 ms of CPU and an uncached page takes
   15–100 ms. One copy per URL and build (no cookie in the key); a render that saw an API outage is never kept.
   A manual Neon write shows on the site early only after a redeploy (the build id is in every key).
@@ -314,6 +315,7 @@ python scripts/backfill_fastf1_enrichment.py 2018 2022 [--only stints,pits,race_
 python scripts/backfill_title_odds.py 2018 2026             # local only: replays odds after every completed round
 python scripts/dev_snapshot.py                              # local only: one read-only Neon dump into docker-compose.dev.yml (needs PROD_DATABASE_URL)
 python scripts/neon_usage.py                                # Neon Free usage + month-end projection (control-plane API: no DB wake)
+python scripts/warm_api_cache.py                            # one-burst warm of sitemap-derived API snapshots (after version bumps/purges)
 python scripts/backtest_snapshot.py                         # local only: one read-only Neon dump into docker-compose.backtest.yml
 python scripts/backtest.py [--from 2018] [--to 2026] [--reference NAME] [--places] [--json]  # local snapshot only: walk-forward GP model vs baselines
 python scripts/backtest_sprint.py [--train-from 2010] [--reference NAME]  # local snapshot only: walk-forward sprint models vs baselines

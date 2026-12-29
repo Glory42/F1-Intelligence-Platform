@@ -96,12 +96,12 @@ describe('snapshotFreshUntil', () => {
   });
 
   test('a hold never ends before the max-age', () => {
-    expect(snapshotFreshUntil(CACHE_QUIET, at('2026-06-18T23:30:00Z'))).toBe(plus('2026-06-18T23:30:00Z', 3600));
+    expect(snapshotFreshUntil(CACHE_QUIET, at('2026-06-18T23:30:00Z'))).toBe(plus('2026-06-18T23:30:00Z', 21600));
   });
 
   test('inside a write window a copy lasts only its max-age', () => {
-    expect(snapshotFreshUntil(CACHE_ACTIVE, at('2026-06-20T12:00:00Z'))).toBe(plus('2026-06-20T12:00:00Z', 600));
-    expect(snapshotFreshUntil(CACHE_QUIET, at('2026-06-17T07:00:00Z'))).toBe(plus('2026-06-17T07:00:00Z', 3600));
+    expect(snapshotFreshUntil(CACHE_ACTIVE, at('2026-06-20T12:00:00Z'))).toBe(plus('2026-06-20T12:00:00Z', 1800));
+    expect(snapshotFreshUntil(CACHE_QUIET, at('2026-06-17T07:00:00Z'))).toBe(plus('2026-06-17T07:00:00Z', 21600));
   });
 
   test('a completed answer written between write windows never expires', () => {

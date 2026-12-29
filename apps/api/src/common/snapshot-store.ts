@@ -38,8 +38,11 @@ export async function purgeSnapshots(bucket: SnapshotBucket, prefix: string): Pr
   return deleted;
 }
 
+// Guard-blocked 404s are unbounded id enumeration and must not create R2 objects.
+export const SNAPSHOT_SKIP_HEADER = 'x-snapshot-skip';
+
 type Ctx = Context<{ Bindings: Bindings }>;
-type Snapshot = { body: string; cacheControl: string; contentType: string; freshUntil: number };
+type Snapshot = { body: string; cacheControl: string; contentType: string; freshUntil: number; status: number };
 
 // wrangler dev simulates R2 locally, and nothing there knows when the dev database changes.
 function defaultBucket(c: Ctx): SnapshotBucket | undefined {
@@ -55,11 +58,13 @@ async function read(bucket: SnapshotBucket, key: string): Promise<Snapshot | nul
     cacheControl: meta.cacheControl ?? CACHE_ACTIVE,
     contentType: meta.contentType ?? 'application/json',
     freshUntil: Number(meta.freshUntil ?? 0),
+    status: Number(meta.status ?? 200),
   };
 }
 
 function answer(snapshot: Snapshot, cacheControl: string, state: 'hit' | 'stale'): Response {
   return new Response(snapshot.body, {
+    status: snapshot.status,
     headers: { 'Content-Type': snapshot.contentType, 'Cache-Control': cacheControl, 'x-snapshot': state },
   });
 }
@@ -87,8 +92,13 @@ export function snapshotStore(
   clock: () => number = Date.now,
 ): MiddlewareHandler<{ Bindings: Bindings }> {
   return async (c, next) => {
-    const bucket = c.req.method === 'GET' ? getBucket(c) : undefined;
-    if (!bucket) return next();
+    const isRead = c.req.method === 'GET' || c.req.method === 'HEAD';
+    const bucket = isRead ? getBucket(c) : undefined;
+    if (!bucket) {
+      await next();
+      c.res.headers.delete(SNAPSHOT_SKIP_HEADER);
+      return;
+    }
 
     const { pathname, search } = new URL(cacheKeyUrl(c));
     const key = `v${cacheVersion(c)}${pathname}${search}`;
@@ -98,17 +108,23 @@ export function snapshotStore(
     if (stored && now < stored.freshUntil) return answer(stored, remainingCacheControl(stored, now), 'hit');
 
     await next();
-    if (stored && c.res.status >= 500) {
+    if (stored && stored.status === 200 && c.res.status >= 500) {
       c.res = answer(stored, CACHE_ACTIVE, 'stale');
       return;
     }
+    if (c.res.headers.get(SNAPSHOT_SKIP_HEADER) === '1') {
+      c.res.headers.delete(SNAPSHOT_SKIP_HEADER);
+      return;
+    }
     const cacheControl = c.res.headers.get('Cache-Control') ?? '';
-    if (c.res.status !== 200 || !cacheControl.includes('public')) return;
+    const status = c.res.status;
+    if ((status !== 200 && status !== 404) || !cacheControl.includes('public')) return;
     const response = c.res.clone();
     const customMetadata = {
       cacheControl,
       contentType: response.headers.get('Content-Type') ?? 'application/json',
       freshUntil: String(snapshotFreshUntil(cacheControl, new Date(now))),
+      status: String(status),
     };
     const write = response.text()
       .then((body) => bucket.put(key, body, { customMetadata }))

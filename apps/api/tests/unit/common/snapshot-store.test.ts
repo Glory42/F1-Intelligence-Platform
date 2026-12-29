@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { Hono } from 'hono';
-import { CACHE_ACTIVE, CACHE_COMPLETED, CACHE_QUIET } from '../../../src/common/cache';
+import { CACHE_ACTIVE, CACHE_COMPLETED, CACHE_NOT_FOUND, CACHE_QUIET } from '../../../src/common/cache';
 import { readsQuery } from '../../../src/common/query-params';
-import { purgeSnapshots, snapshotStore } from '../../../src/common/snapshot-store';
+import { SNAPSHOT_SKIP_HEADER, purgeSnapshots, snapshotStore } from '../../../src/common/snapshot-store';
 import type { Bindings } from '../../../src/common/types';
 import { FakeSnapshotBucket } from '../../support/cache/fake-snapshot-bucket';
 
@@ -53,7 +53,7 @@ describe('snapshotStore', () => {
 
     const res = await request(answering('v2'));
 
-    expect(res.headers.get('Cache-Control')).toBe('public, max-age=200');
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=1400');
   });
 
   test('a completed answer keeps its own Cache-Control on a hit', async () => {
@@ -81,7 +81,7 @@ describe('snapshotStore', () => {
 
   test('a lapsed copy answers when the handler fails, briefly, so recovery shows fast', async () => {
     await request(answering('v1'));
-    now += 600_000;
+    now += 1_800_000;
 
     const res = await request(failing());
 
@@ -91,12 +91,89 @@ describe('snapshotStore', () => {
     expect(res.headers.get('Cache-Control')).toBe(CACHE_ACTIVE);
   });
 
+  test('stores a public 404 globally, so id enumeration stops waking Neon', async () => {
+    const missing = (version: string) => () => Response.json(
+      { data: null, error: { code: 'NOT_FOUND', message: version } },
+      { status: 404, headers: { 'Cache-Control': CACHE_NOT_FOUND } },
+    );
+    await request(missing('first'));
+
+    const res = await request(missing('second'));
+
+    expect(res.status).toBe(404);
+    expect((await res.json()) as { error: { message: string } }).toMatchObject({ error: { message: 'first' } });
+    expect(res.headers.get('x-snapshot')).toBe('hit');
+    expect(bucket.objects.size).toBe(1);
+  });
+
+  test('a stored 404 never substitutes for a later 5xx', async () => {
+    await request(() => Response.json(
+      { data: null, error: { code: 'NOT_FOUND', message: '' } },
+      { status: 404, headers: { 'Cache-Control': CACHE_NOT_FOUND } },
+    ));
+    now += 1_800_000;
+
+    const res = await request(failing());
+
+    expect(res.status).toBe(500);
+  });
+
+  test('a skipped response is not stored and its internal header is removed', async () => {
+    const res = await request(() => Response.json(
+      { data: null, error: { code: 'NOT_FOUND', message: '' } },
+      { status: 404, headers: { 'Cache-Control': CACHE_NOT_FOUND, [SNAPSHOT_SKIP_HEADER]: '1' } },
+    ));
+
+    expect(res.status).toBe(404);
+    expect(res.headers.get(SNAPSHOT_SKIP_HEADER)).toBeNull();
+    expect(bucket.objects.size).toBe(0);
+  });
+
+  test('strips the internal skip header when no bucket is available', async () => {
+    const app = appWith(undefined, clock, () => Response.json(
+      { data: 'ok', error: null },
+      { headers: { [SNAPSHOT_SKIP_HEADER]: '1' } },
+    ));
+
+    const res = await app.request('/data', undefined, PRODUCTION);
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get(SNAPSHOT_SKIP_HEADER)).toBeNull();
+  });
+
+  test('a HEAD request is answered from the GET snapshot', async () => {
+    await request(answering('v1'));
+
+    const res = await appWith(bucket, clock, answering('v2')).request('/data', { method: 'HEAD' }, PRODUCTION);
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('x-snapshot')).toBe('hit');
+    expect(await res.text()).toBe('');
+    expect(bucket.objects.size).toBe(1);
+  });
+
+  test('percent-encoded path variants share one snapshot key', async () => {
+    const app = new Hono<{ Bindings: Bindings }>();
+    app.use('*', snapshotStore(() => bucket, clock));
+    app.get('/api/races/circuit/:key', readsQuery([], () => Response.json(
+      { data: 'ok', error: null },
+      { headers: { 'Cache-Control': CACHE_ACTIVE } },
+    )));
+    await app.request('/api/races/circuit/%6donza', undefined, PRODUCTION);
+
+    const res = await app.request('/api/races/circuit/monza', undefined, PRODUCTION);
+
+    expect(res.headers.get('x-snapshot')).toBe('hit');
+    expect([...bucket.objects.keys()]).toEqual(['v1/api/races/circuit/monza']);
+  });
+
   test('never stores an error or a non-public answer', async () => {
     await request(() => Response.json(
       { data: null, error: { code: 'NOT_FOUND', message: '' } },
-      { status: 404, headers: { 'Cache-Control': CACHE_ACTIVE } },
+      { status: 404, headers: { 'Cache-Control': 'no-store' } },
     ));
     await request(() => Response.json({ data: 'private', error: null }));
+    await request(() => new Response('boom', { status: 500 }));
 
     expect(bucket.objects.size).toBe(0);
   });

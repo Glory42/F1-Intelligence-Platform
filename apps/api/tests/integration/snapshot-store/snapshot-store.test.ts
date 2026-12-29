@@ -18,18 +18,30 @@ describe('snapshot store (integration)', () => {
   const env: Bindings = { ...testEnv, SNAPSHOTS: bucket };
   const neonDown: Bindings = { ...env, DATABASE_URL: 'postgres://f1:f1@localhost:4445/no_such_database' };
   const request = (path: string, init?: RequestInit, bindings: Bindings = env) => app.request(path, init, bindings);
+  const storedSnapshots = () => [...bucket.objects.keys()].filter((key) => !key.endsWith('/api/sitemap'));
   let raceId: number;
+
+  const seedManifest = () => bucket.put('v1/api/sitemap', JSON.stringify({
+    data: {
+      races: [{ id: raceId, raceDate: '2099-03-01', hasSprint: false, status: 'completed' }],
+      drivers: [], teams: [], circuits: [], predictions: [], sprintPredictions: [],
+      historyDrivers: [], historyConstructors: [],
+    },
+    error: null,
+  }), { customMetadata: {} });
 
   beforeAll(async () => {
     await truncateAll(db);
     const season = await createSeason(db, { year: 2099 });
     const circuit = await createCircuit(db, { circuitKey: 'snapshot-circuit' });
     raceId = (await createRace(db, season.id, circuit.id, { name: 'Stored Grand Prix', status: 'completed' })).id;
+    await seedManifest();
   });
 
   afterEach(async () => {
     bucket.objects.clear();
     await db.update(races).set({ name: 'Stored Grand Prix' }).where(eq(races.id, raceId));
+    await seedManifest();
   });
 
   afterAll(async () => {
@@ -59,10 +71,20 @@ describe('snapshot store (integration)', () => {
     expect(res.headers.get('x-snapshot')).toBe('stale');
   });
 
-  it('never stores an error response', async () => {
-    await request(`/api/races/${raceId + 1000}`);
+  it('stores a route-generated public 404 and answers a repeat from the bucket', async () => {
+    const first = await request('/api/predictions/upcoming');
+    const second = await request('/api/predictions/upcoming');
 
-    expect(bucket.objects.size).toBe(0);
+    expect([first.status, second.status]).toEqual([404, 404]);
+    expect(second.headers.get('x-snapshot')).toBe('hit');
+    expect(storedSnapshots()).toHaveLength(1);
+  });
+
+  it('never stores a 5xx response', async () => {
+    const res = await request(`/api/races/${raceId}`, undefined, neonDown);
+
+    expect(res.status).toBe(500);
+    expect(storedSnapshots()).toHaveLength(0);
   });
 
   it('answers a hit with the CORS origin of the current request', async () => {
