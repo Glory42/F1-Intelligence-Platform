@@ -1,4 +1,5 @@
-import type { MiddlewareHandler } from 'hono';
+import type { Context, MiddlewareHandler } from 'hono';
+import type { Bindings } from './types';
 import { maxAgeSeconds } from './cache';
 import { cacheKeyUrl, cacheVersion } from './query-params';
 
@@ -52,18 +53,25 @@ function forClient(stored: Response): Response {
   return new Response(stored.body, { status: stored.status, headers });
 }
 
+function isAuthorizedRefresh(c: Context): boolean {
+  const token = (c.env as Bindings | undefined)?.CACHE_PURGE_TOKEN;
+  return Boolean(token) && c.req.header('Authorization') === `Bearer ${token}`;
+}
+
 export function edgeCache(
   getCache: () => EdgeCache | undefined = defaultEdgeCache,
   clock: () => number = Date.now,
 ): MiddlewareHandler {
   return async (c, next) => {
-    const cache = c.req.method === 'GET' ? getCache() : undefined;
+    const read = c.req.method === 'GET' || c.req.method === 'HEAD';
+    const cache = read ? getCache() : undefined;
     if (!cache) return next();
 
     const url = new URL(cacheKeyUrl(c));
     url.searchParams.set('__v', cacheVersion(c));
     const key = new Request(url.toString(), { method: 'GET' });
-    const hit = await cache.match(key);
+    const bypass = isAuthorizedRefresh(c);
+    const hit = bypass ? undefined : await cache.match(key);
     if (hit && isFresh(hit, clock())) return forClient(hit);
 
     await next();
@@ -72,12 +80,16 @@ export function edgeCache(
       c.res = forClient(hit);
       return;
     }
-    if (!isCacheable(c.res)) return;
+    if (!isCacheable(c.res)) {
+      if (bypass) c.header('x-edge-refresh', '1');
+      return;
+    }
     const put = cache.put(key, forStorage(c.res.clone(), clock()));
     try {
       c.executionCtx.waitUntil(put);
     } catch {
       await put;
     }
+    if (bypass) c.header('x-edge-refresh', '1');
   };
 }

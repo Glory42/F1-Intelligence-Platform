@@ -14,6 +14,20 @@ export function declaredQueryParams(c: Context): readonly string[] | undefined {
   return (route?.handler as QueryTagged | undefined)?.queryParams;
 }
 
+export function decodePathSegment(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+// Decode and re-encode each segment so percent-encoding case/escapes share one cache key without
+// turning an encoded slash into a path separator.
+export function canonicalPathname(pathname: string): string {
+  return pathname.split('/').map((segment) => encodeURIComponent(decodePathSegment(segment))).join('/');
+}
+
 // Values come from `read` (c.req.query), so two URLs share a key only when the handler sees the
 // same input. A route that declares nothing keeps its full URL: never a wrong answer, just no merge.
 export function canonicalCacheUrl(
@@ -23,7 +37,7 @@ export function canonicalCacheUrl(
 ): string {
   if (!params) return url;
   const { origin, pathname } = new URL(url);
-  const key = new URL(pathname, origin);
+  const key = new URL(canonicalPathname(pathname), origin);
   for (const name of [...params].sort()) {
     const value = read(name);
     if (value !== undefined) key.searchParams.set(name, value);

@@ -30,27 +30,32 @@ No authentication. All endpoints are read-only GET.
 parameter (`apps/api/src/common/route.ts`, rules in `common/cache.ts`):
 
 - **Race-scoped** routes (`/api/races/:id/*`, `/api/predictions/race/:raceId*`, `/api/sprint/race/:raceId*`):
-  `public, max-age=86400, immutable` once the race is `completed`, otherwise `public, max-age=600`.
+  `public, max-age=86400, immutable` once the race is `completed`, otherwise `public, max-age=1800`.
 - **Season-scoped** routes (`?year=N` lists, and `/api/drivers/:id*` / `/api/teams/:id*`, whose ids belong
-  to one season): immutable for a past season, 10 min for the current one. For the `:id` routes the
+  to one season): immutable for a past season, 30 min for the current one. For the `:id` routes the
   season is the driver's/team's own: `?year=` never changes the lifetime. Careers use their newest season.
 - **Reference data** (`/api/seasons`, `/api/sitemap`, `/api/search`, `/api/races/circuits`, `/api/races/circuit/:key`,
-  `/api/predictions/model-info`): `public, max-age=3600`.
-- In-progress answers above are `public, max-age=600` from Friday to Monday 12:00 UTC, when the ETL ingests
-  (`isIngestWindow`), and `public, max-age=3600` between race weekends.
+  `/api/predictions/model-info`): `public, max-age=21600`.
+- In-progress answers above are `public, max-age=1800` from Friday to Monday 12:00 UTC, when the ETL ingests
+  (`isIngestWindow`), and `public, max-age=21600` between race weekends.
 - **Upcoming** (`/api/predictions/upcoming`, `/api/sprint/upcoming`): by the race's status, like race-scoped routes.
   `/api/predictions/accuracy` spans every season, so it always uses the in-progress lifetime.
 - **History** (`/api/history/*`, `/api/drivers/:id/history`, `/api/teams/:id/history`): `public, max-age=86400`
   (not immutable: F1DB updates after each race). `/api/races/circuit/:key/telemetry` follows the lap's season.
-- An empty answer (no rows yet, enrichment not backfilled) is always cached for 10 min only.
+- An empty answer (no rows yet, enrichment not backfilled) is always cached for 30 min only.
 
 `edgeCache()` (`common/edge-cache.ts`, the Cloudflare Cache API, ADR 0005) sits in front of every `/api/*`
-handler and stores any 200 whose `Cache-Control` is `public`, per data centre. It only works on the custom
-domain (a no-op on `*.workers.dev`). Each copy is kept 30 days past its `max-age`: a lapsed copy is refreshed
-from Neon, but still answers when that refresh fails with a 5xx (e.g. Neon Free suspended for the month).
+handler and stores any public 200 or 404, per data centre. It only works on the custom
+domain (a no-op on `*.workers.dev`). Each copy is kept 30 days past its `max-age`: a lapsed 200 copy is refreshed
+from Neon and still answers when that refresh fails with a 5xx (e.g. Neon Free suspended for the month);
+a cached 404 never substitutes for a later 5xx.
 The cache key is the path plus only the query params the route reads (`common/query-params.ts`), in a fixed
 order: `/api/races/7?utm=x` and `/api/races/7` share one copy. Behind it, `snapshotStore()` keeps one global
-copy per key in R2 until the next write window (ADR 0013); answers from it carry `x-snapshot: hit`.
+copy per key (including public 404s) in R2 until the next write window (ADR 0013); answers from it carry
+`x-snapshot: hit`. `idGuard()` rejects ids missing from the warmed sitemap snapshot before they reach Neon
+(404, cached for 30 min per data centre, never stored in R2). A GET carrying
+`Authorization: Bearer $CACHE_PURGE_TOKEN` bypasses fresh edge copies so the warm-up script can repopulate R2
+after a purge.
 
 A non-numeric `:id` / `:raceId` (or one with leading zeros) answers 400 `INVALID_ID`, a non-numeric `year` 400 `INVALID_YEAR`, an
 unknown `session` 400 `INVALID_SESSION`, a bad `date` 400 `INVALID_DATE`, and an unknown race, driver or
@@ -110,7 +115,7 @@ until the new one has results), so the page needs no `?year=` and makes one requ
 ```
 
 Every section is the same shape as its standalone route; the standalone routes remain for the other
-pages. Cached with the in-progress lifetime (10 min in a write window, 1 h otherwise).
+pages. Cached with the in-progress lifetime (30 min in a write window, 6 h otherwise).
 
 ## Seasons
 
@@ -154,7 +159,7 @@ the race ids that have a GP or sprint prediction). Compact ids only; the web app
 }
 ```
 
-`Cache-Control: public, max-age=3600` (reference data).
+`Cache-Control: public, max-age=21600` (reference data).
 
 ---
 
@@ -865,13 +870,13 @@ The constructor's all-time totals plus chassis and engine per season, matched vi
 
 Home-hub summary: `{ winner, predictedWinner, predictionHit, fastestStop: { driver, stationaryMs },
 topBattle }`: the longest race battle. Each part is null when its data doesn't exist. Cached by race status
-like the other race routes (30 s while there is no winner).
+like the other race routes (30 min while there is no winner).
 
 ## Status
 
 ### `GET /api/status`
 
-Public, no auth, cached for an hour (`Cache-Control: public, max-age=3600`). Coverage and freshness
+Public, no auth, cached for six hours (`Cache-Control: public, max-age=21600`). Coverage and freshness
 only: never the dev-only quality tables. `seasons` lists every season newest first; percentages are of
 completed races.
 

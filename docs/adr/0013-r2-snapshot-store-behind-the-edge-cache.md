@@ -6,7 +6,7 @@ Neon Free on course to run out around the 24th (~4 CU-h a day against a ~2.8 bud
 can't have changed since the last miss: nothing writes Neon outside a few known windows.
 
 `snapshotStore()` (`apps/api/src/common/snapshot-store.ts`) sits between `edgeCache()` and the handlers
-and keeps one copy of every public 200 answer in the private R2 bucket `f1-api-snapshots`, keyed by
+and keeps one copy of every public 200 or 404 answer in the private R2 bucket `f1-api-snapshots`, keyed by
 `v{SNAPSHOT_VERSION}` + the edge cache's canonical URL (path + only the params the route reads).
 
 **Freshness follows the write windows, not the `max-age`** (`snapshotFreshUntil` in `common/cache.ts`).
@@ -14,7 +14,9 @@ Every scheduled Neon write falls in one of two windows: the worker's race weeken
 Tuesday 00:00, since it keeps retrying until 24 h after a Sunday race) and the weekly F1DB import
 (Wednesday 06:00–09:00 UTC). A copy written outside them is held until the next one opens; a completed
 answer (`immutable`) is kept for good. A copy written inside a window lasts only its `max-age`, so a race
-weekend still refreshes every 10 minutes, but once per URL worldwide instead of once per data centre.
+weekend still refreshes every 30 minutes, but once per URL worldwide instead of once per data centre.
+Route-generated public 404s are stored too; guard-blocked responses and every guarded-path response while
+the sitemap manifest is unavailable skip R2 because their cardinality is unbounded.
 
 ## Consequences
 
@@ -22,9 +24,9 @@ weekend still refreshes every 10 minutes, but once per URL worldwide instead of 
   visit to each page after Wednesday's import and after the weekend.
 - **A hit never outlives its copy downstream.** The `max-age` on a hit is cut to the time the copy has left,
   so the edge cache can't add a second `max-age` on top.
-- **Outages.** If the refresh fails with a 5xx, the lapsed copy answers (`x-snapshot: stale`, 10-minute
-  `Cache-Control`), from every data centre, not only those that still had one. An R2 error falls through
-  to Neon.
+- **Outages.** If the refresh fails with a 5xx, the lapsed 200 copy answers (`x-snapshot: stale`, 30-minute
+  `Cache-Control`) from every data centre, not only those that still had one; a stored 404 never subs for a
+  later 5xx. An R2 error falls through to Neon.
 - **Manual writes need a version bump.** A local backfill, a manual `python -m src.main` run or a manual F1DB
   import outside the windows isn't seen until the next window. Bump `SNAPSHOT_VERSION` (`[vars]` in
   `apps/api/wrangler.toml`, also part of every edge-cache key) to start both caches empty; old versions are

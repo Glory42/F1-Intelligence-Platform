@@ -121,4 +121,44 @@ describe('edgeCache', () => {
 
     expect([await body(same), await body(bumped)]).toEqual(['v1', 'v3']);
   });
+
+  test('a valid purge token bypasses a fresh copy and refreshes the edge copy', async () => {
+    const env = { CACHE_PURGE_TOKEN: 'warm-secret' };
+    await appWith(cache, clock, fresh('v1')).request('/data', undefined, env);
+
+    const refreshed = await appWith(cache, clock, fresh('v2')).request('/data', {
+      headers: { Authorization: 'Bearer warm-secret' },
+    }, env);
+    const normal = await appWith(cache, clock, fresh('v3')).request('/data', undefined, env);
+
+    expect([await body(refreshed), await body(normal)]).toEqual(['v2', 'v2']);
+    expect(refreshed.headers.get('x-edge-refresh')).toBe('1');
+    expect(normal.headers.get('x-edge-refresh')).toBeNull();
+  });
+
+  test('HEAD reads the cached GET response without running the handler again', async () => {
+    let calls = 0;
+    const answer = () => {
+      calls += 1;
+      return fresh(`v${calls}`)();
+    };
+    await appWith(cache, clock, answer).request('/data');
+
+    const res = await appWith(cache, clock, answer).request('/data', { method: 'HEAD' });
+
+    expect(res.status).toBe(200);
+    expect(calls).toBe(1);
+    expect(await res.text()).toBe('');
+  });
+
+  test('a wrong purge token still gets the fresh cached copy', async () => {
+    const env = { CACHE_PURGE_TOKEN: 'warm-secret' };
+    await appWith(cache, clock, fresh('v1')).request('/data', undefined, env);
+
+    const res = await appWith(cache, clock, fresh('v2')).request('/data', {
+      headers: { Authorization: 'Bearer wrong' },
+    }, env);
+
+    expect(await body(res)).toBe('v1');
+  });
 });

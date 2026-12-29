@@ -216,7 +216,7 @@ and Cloudflare Pages excludes `/docs/*` from the Worker (`_routes.json`), so the
 No data page is prerendered, for two reasons: their secondary views are query variants (`?tab=winners`)
 and a static asset ignores the query string, so a prerendered tabbed page would serve the wrong tab for
 every other tab's URL; and their data moves on race weekends, while a build-time copy would only refresh
-on the next deploy. The edge page cache already holds them (`lib/pageHold.ts`: 10 min in a write window,
+on the next deploy. The edge page cache already holds them (`lib/pageHold.ts`: 30 min in a write window,
 otherwise up to 24 h) and `cache-warmup.yml` warms the busiest ones after a deploy.
 `tests/unit/lib/prerenderPolicy.test.ts` keeps the prerendered set to the docs.
 

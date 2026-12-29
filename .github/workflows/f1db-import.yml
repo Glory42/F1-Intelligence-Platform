@@ -33,7 +33,15 @@ jobs:
       - if: steps.secret.outputs.present == 'true'
         run: python scripts/import_f1db.py
 
+      - name: Check Cloudflare purge credentials
+        id: cf
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: echo "present=$([ -n "$CF_API_TOKEN" ] && [ -n "$CF_ZONE_ID" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - name: Purge API snapshots after a new release
+        id: purge
         if: steps.secret.outputs.present == 'true'
         env:
           CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}
@@ -44,16 +52,10 @@ jobs:
             exit 0
           fi
           curl -fsS -X POST "$API_URL/api/cache/purge" -H "Authorization: Bearer $CACHE_PURGE_TOKEN"
-
-      - name: Check Cloudflare purge credentials
-        id: cf
-        env:
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
-        run: echo "present=$([ -n "$CF_API_TOKEN" ] && [ -n "$CF_ZONE_ID" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "purged=true" >> "$GITHUB_OUTPUT"
 
       - name: Purge the Cloudflare edge cache (optional)
-        if: steps.secret.outputs.present == 'true' && steps.cf.outputs.present == 'true'
+        if: steps.secret.outputs.present == 'true' && steps.purge.outputs.purged == 'true' && steps.cf.outputs.present == 'true'
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
@@ -61,3 +63,10 @@ jobs:
           curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
             -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" \
             --data '{"purge_everything":true}'
+
+      - name: Warm API snapshots after a purge
+        if: steps.secret.outputs.present == 'true' && steps.purge.outputs.purged == 'true'
+        env:
+          API_URL: ${{ vars.API_URL || 'https://f1-api.gorkemkaryol.dev' }}
+          CACHE_PURGE_TOKEN: ${{ secrets.CACHE_PURGE_TOKEN }}
+        run: python scripts/warm_api_cache.py --api-url "$API_URL"

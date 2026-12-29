@@ -9,6 +9,7 @@ import { createRace } from '../../support/factories/race.factory';
 import { createRaceResult } from '../../support/factories/raceResult.factory';
 import { createQualifyingResult } from '../../support/factories/qualifying.factory';
 import { createRacePrediction } from '../../support/factories/prediction.factory';
+import { CACHE_REFERENCE } from '../../../src/common/cache';
 
 describe('status (integration)', () => {
   const db = getTestDb();
@@ -44,7 +45,7 @@ describe('status (integration)', () => {
   it('reports coverage, freshness and the last completed race', async () => {
     const res = await apiRequest('/api/status');
     expect(res.status).toBe(200);
-    expect(res.headers.get('Cache-Control')).toContain('max-age=3600');
+    expect(res.headers.get('Cache-Control')).toBe(CACHE_REFERENCE);
 
     const { data } = (await res.json()) as {
       data: {

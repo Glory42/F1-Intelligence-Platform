@@ -30,6 +30,12 @@ describe('canonicalCacheUrl', () => {
 
     expect(canonical(url, undefined)).toBe(url);
   });
+
+  test('normalizes percent-encoded path segments without merging encoded slashes into separators', () => {
+    expect(canonical('https://api.test/api/races/circuit/%6donza', [])).toBe('https://api.test/api/races/circuit/monza');
+    expect(canonical('https://api.test/api/races/circuit/%6Donza', [])).toBe('https://api.test/api/races/circuit/monza');
+    expect(canonical('https://api.test/api/history/drivers/a%2fb', [])).toBe('https://api.test/api/history/drivers/a%2Fb');
+  });
 });
 
 describe('readsQuery', () => {

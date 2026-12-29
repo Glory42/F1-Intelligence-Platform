@@ -26,6 +26,7 @@ import qualityModule from './modules/quality/quality';
 import type { Bindings } from './common/types';
 import { edgeCache } from './common/edge-cache';
 import { snapshotStore } from './common/snapshot-store';
+import { idGuard } from './common/id-guard';
 import { readsQuery } from './common/query-params';
 
 const app = new Hono<{ Bindings: Bindings }>();
@@ -100,6 +101,7 @@ app.use('/api/quality', devOnly);
 app.use('/api/health/db', devOnly);
 app.use('/api/*', edgeCache());
 app.use('/api/*', snapshotStore());
+app.use('/api/*', idGuard());
 
 app.get('/robots.txt', (c) => c.text('User-agent: *\nDisallow: /\n'));
 

@@ -21,8 +21,8 @@ function nextUtcMidnight(now: Date): number {
   return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
 }
 
-// Same as the API's CACHE_ACTIVE: the worker ingests on a 20-minute cycle inside a window.
-const IN_WINDOW_SECONDS = 600;
+// Same as the API's CACHE_ACTIVE: a page holds 30 minutes inside a write window.
+const IN_WINDOW_SECONDS = 1800;
 const MIN_SECONDS = 60;
 
 // Between windows the data can't change, so a page holds until the next one opens. Midnight UTC caps

@@ -89,6 +89,9 @@ python scripts/fit_model_v4.py                              # only after backtes
 
 # Neon Free usage (control-plane API: never wakes the DB)
 python scripts/neon_usage.py
+
+# One-burst API snapshot warm-up after a SNAPSHOT_VERSION bump/purge (needs CACHE_PURGE_TOKEN)
+CACHE_PURGE_TOKEN=... python scripts/warm_api_cache.py
 ```
 
 Backfills run locally in bounded chunks, check `storage_guard` first, and never run on Render.

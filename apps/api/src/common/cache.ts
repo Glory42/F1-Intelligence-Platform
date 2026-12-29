@@ -1,17 +1,17 @@
 // A completed race's results/predictions never change (idempotent ETL): safe to cache long
-// and immutable. Anything still in progress changes only when the ETL runs: 10 minutes late is
+// and immutable. Anything still in progress changes only when the ETL runs: 30 minutes late is
 // harmless, while a shorter TTL kept Neon awake all day (it sleeps after 5 quiet minutes).
 import { isResolved } from './race-status';
 
 export const CACHE_COMPLETED = 'public, max-age=86400, immutable';
-export const CACHE_ACTIVE = 'public, max-age=600';
-// A missing record is stable for a request burst; caching it briefly stops id enumeration waking Neon.
-export const CACHE_NOT_FOUND = 'public, max-age=600';
-// Outside race weekends the ETL has nothing to ingest, so in-progress data can sit for an hour.
-export const CACHE_QUIET = 'public, max-age=3600';
-// Seasons, circuits, the search index and the model version change only when the ETL runs: an
-// hour of staleness is harmless and saves a Neon wake on nearly every page view.
-export const CACHE_REFERENCE = 'public, max-age=3600';
+export const CACHE_ACTIVE = 'public, max-age=1800';
+// A missing record is stable for a request burst; caching it stops id enumeration waking Neon.
+export const CACHE_NOT_FOUND = 'public, max-age=1800';
+// Outside race weekends the ETL has nothing to ingest, so data can sit for six hours.
+export const CACHE_QUIET = 'public, max-age=21600';
+// Seasons, circuits, the search index and the model version change only when the ETL runs: six
+// hours of staleness is harmless and saves Neon wakes on repeated page views.
+export const CACHE_REFERENCE = 'public, max-age=21600';
 
 // Every session (Las Vegas included) ends between Friday and Sunday UTC, and the worker's
 // ingests and retries finish by Monday morning.
@@ -56,7 +56,7 @@ function nextWriteWindowStart(now: Date): number {
 }
 
 // Between write windows Neon can't change, so a copy holds until the next one opens (a completed
-// answer, for good); one written inside a window lasts only its max-age.
+// answer, for good); one written inside a window lasts only its (longer) max-age.
 export function snapshotFreshUntil(cacheControl: string, now: Date): number {
   const byMaxAge = now.getTime() + maxAgeSeconds(cacheControl) * 1000;
   if (isWriteWindow(now)) return byMaxAge;

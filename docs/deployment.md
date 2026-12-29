@@ -146,6 +146,12 @@ per write window instead of once per data centre (ADR 0013). One-time setup, in 
 shape, bump `SNAPSHOT_VERSION` in `apps/api/wrangler.toml` (`2` → `3`, ...) and let the change deploy. It is part
 of every edge-cache and R2 key, so the new deploy starts both caches empty. Scheduled writes (the worker's
 race weekends, the Wednesday F1DB import) need nothing: copies only hold until the next of those windows opens.
+Immediately after a version bump or purge, run `cd data-engine && CACHE_PURGE_TOKEN=... python scripts/warm_api_cache.py`
+(or dispatch `warm-api-cache.yml`) so every sitemap-derived URL is re-cached in one burst instead of waking Neon
+piecemeal for days; the run pauses between requests to stay under the zone's 100 requests/10 s rate limit, and
+the token makes its requests bypass fresh edge copies so R2 is actually refilled. For a manual same-version
+purge, purge the Cloudflare zone edge cache between `POST /api/cache/purge` and the warm-up when
+`CF_API_TOKEN`/`CF_ZONE_ID` are available, matching `f1db-import.yml`; the token bypass still refills R2 without it.
 
 R2 bills past its free allowance (1M writes, 10M reads, 10 GB a month) instead of refusing, so check
 R2 → Overview after the first weeks. Answers from the store carry `x-snapshot: hit`.
@@ -171,7 +177,7 @@ Run the API integration suite or a read-only sanity query against the restore be
 Every `fetch` from the site's Pages Functions to `f1-api.gorkemkaryol.dev` is a billed Worker request (Workers
 Free: 100k a day, shared by every Worker and Pages Function on the account), even when the API answers from
 its edge cache. So `apps/web/src/lib/apiCache.ts` keeps each API answer in the site's own edge cache as long
-as a page is kept (`apps/web/src/lib/pageHold.ts`: 10 min inside a write window, else until the next window or
+as a page is kept (`apps/web/src/lib/pageHold.ts`: 30 min inside a write window, else until the next window or
 00:00 UTC; inside a window the API's shorter max-age wins). The write rides `ctx.waitUntil`, so a slow Cache
 API never delays the response. A Service Binding
 would skip the hop entirely, but Cloudflare's docs don't say whether binding calls count toward the Free
@@ -185,7 +191,7 @@ uncached on every hit. `/api/health` (no DB) stays public for uptime checks.
 ### Pages kept at the edge
 
 Workers Free stops a request at 10 ms of CPU, and a page rendered from scratch takes 15–100 ms, so pages only
-stay under it when they come from the edge cache (`apps/web/src/lib/pageCache.ts`, 2–9 ms). A page is kept 10
+stay under it when they come from the edge cache (`apps/web/src/lib/pageCache.ts`, 2–9 ms). A page is kept 30
 minutes inside a write window, otherwise until the next window opens or 00:00 UTC, whichever is first (pages
 read today's date). The key is the URL plus the build id, never a cookie: the collapsed sidebar is applied in
 the browser by a head script in `BaseLayout.astro`. Unknown ids answer 404 and are kept too; a render that saw

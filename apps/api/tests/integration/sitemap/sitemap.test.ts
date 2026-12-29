@@ -9,6 +9,7 @@ import { createRace } from '../../support/factories/race.factory';
 import { createRacePrediction } from '../../support/factories/prediction.factory';
 import { createSprintPrediction } from '../../support/factories/sprintPrediction.factory';
 import { createHistoryConstructor, createHistoryDriver } from '../../support/factories/history.factory';
+import { CACHE_REFERENCE } from '../../../src/common/cache';
 
 describe('sitemap (integration)', () => {
   const db = getTestDb();
@@ -55,7 +56,7 @@ describe('sitemap (integration)', () => {
   it('returns every season URL in one compact payload', async () => {
     const res = await apiRequest('/api/sitemap');
     expect(res.status).toBe(200);
-    expect(res.headers.get('cache-control')).toContain('public, max-age=3600');
+    expect(res.headers.get('cache-control')).toBe(CACHE_REFERENCE);
     const { data } = (await res.json()) as {
       data: {
         races: Array<{ id: number; raceDate: string; hasSprint: boolean; status: string }>;

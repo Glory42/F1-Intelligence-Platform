@@ -44,6 +44,7 @@ f1-intelligence/
 ├── .github/workflows/test.yml # CI: Classify Changes (tools:changes, --all on master) -> gated data-engine/api/web/e2e/og/agent-skills/tools jobs + always-on CI Required aggregator (skipped jobs pass; only failure/cancelled fails)
 ├── .github/workflows/codeql.yml # CodeQL for javascript-typescript + python on PRs, master and weekly
 ├── .github/workflows/f1db-import.yml # Weekly (Wed 06:00 UTC) + manual F1DB import; skips without a DATABASE_URL secret
+├── .github/workflows/warm-api-cache.yml # Manual one-burst API snapshot warm-up after version bumps/manual purges (requires CACHE_PURGE_TOKEN)
 ├── .github/workflows/neon-backup.yml # Weekly pg_dump to the private R2 snapshot bucket; skips without DB/R2 secrets
 ├── .github/workflows/season-bootstrap.yml # Dec/Jan/Feb: ensure the season row and run sync_schedule for the next calendar
 ├── .github/ISSUE_TEMPLATE/ # Issue forms: bug report, data issue, feature request; config.yml disables blank issues
@@ -73,7 +74,7 @@ Must use `@neondatabase/serverless` (HTTP driver): no TCP in Workers.
 apps/api/
 ├── openapi.json                  # Generated OpenAPI 3.1 contract: every mounted GET /api route, query schemas, envelope
 ├── src/
-│   ├── main.ts                    # Entry point: logger, CORS, nosniff, dev-only gate (/api/quality, /api/health/db 404 in production), edgeCache() then snapshotStore() on /api/*, /robots.txt, /api/health (no DB), mounts every module
+│   ├── main.ts                    # Entry point: logger, CORS, nosniff, dev-only gate (/api/quality, /api/health/db 404 in production), edgeCache() then snapshotStore() then idGuard() on /api/*, /robots.txt, /api/health (no DB), mounts every module
 │   ├── common/                    # Only what several modules share: module-only logic lives in that module's *.helpers.ts
 │   │   ├── types/                 # Response types per domain (api, seasons, circuits, drivers, teams, races, race-events,
 │   │   │                          #   strategy, race-story, telemetry, predictions, sprint, history, quality) + index.ts barrel
@@ -97,9 +98,10 @@ apps/api/
 │   │   │                          #   the only "same driver / same team" rules; golden cases in docs/identity-cases.json (shared with Python)
 │   │   ├── cache.ts               # CACHE_COMPLETED/ACTIVE/QUIET/REFERENCE + isIngestWindow() (Fri–Mon noon UTC), cacheControlForActive/Status/Year(), cacheIfData();
 │   │   │                          #   isWriteWindow() (Fri–Mon, Wed 06–09 UTC) + snapshotFreshUntil() for the snapshot store
-│   │   ├── edge-cache.ts          # edgeCache() middleware: serves repeat GETs from the Workers Cache API (custom domain only); skips errors/non-public responses; keeps copies 30 days past max-age and serves a lapsed one when the refresh 5xxs; keys on the route's declared query params (query-params.ts)
-│   │   ├── snapshot-store.ts      # snapshotStore() middleware behind edgeCache(): one global copy per URL in R2 (SNAPSHOTS), held until the next write window; stale copy on a 5xx; skipped in local dev (ADR 0013)
-│   │   ├── query-params.ts        # readsQuery() tags a handler with the query params it reads; canonicalCacheUrl() keys the edge cache on only those, sorted
+│   │   ├── edge-cache.ts          # edgeCache() middleware: serves repeat GET/HEAD from the Workers Cache API (custom domain only); caches public 200/404, skips non-public/5xx responses; keeps copies 30 days past max-age and serves a lapsed 200 when the refresh 5xxs (never a cached 404); keys on canonicalPathname + declared query params; valid CACHE_PURGE_TOKEN bearer bypasses a fresh copy and sets x-edge-refresh (warm-up)
+│   │   ├── snapshot-store.ts      # snapshotStore() middleware behind edgeCache(): one global copy per URL (200 and 404) in R2 (SNAPSHOTS), held until the next write window; lapsed 200 answers on a 5xx (never a 404); skips guard-blocked responses and all guarded-path responses while the manifest is absent; skipped in local dev (ADR 0013)
+│   │   ├── id-guard.ts            # idGuard() middleware: rejects unknown/invalid numeric or slug ids (GET and HEAD, percent-decoded) from the warmed sitemap snapshot before they hit Neon; preserves history messages and null circuit-telemetry contract; caches valid-id sets for 60 s per isolate
+│   │   ├── query-params.ts        # readsQuery() tags a handler with the query params it reads; canonicalCacheUrl() normalizes path segments and keys the edge/R2 cache on only the declared params, sorted
 │   │   └── session.ts             # RACE_SESSION / QUALIFYING_SESSION: `?session=` param descriptors route.ts validates
 │   ├── config/database.ts         # createDb(): Drizzle over Neon HTTP driver
 │   ├── config/localNeonProxy.ts   # configureLocalNeonProxy(): points the Neon driver at a local proxy (tests, migrate, wrangler dev via NEON_FETCH_ENDPOINT)
@@ -220,7 +222,7 @@ apps/api/
 │       ├── search/
 │       │   └── search.ts          # One file: GET /, unique drivers/teams/circuits + every race with its winner
 │       ├── status/
-│       │   ├── status.ts          # GET /api/status: public coverage/freshness, 1 h cache, no auth
+│       │   ├── status.ts          # GET /api/status: public coverage/freshness, 6 h cache, no auth
 │       │   └── status.service.ts  # findStatus(): per-season coverage counts, last completed race, latest stats write
 │       └── quality/
 │           └── quality.ts         # One file: GET /, latest data-quality report (dev-only, no write path);
@@ -244,7 +246,7 @@ apps/api/
 │   │   │   ├── predictions/       # accuracy, accuracy-breakdowns, calibration (hand-computed scores), prediction-history, intel-standings helpers
 │   │   │   ├── race-events/       # openf1.mappers (race control, overtakes, team radio)
 │   │   │   └── quality/quality.test.ts # castSeverity()
-│   │   ├── common/                # mappers, standings, feature-manifest, cache (write windows), edge-cache (stale-if-error), snapshot-store, identity (golden cases from docs/identity-cases.json),
+│   │   ├── common/                # mappers, standings, feature-manifest, cache (write windows), edge-cache (stale-if-error), snapshot-store, id-guard, identity (golden cases from docs/identity-cases.json),
 │   │   │                          #   query-params (canonical keys; every GET route declares its params; hand-written handlers read only declared ones)
 │   │   └── lint/anti-slop-rules.test.ts # RuleTester cases for every tools/eslint-plugin-f1 rule
 │   ├── integration/                # bun test: real Hono `app.request()` against a LOCAL Postgres (docker-compose.test.yml behind
@@ -261,8 +263,8 @@ apps/api/
 │   │   ├── telemetry/telemetry.test.ts # lists everyone with telemetry, samples only for the two requested / two fastest
 │   │   ├── hub/hub.test.ts         # race recap (winner, model pick, fastest stop, longest battle) + on-this-day races
 │   │   ├── history/history.test.ts # leaders w/ flags + active, strike-rate min starts, chases, milestones, lineages, on-this-day fallback
-│   │   ├── edge-cache/edge-cache.test.ts # edge hits skip the DB; never caches errors/non-public; per-request CORS origin; padded/reordered params share a copy
-│   │   ├── snapshot-store/snapshot-store.test.ts # completed race answered from R2 without the DB; lapsed copy while Neon is down; errors never stored; per-request CORS origin
+│   │   ├── edge-cache/edge-cache.test.ts # edge hits skip the DB; caches public 404; never caches non-public/5xx; per-request CORS origin; padded/reordered params share a copy
+│   │   ├── snapshot-store/snapshot-store.test.ts # completed race answered from R2 without the DB; lapsed 200 copy while Neon is down (404 never masks 5xx); route public 404 stored; 5xx never stored; per-request CORS origin
 │   │   ├── health/health.test.ts   # /api/health without the DB, /api/health/db, dev-only routes 404 in production, API robots.txt
 │   │   ├── drivers/drivers.test.ts # list/filter/standings/detail
 │   │   ├── drivers/career.test.ts  # career + search link a person's seasons across name variants
@@ -704,7 +706,7 @@ apps/web/
 │   │   ├── shareImage.ts          # shareImageKey/Url(), raceShareImage(), predictionShareImage(), race/predictionShareCard(): shared with apps/og (ADR 0016)
 │   │   ├── apiCache.ts            # fetchApiCached(): API answers kept in the site's edge Cache API (held as long as a page; the API's shorter max-age wins inside a write window): each site→API fetch is a billed Worker request; writes handed to ctx.waitUntil
 │   │   ├── backgroundWork.ts      # deferToBackground(): browser-safe hook for work that outlives a response; renderHealth routes it to the render's ctx.waitUntil
-│   │   ├── pageCache.ts           # servePageCached(): rendered HTML (and the XML/calendar feeds) kept in the edge Cache API for pageHold.ts's hold (10 min in a write window, else until the next one or 00:00 UTC), keyed by path + sorted page params + build id; 200/404 kept, degraded renders never (Workers Free: 10 ms CPU)
+│   │   ├── pageCache.ts           # servePageCached(): rendered HTML (and the XML/calendar feeds) kept in the edge Cache API for pageHold.ts's hold (30 min in a write window, else until the next one or 00:00 UTC), keyed by path + sorted page params + build id; 200/404 kept, degraded renders never (Workers Free: 10 ms CPU)
 │   │   ├── pageQuery.ts           # PAGE_QUERY_PARAMS (every ?param a page reads) + strayQueryRedirect(): unknown params 301 away
 │   │   ├── raceStatus.ts          # isCompleted/isCancelled/isResolved/isPending + remainingRaces(), allRoundsResolved(),
 │   │   │                          #   SPRINT_STILL_TO_RUN/SPRINT_DONE_STATUSES: the web's single Race Status vocabulary
@@ -1011,6 +1013,7 @@ data-engine/
 │       ├── f1db_results.py        # match_f1db_driver(), race_row(), qualifying_row(): F1DB record → our rows
 │       ├── f1db_backfill.py       # plan_season(): pure diff of one season vs F1DB (codes, new drivers, merges, rows)
 │       ├── neon_usage.py          # fetch_neon_usage() (control-plane API, no DB wake), project_usage(): used/projected CU-h + egress vs budget
+│       ├── api_warm.py            # warm_urls(): every sitemap-derived API URL for one-burst R2 snapshot cache warming
 │       ├── openf1_client.py       # paced, budgeted HTTP only: find_weekend_session_key(), fetch_session_data(), fetch_lap_samples()
 │       │                          # over one shared _get(): paced + per-cycle request budget (OpenF1BudgetExceeded), free tier only
 │       ├── race_story.py          # session_story() (traces + battles + weather), build_lap_traces(), find_battles(), weather_trace(): pure, from either adapter's lap records
@@ -1063,6 +1066,7 @@ data-engine/
 │   ├── dev_snapshot.py            # Copy Neon into the local dev Postgres (docker-compose.dev.yml); read-only on Neon
 │   ├── neon_snapshot.py           # copy_neon_into(): shared pg_dump/pg_restore of the two snapshot scripts
 │   ├── neon_usage.py              # Print this month's Neon usage + projection (control-plane API: never wakes the DB)
+│   ├── warm_api_cache.py          # One-burst warm of sitemap-derived API snapshots (after version bumps / purges)
 │   ├── fit_model_v4.py            # Refit weighted-v4 on the snapshot → src/models/gp_v4.json + importances in docs/feature-weights.json; --pre-quali → gp_v4_prequali.json
 │   ├── backtest.py                # Walk-forward GP model vs baselines; --publish writes apps/api/src/common/backtest-baselines.json
 │   ├── f1db_release.py            # Download + SHA-256-verify + extract an F1DB release (shared by the scripts below)
@@ -1104,6 +1108,8 @@ data-engine/
 │   │                                #   per-table retry reruns, memo settling, budget-limited telemetry stays pending,
 │   │                                #   2 h race-event retry, Neon budget watchdog (logs only)
 │   ├── test_neon_usage.py          # month-end projection, over budget on actual usage only
+│   ├── test_api_warm.py            # warm_urls(): complete deduped API URL list, sprint variants only on sprint weekends
+│   ├── test_warm_api_cache.py      # warm script: fails without CACHE_PURGE_TOKEN, requires x-edge-refresh bypass header, sends bearer token
 │   ├── test_server_health.py       # /healthz freshness: ok, stale, starting, unknown
 │   ├── test_server_auth.py         # login lockout after five failures, old attempts pruned
 │   ├── test_logging_alerts.py      # optional webhook: dedupe per job/race, outage swallowed
